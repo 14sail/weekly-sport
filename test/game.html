@@ -234,7 +234,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -16; comp.ratio.value = 8;
       master = ctx.createGain(); master.gain.value = 0.7;
-      const out = ctx.createGain(); out.gain.value = 0.85;   // 留一點空間，最大聲時才不會破音
+      const out = ctx.createGain(); out.gain.value = 0.72;   // 留一點空間，最大聲時才不會破音
       master.connect(comp); comp.connect(out); out.connect(ctx.destination);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -246,7 +246,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       try{ open(); if(ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]); }catch(e){}
     }
     function env(at, dur, vol){
-      const g = ctx.createGain(), t = ctx.currentTime + at;
+      const g = ctx.createGain(), t = ctx.currentTime + at + 0.02;   // 留一點緩衝，鼓的起音才不會被吃掉
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur / 4));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -268,35 +268,44 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       n.connect(f); f.connect(g);
       n.start(t, Math.random()); n.stop(t + dur + 0.02);
     }
-    const drum = (at, vol, f) => { tone('sine', f || 170, 45, at, 0.28, vol); noise('lowpass', 2400, 300, at, 0.09, vol * 0.6); };
-    const crash = (at, vol) => { noise('highpass', 5200, 2600, at, 1.5, vol); drum(at, vol * 1.6, 130); };
-    const brass = (notes, at, dur, vol) => notes.forEach(f => [0.996, 1.004].forEach(k => tone('sawtooth', f * k, f * k, at, dur, vol / notes.length, 2600)));
-    const whoosh = (at, dur, vol, up) => noise('bandpass', up ? 300 : 3200, up ? 3200 : 300, at, dur, vol, 1.2);
-    function roll(at, dur, vol){   // 滾鼓，越滾越大聲
-      for(let t = 0; t < dur; t += 0.036){ const k = 0.25 + 0.75 * t / dur; noise('bandpass', 1500, 900, at + t, 0.05, vol * k, 0.7); tone('sine', 120, 80, at + t, 0.05, vol * k * 0.5); }
+    // 樂器只用打擊：太鼓、筒鼓、小鼓、木魚、鈸、拍手
+    const taiko = (at, vol, f) => { f = f || 95; tone('sine', f * 1.9, f * 0.6, at, 0.55, vol); tone('triangle', f * 3.2, f, at, 0.12, vol * 0.45); noise('lowpass', 1800, 200, at, 0.07, vol * 0.7); };
+    const tom = (at, vol, f) => { tone('sine', f * 1.5, f * 0.85, at, 0.3, vol); noise('lowpass', 2600, 500, at, 0.04, vol * 0.5); };
+    const snare = (at, vol) => { noise('highpass', 1700, 1400, at, 0.16, vol); tone('triangle', 230, 150, at, 0.09, vol * 0.7); };
+    const wood = (at, vol, f) => { tone('sine', f, f * 0.94, at, 0.075, vol); tone('triangle', f * 2.4, f * 2.3, at, 0.03, vol * 0.4); };
+    const crash = (at, vol) => { noise('highpass', 5200, 2800, at, 1.6, vol); noise('bandpass', 7800, 6000, at, 0.5, vol * 0.5, 2); };
+    const splash = (at, vol) => noise('highpass', 6500, 5000, at, 0.55, vol);
+    const boom = at => { taiko(at, 0.95, 70); taiko(at + 0.012, 0.5, 105); snare(at, 0.3); crash(at, 0.4); };
+    function roll(at, dur, vol){   // 小鼓滾奏，越滾越大聲
+      for(let t = 0; t < dur; t += 0.04){ const k = 0.15 + 0.85 * Math.pow(t / dur, 1.5); noise('highpass', 1500, 1300, at + t, 0.055, vol * k); tone('sine', 150, 95, at + t, 0.05, vol * k * 0.7); }
     }
     function claps(at, dur, vol){
       for(let t = 0; t < dur; t += 0.011 + Math.random() * 0.012){ const f = 900 + Math.random() * 1500; noise('bandpass', f, f, at + t, 0.035, vol * (0.4 + Math.random() * 0.6) * Math.min(1, 1.25 - t / dur), 1.6); }
     }
-    function fanfare(at){
-      [0, 0.13, 0.26].forEach(t => brass([392, 494, 587], at + t, 0.12, 0.5));
-      brass([262, 523, 659, 784], at + 0.39, 1.3, 0.75);
-      crash(at + 0.39, 0.32);
+    function victory(at){   // 咚咚咚、咚！ 咔咔 咚！
+      [0, 0.14, 0.28].forEach((t, i) => taiko(at + t, 0.6 + i * 0.08, 95 + i * 12));
+      boom(at + 0.46);
+      [0.74, 0.86].forEach(t => { snare(at + t, 0.4); wood(at + t, 0.3, 900); });
+      boom(at + 1.0);
     }
-    const SCALE = [0, 2, 4, 7, 9];
-    const up = n => 392 * Math.pow(2, (12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5]) / 12);
 
     const sounds = {
-      intro(){ for(let i = 0; i < 7; i++) drum(0.3 + i * 0.17, 0.75, 150 + i * 14); crash(1.5, 0.4); brass([196, 392, 494, 587], 1.5, 1.1, 0.8); whoosh(2.65, 0.45, 0.5, true); },
-      plus(n){ whoosh(0, 0.2, 0.4, true); drum(0.12, 0.7); const f = up(Math.min(n || 0, 10)) * 2; tone('square', f, f, 0.14, 0.1, 0.16, 5000); tone('square', f * 1.335, f * 1.335, 0.24, 0.42, 0.18, 5000); },
-      minus(){ drum(0.08, 0.6, 110); [[311, 0.12], [294, 0.4], [277, 0.68]].forEach(([f, t]) => tone('sawtooth', f, f * 0.97, t, 0.26, 0.28, 1300)); tone('sawtooth', 262, 190, 0.96, 0.6, 0.3, 1100); },
-      step(i, down){ const f = down ? up(4 - i) : up(i); drum(0, 0.4, 210); tone('triangle', f, f, 0.02, 0.16, 0.4); },
-      top(wait){ roll(0, wait, 0.5); fanfare(wait); claps(wait + 0.4, 2.4, 0.4); },
-      quote(){ drum(0, 0.8, 95); tone('sine', 110, 108, 0, 1.6, 0.4); [220, 261.6, 311.1].forEach(f => tone('triangle', f, f, 0.05, 1.5, 0.13)); },
-      suspense(dur){ roll(0, dur, 0.55); [0.4, 1, 1.6].forEach((t, i) => tone('square', 440 + i * 70, 440 + i * 70, t, 0.14, 0.2, 2500)); },
-      reveal(){ crash(0, 0.5); fanfare(0.05); claps(0.5, 3.2, 0.45); },
-      open(){ for(let i = 0; i < 10; i++) tone('triangle', up(i) * 1.5, up(i) * 1.5, i * 0.06, 0.4, 0.22); crash(0.6, 0.25); },
-      send(){ [0, 2, 4, 7].forEach((n, i) => tone('triangle', up(n) * 2, up(n) * 2, i * 0.07, 0.3, 0.25)); }
+      intro(){
+        for(let i = 0; i < 7; i++){ taiko(0.3 + i * 0.17, 0.6 + i * 0.05, 78 + i * 7); if(i % 2) wood(0.385 + i * 0.17, 0.25, 800); }
+        boom(1.5);
+        [1.8, 1.95, 2.1].forEach((t, i) => tom(t, 0.6, 210 - i * 40));
+        [2.25, 2.325, 2.4, 2.475, 2.55].forEach((t, i) => snare(t, 0.2 + i * 0.06));
+        taiko(2.65, 0.9, 75); splash(2.65, 0.35);
+      },
+      plus(n){ n = Math.min(n || 0, 10); taiko(0.02, 0.7, 90); taiko(0.15, 0.85, 110 + n * 5); wood(0.28, 0.5, 780 + n * 70); wood(0.36, 0.6, 1040 + n * 90); splash(0.15, 0.2); },
+      minus(){ tom(0.05, 0.7, 190); tom(0.2, 0.75, 130); snare(0.38, 0.35); splash(0.38, 0.4); [0.8, 1, 1.24].forEach((t, i) => tom(t, 0.5 - i * 0.08, 125 - i * 25)); },   // 冷笑話的「巴登、恰」再摔下去
+      step(i, down){ tom(0, 0.75, down ? Math.max(90, 230 - i * 28) : Math.min(380, 120 + i * 30)); wood(0.01, 0.7, down ? 600 : 700 + i * 60); snare(0.01, 0.25); },
+      top(wait){ roll(0, wait, 0.5); victory(wait); claps(wait + 1.1, 2.4, 0.4); },
+      quote(){ taiko(0, 0.95, 62); splash(0, 0.12); [0.75, 0.93, 1.45, 1.63].forEach((t, i) => taiko(t, i % 2 ? 0.3 : 0.45, 58)); },   // 一記重鼓，再來是心跳
+      suspense(dur){ roll(0, dur, 0.55); [0.4, 1, 1.6].forEach((t, i) => { wood(t, 0.6, 620 + i * 120); taiko(t, 0.5, 70 + i * 8); }); },
+      reveal(){ boom(0); victory(0.22); claps(1.1, 3, 0.45); },
+      open(){ [300, 300, 240, 240, 190, 190, 140, 140].forEach((f, i) => tom(i * 0.085, 0.45 + i * 0.04, f)); boom(0.72); },
+      send(){ [0, 0.1, 0.2].forEach((t, i) => wood(t, 0.5, 700 + i * 220)); taiko(0.32, 0.6, 100); }
     };
     return {
       get on(){ return on; },
