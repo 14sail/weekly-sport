@@ -105,6 +105,7 @@ button:disabled{ opacity:.5; cursor:not-allowed; }
 input,textarea{ width:100%; min-height:48px; padding:var(--space-sm); background:var(--color-paper-2); border:var(--bar) solid var(--color-muted); border-radius:var(--radius); font-size:var(--text-md); }
 textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 ::placeholder{ color:var(--color-muted); opacity:1; }
+.hint{ display:block; margin-bottom:var(--space-xs); font-style:normal; font-weight:700; color:var(--color-accent-2); }
 .inline{ display:flex; gap:var(--space-xs); margin-top:var(--space-sm); }
 .inline input{ flex:1; min-width:0; }
 .item .inline{ flex:1; margin:0; }
@@ -132,6 +133,10 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .pop-name{ font-family:var(--font-head); font-weight:900; font-size:min(calc(84vw / max(var(--len),3)),8rem); line-height:1.15; white-space:nowrap; }
 .pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem); line-height:1; }
 .pop.hit .pop-d{ animation:pop-hit 180ms steps(2); }
+.pop-lead{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.pop-wait{ visibility:hidden; }
+.pop.hit .pop-who{ animation:pop-who 320ms cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop-who{ from{ opacity:0; transform:scale(2.6) rotate(-8deg); } }
 /* 主持人要繼續按，縮成底下一條 */
 .pop.slim{ top:auto; left:var(--space-md); right:var(--space-md); bottom:calc(var(--space-md) + env(safe-area-inset-bottom)); max-width:440px; margin-inline:auto; border-radius:var(--radius); transform:none; }
 .pop.slim.on{ animation:none; }
@@ -154,6 +159,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .gift .score{ color:var(--color-accent); }
 .gift:nth-child(even) .score{ color:var(--color-accent-2); }
 .owner{ margin-top:var(--space-xs); font-weight:700; color:var(--color-accent-2); }
+.owner.fresh{ animation:pop-who 320ms cubic-bezier(.2,1.4,.4,1); transform-origin:left center; }
 
 .list{ margin-top:var(--space-md); }
 .item{ display:flex; align-items:center; gap:var(--space-xs); min-height:64px; padding-block:var(--space-xs); border-bottom:1px solid var(--color-rule); }
@@ -328,7 +334,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const list = ranked().sort(place);
     stage = {order: list.map(p => p.id), s: Object.fromEntries(list.map(p => [p.id, p.s]))};
   }
-  function stopShow(){ runId++; queue = []; now = null; mover = ''; playing = false; hidePop(); if(game) settle(); }
+  function stopShow(){ runId++; queue = []; now = null; mover = ''; playing = false; revealQ = []; revealing = false; freshId = ''; hidePop(); if(game) settle(); }
   function paintBoard(){ const el = document.getElementById('board'); if(el && !admin) el.innerHTML = boardRows(); }
 
   function track(){
@@ -336,7 +342,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id]})) : [];
     known = next;
     // 歸零、斷線重連會一次變很多人，直接換成新的就好
-    if(diff.length > 1 || tab !== 'score' || document.hidden) return stopShow();
+    if(tab !== 'score'){ settle(); return; }
+    if(diff.length > 1 || document.hidden) return stopShow();
     if(!diff.length){ if(!playing) settle(); return; }
     const e = diff[0], same = now && now.id === e.id ? now : queue.find(q => q.id === e.id);
     if(same){ same.d += e.d; if(same === now){ now.until = Date.now() + 900; showPop(now, true); bumpStage(e); } }
@@ -351,6 +358,38 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     $pop.className = 'pop on' + (e.d < 0 ? ' minus' : '') + (admin ? ' slim' : '') + (again ? ' hit' : '');
   }
   const BARS = '<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+
+  // 揭曉：先吊一下胃口「1 號禮物來自」，名字再砸出來；演完之前清單上先不寫名字
+  let knownNames = null, revealQ = [], revealing = false, freshId = '';
+  const isNamed = id => !!((game.state || {}).names || {})[id];
+  function trackNames(){
+    const next = giftIds().filter(isNamed);
+    if(knownNames && tab === 'gift' && !document.hidden){
+      revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
+      if(revealQ.length && !revealing) playReveal();
+    }
+    knownNames = next;
+  }
+  async function playReveal(){
+    const run = ++runId;
+    revealing = true;
+    while(revealQ.length){
+      const id = revealQ[0], n = nameOf(id);
+      const paint = wait => {
+        $pop.innerHTML = BARS + '<div class="pop-in"><p class="pop-lead">' + (giftIds().indexOf(id) + 1) + ' 號禮物來自</p><div class="pop-name pop-who' + (wait ? ' pop-wait' : '') + '" style="--len:' + n.length + '">' + (wait ? '？' : esc(n)) + '</div></div>' + BARS;
+        $pop.className = 'pop on' + (wait ? ' minus' : ' hit');
+      };
+      if(isNamed(id)){
+        paint(true); await sleep(1100); if(run !== runId) return;
+        if(isNamed(id)){ paint(false); await sleep(2000); if(run !== runId) return; }
+      }
+      revealQ.shift(); freshId = id;
+      hidePop(); refresh();
+      await sleep(400); if(run !== runId) return;
+      freshId = '';
+    }
+    revealing = false;
+  }
 
   async function play(){
     const run = ++runId;
@@ -418,7 +457,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function giftView(){
     const list = players();
     if(!list.length) return emptyView();
-    return '<section>' + writeView(list) + '</section>' + revealView() + (admin ? giftAdminView(list) : '');
+    return revealView() + '<section>' + writeView(list) + '</section>' + (admin ? giftAdminView(list) : '');
   }
   function writeView(list){
     const done = list.filter(p => gifts()[p.id] !== undefined).length;
@@ -438,7 +477,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       return head('確定送出？') + '<div class="mine"><p class="quote">' + esc((drafts.gift || '').trim()) + '</p></div><p>送出就不能改了。</p>'
         + '<div class="acts"><button class="btn go" data-act="send">送出</button><button class="btn" data-act="edit">再改一下</button></div>';
     }
-    return head(esc(mine.n) + '的禮物') + '<form data-form="gift"><label class="fld"><span>用一句話吹捧它</span>'
+    return head(esc(mine.n) + '的禮物') + '<form data-form="gift"><label class="fld"><span>用一句話吹捧它</span><em class="hint">別透漏你是誰</em>'
       + '<textarea id="f-gift" data-draft="gift" maxlength="' + GIFT_MAX + '" placeholder="例如：全宇宙只有三個人擁有過"></textarea></label>'
       + '<p class="soft small" id="left"></p><div class="acts"><button class="btn go">寫好了</button></div></form>' + other;
   }
@@ -447,7 +486,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(!order.length) return '';
     return '<section><div class="head"><h2>神秘禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div><ol>' + order.map((id, i) =>
       '<li class="gift"><span class="score">' + (i + 1) + '</span><div><p class="quote">' + esc(gifts()[id]) + '</p>'
-      + (names[id] ? '<p class="owner">' + esc(nameOf(id)) + '送的</p>' : '')
+      + (names[id] && !revealQ.includes(id) ? '<p class="owner' + (id === freshId ? ' fresh' : '') + '">' + esc(nameOf(id)) + '送的</p>' : '')
       + (admin ? '<div class="acts"><button class="btn" data-act="name" data-id="' + esc(id) + '">' + (names[id] ? '收回名字' : '揭曉是誰') + '</button></div>' : '')
       + '</div></li>').join('') + '</ol></section>';
   }
@@ -592,7 +631,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
-  onValue(ref(db, 'game'), s => { game = s.val() || {}; loadErr = false; track(); refresh(); }, e => { console.error('read error', e); loadErr = true; render(); });
+  onValue(ref(db, 'game'), s => { game = s.val() || {}; loadErr = false; track(); trackNames(); refresh(); }, e => { console.error('read error', e); loadErr = true; render(); });
 </script>
 </body>
 </html>
