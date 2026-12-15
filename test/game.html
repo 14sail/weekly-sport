@@ -134,7 +134,16 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem); line-height:1; }
 .pop.hit .pop-d{ animation:pop-hit 180ms steps(2); }
 .pop-lead{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.pop-quote{ max-width:22em; margin-inline:auto; font-family:var(--font-head); font-weight:900; font-size:min(8.5vw,3rem); line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
+.pop-quote.long{ font-size:min(6vw,2rem); }
+.pop-quote + .pop-lead{ margin-top:var(--space-md); }
+.dots{ display:inline-flex; gap:.25em; margin-left:.25em; }
+.dots i{ font-style:normal; }
+.dots.run i{ animation:dot 1ms linear backwards; }
+.dots.run i:nth-child(1){ animation-delay:400ms; } .dots.run i:nth-child(2){ animation-delay:1000ms; } .dots.run i:nth-child(3){ animation-delay:1600ms; }
+@keyframes dot{ from{ opacity:0; } }
 .pop-wait{ visibility:hidden; }
+.pop.still{ animation:none; }
 .pop.hit .pop-who{ animation:pop-who 320ms cubic-bezier(.2,1.4,.4,1); }
 @keyframes pop-who{ from{ opacity:0; transform:scale(2.6) rotate(-8deg); } }
 /* 主持人要繼續按，縮成底下一條 */
@@ -213,7 +222,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // 一次性聚會用。資料全部在 game/ 底下，跟姊妹們的 data/ 完全分開，這頁也不碰登入狀態：
   //   players/<id> = {n:名字, o:順序}   log/<id> = {p:成員id, d:加減分}（總分＝加總，復原＝刪最後一筆）
-  //   gifts/<成員id> = 一句話            state = {order:{<送出順序>:成員id}, names:{<成員id>:true 已揭曉}}
+  //   gifts/<成員id> = 一句話            state = {order:{<編號>:成員id}, names:{<成員id>:true 已揭曉, _open:true 句子已公布}}
   // 管理密碼只在網頁裡比對，擋不住懂技術的人；用完把 game/ 的資料與規則刪掉。
   const ADMIN_PASSWORD_HASH = "2a0affece715fcb62b31c2e8f37027b53a9ef886d104959493cc4a061c5ea30e"; // 同運動站的管理入口
   const GIFT_MAX = 60, NAME_MAX = 10;
@@ -248,7 +257,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const logs = () => Object.entries(game.log || {}).filter(([, l]) => (game.players || {})[l.p]).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, l]) => ({id, p:l.p, d:l.d}));
   const gifts = () => game.gifts || {};
   const orderLog = () => Object.entries((game.state || {}).order || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  // 照送出順序編號；萬一順序那筆沒存到，排在最後面也還是看得到
+  const opened = () => !!((game.state || {}).names || {})._open;
+  // 編號每次有人送出就重新打亂；萬一順序那筆沒存到，排在最後面也還是看得到
   const giftIds = () => [...new Set(orderLog().map(x => x[1]).concat(Object.keys(gifts())))].filter(id => gifts()[id] !== undefined && nameOf(id));
   // 清掉某人的禮物：內容、順序、揭曉狀態一起清
   const giftGone = id => Object.fromEntries([['gifts/' + id, null], ['state/names/' + id, null]].concat(orderLog().filter(x => x[1] === id).map(x => ['state/order/' + x[0], null])));
@@ -285,7 +295,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     dirty = false;
     if(tab === 'setup' && !admin) tab = 'score';
     if(!['score', 'gift', 'setup'].includes(tab)) tab = 'score';
-    const tabs = [['score', '比分'], ['gift', '禮物']].concat(admin ? [['setup', '設定']] : []);
+    const tabs = [['score', '計分榜'], ['gift', '禮物']].concat(admin ? [['setup', '設定']] : []);
     $tabs.innerHTML = tabs.map(([k, t]) => '<button class="tab" id="t-' + k + '" data-tab="' + k + '"' + (k === tab ? ' aria-current="page"' : '') + '>' + t + '</button>').join('');
 
     if(loadErr){ $app.innerHTML = '<h2>連不上</h2><p class="soft">請稍後再試。</p><div class="acts"><button class="btn go" data-act="reload">重試</button></div>'; return; }
@@ -359,12 +369,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   const BARS = '<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
 
-  // 揭曉：先吊一下胃口「1 號禮物來自」，名字再砸出來；演完之前清單上先不寫名字
+  // 揭曉分三段：句子 → 「二號禮物來自 . . .」 → 名字砸出來；演完之前清單上先不寫名字
+  const cn = n => { const d = '零一二三四五六七八九', t = Math.floor(n / 10), o = n % 10; return n < 10 ? d[n] : (t > 1 ? d[t] : '') + '十' + (o ? d[o] : ''); };
   let knownNames = null, revealQ = [], revealing = false, freshId = '';
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
     const next = giftIds().filter(isNamed);
-    if(knownNames && tab === 'gift' && !document.hidden){
+    if(knownNames && opened() && tab === 'gift' && !document.hidden){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
       if(revealQ.length && !revealing) playReveal();
     }
@@ -375,13 +386,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     revealing = true;
     while(revealQ.length){
       const id = revealQ[0], n = nameOf(id);
-      const paint = wait => {
-        $pop.innerHTML = BARS + '<div class="pop-in"><p class="pop-lead">' + (giftIds().indexOf(id) + 1) + ' 號禮物來自</p><div class="pop-name pop-who' + (wait ? ' pop-wait' : '') + '" style="--len:' + n.length + '">' + (wait ? '？' : esc(n)) + '</div></div>' + BARS;
-        $pop.className = 'pop on' + (wait ? ' minus' : ' hit');
+      const text = gifts()[id] || '';
+      const paint = step => {
+        $pop.innerHTML = BARS + '<div class="pop-in"><p class="pop-quote' + (text.length > 16 ? ' long' : '') + '">' + esc(text) + '</p>'
+          + '<p class="pop-lead' + (step < 2 ? ' pop-wait' : '') + '">' + cn(giftIds().indexOf(id) + 1) + '號禮物來自<span class="dots' + (step === 2 ? ' run' : '') + '"><i>.</i><i>.</i><i>.</i></span></p>'
+          + '<div class="pop-name pop-who' + (step < 3 ? ' pop-wait' : '') + '" style="--len:' + n.length + '">' + (step < 3 ? '？' : esc(n)) + '</div></div>' + BARS;
+        $pop.className = 'pop on' + (step < 3 ? ' minus' : ' hit') + (step === 2 ? ' still' : '');
       };
-      if(isNamed(id)){
-        paint(true); await sleep(1100); if(run !== runId) return;
-        if(isNamed(id)){ paint(false); await sleep(2000); if(run !== runId) return; }
+      // 句子長的多留一點時間看
+      for(const [step, ms] of [[1, 1600 + text.length * 50], [2, 2600], [3, 4500]]){
+        if(!isNamed(id)) break;
+        paint(step); await sleep(ms); if(run !== runId) return;
       }
       revealQ.shift(); freshId = id;
       hidePop(); refresh();
@@ -414,11 +429,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const goal = [...stage.order].sort((a, b) => place(info[a], info[b])).indexOf(id);
     let at = stage.order.indexOf(id);
     if(at < 0 || goal === at) return;
-    const ms = Math.max(240, Math.min(460, 2800 / Math.abs(goal - at)));
+    const quick = Math.max(180, Math.min(340, 2000 / Math.abs(goal - at)));
     await sleep(150);
     for(let foot = 1; at !== goal; foot = -foot){
       if(run !== runId) return;
-      const to = at + (goal < at ? -1 : 1), other = stage.order[to];
+      const to = at + (goal < at ? -1 : 1), ms = to === 0 && goal === 0 ? 900 : quick, other = stage.order[to];
       const row = x => $app.querySelector('[data-row="' + CSS.escape(x) + '"]');
       const top = x => { const el = row(x); return el ? el.offsetTop : 0; };
       const before = {[id]: top(id), [other]: top(other)};
@@ -471,7 +486,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     }
     const other = '<button class="link" data-act="repick">不是' + esc(mine.n) + '</button>';
     if(gifts()[mine.id] !== undefined){
-      return head(esc(mine.n) + '的禮物') + '<p class="lock">' + ICON_LOCK + '已送出並鎖定</p>' + other;
+      return head(esc(mine.n) + '的禮物') + (opened() ? '' : '<div class="mine"><p class="quote">' + esc(gifts()[mine.id]) + '</p></div>') + '<p class="lock">' + ICON_LOCK + (opened() ? '已送出並鎖定' : '已鎖定，等主持人公布') + '</p>' + other;
     }
     if(confirming){
       return head('確定送出？') + '<div class="mine"><p class="quote">' + esc((drafts.gift || '').trim()) + '</p></div><p>送出就不能改了。</p>'
@@ -484,11 +499,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function revealView(){
     const order = giftIds(), names = (game.state || {}).names || {};
     if(!order.length) return '';
+    if(!opened()){
+      const missing = players().length - order.length;
+      return admin ? '<section><div class="head"><h2>神秘禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div>'
+        + askBtn('open', '公布句子', missing ? '還有 ' + missing + ' 人沒寫，照樣公布' : '確定公布', 'go full') + '</section>' : '';
+    }
     return '<section><div class="head"><h2>神秘禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div><ol>' + order.map((id, i) =>
       '<li class="gift"><span class="score">' + (i + 1) + '</span><div><p class="quote">' + esc(gifts()[id]) + '</p>'
       + (names[id] && !revealQ.includes(id) ? '<p class="owner' + (id === freshId ? ' fresh' : '') + '">' + esc(nameOf(id)) + '送的</p>' : '')
       + (admin ? '<div class="acts"><button class="btn" data-act="name" data-id="' + esc(id) + '">' + (names[id] ? '收回名字' : '揭曉是誰') + '</button></div>' : '')
-      + '</div></li>').join('') + '</ol></section>';
+      + '</div></li>').join('') + '</ol>' + (admin ? '<div class="acts">' + askBtn('close', '收回句子', '確定收回') + '</div>' : '') + '</section>';
   }
   function giftAdminView(list){
     return '<section><div class="head"><h2>主持人</h2></div><ul>' + list.map(p => {
@@ -529,6 +549,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       return write(paths, '已刪除');
     },
     clear: id => write(giftGone(id), '可以重寫了'),
+    open: () => write({'state/names/_open': true}, '已公布'),
+    close: () => write({'state/names/_open': null}, '已收回'),
     zero: () => write({log: null}, '已歸零'),
     reset: () => write({players: null, log: null, gifts: null, state: null}, '已清空')
   };
@@ -548,7 +570,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       const ok = await save(async () => {
         const r = await runTransaction(ref(db, 'game/gifts/' + id), cur => cur === null ? text : undefined);
         locked = !r.committed;
-        if(!locked) await update(ref(db, 'game/state/order'), {[newId('state/order')]: id});
+        if(locked) return;
+        // 有人送出就整個重新打亂。已經開始揭曉的話編號不再動，新的排最後，免得大家對不上
+        const fixed = giftIds().some(isNamed);
+        await runTransaction(ref(db, 'game/state/order'), cur => {
+          const ids = [...new Set(Object.entries(cur || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => x[1]).concat(Object.keys(gifts()), id))];
+          if(!fixed) for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+          return Object.fromEntries(ids.map((x, i) => ['k' + String(i).padStart(3, '0'), x]));
+        });
       });
       if(!ok) return;
       confirming = false; delete drafts.gift;
