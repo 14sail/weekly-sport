@@ -139,14 +139,14 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .pop{ position:fixed; z-index:var(--z-toast); left:0; right:0; top:50%; pointer-events:none; background:var(--color-accent); color:var(--color-accent-ink); text-align:center; transform:translateY(-50%) rotate(-4deg) scaleX(1.06); }
 .pop.on{ animation:pop-in 260ms cubic-bezier(.2,1.4,.4,1); }
 .pop.minus{ background:var(--color-paper-3); color:var(--color-ink); }
-.pop-in{ padding:var(--space-md); }
-.pop-name{ font-family:var(--font-head); font-weight:900; font-size:min(calc(84vw / max(var(--len),3)),8rem); line-height:1.15; white-space:nowrap; }
-.pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem); line-height:1; }
+.pop-in{ padding:min(var(--space-md),3vh) 28px; }   /* 帶子是斜的，左右多留一點字才不會貼邊 */
+.pop-name{ font-family:var(--font-head); font-weight:900; font-size:min(calc(84vw / max(var(--len),3)),8rem,28vh); line-height:1.15; white-space:nowrap; }
+.pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem,34vh); line-height:1; }
 .pop.hit .pop-d{ animation:pop-hit 180ms steps(2); }
 .pop-lead{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
-.pop-quote{ max-width:22em; margin-inline:auto; font-family:var(--font-head); font-weight:900; font-size:min(8.5vw,3rem); line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
-.pop-quote.long{ font-size:min(6vw,2rem); }
-.pop-quote + .pop-lead{ margin-top:var(--space-md); }
+.pop-quote{ max-width:22em; margin-inline:auto; font-family:var(--font-head); font-weight:900; font-size:min(8.5vw,3rem,11vh); line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
+.pop-quote.long{ font-size:min(5.6vw,2rem,7.5vh); }
+.pop-quote + .pop-lead{ margin-top:min(var(--space-md),2vh); font-size:min(var(--text-xl),7.5vh); }
 .dots{ display:inline-flex; gap:.25em; margin-left:.25em; }
 .dots i{ font-style:normal; }
 .dots.run i{ animation:dot 1ms linear backwards; }
@@ -203,6 +203,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   :root{ --text-title:3.5rem; --text-score:3.5rem; }
   .names{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   .board .name{ font-size:2rem; }
+}
+/* 接電視、投影：列高照人數縮，盡量一個畫面看完全部的人 */
+@media (min-width:1000px){
+  .board.view{ --h:clamp(40px,calc((100vh - 220px) / var(--n)),81px); }
+  .view .row{ padding-block:0; }
+  .view .line{ min-height:calc(var(--h) - 1px); }
+  .view .name{ font-size:min(2rem,calc(var(--h) * .5)); }
+  .view .score{ font-size:calc(var(--h) * .68); }
 }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; }
   .intro{ display:none; } }
@@ -339,14 +347,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   (function(){
     const intro = document.getElementById('intro'), btn = document.getElementById('sound');
     const paint = () => { btn.setAttribute('aria-pressed', Sfx.on); btn.classList.toggle('off', !Sfx.on); };
+    const rest = [...document.querySelectorAll('.mast,.tabs,main')], done = () => { rest.forEach(e => { e.inert = false; }); intro.remove(); };
+    if(getComputedStyle(intro).display !== 'none') rest.forEach(e => { e.inert = true; });   // 進場時鍵盤不會跑到後面去
     const start = async sound => {
       await Sfx.set(sound); paint();
       intro.classList.add('go'); Sfx.play('intro');
     };
     document.getElementById('goSound').addEventListener('click', e => { e.stopPropagation(); start(true); });
     document.getElementById('goMute').addEventListener('click', e => { e.stopPropagation(); start(false); });
-    intro.addEventListener('click', () => { if(intro.classList.contains('go')){ Sfx.stop(); intro.remove(); } });
-    intro.addEventListener('animationend', e => { if(e.animationName === 'intro-out') intro.remove(); });
+    intro.addEventListener('click', () => { if(intro.classList.contains('go')){ Sfx.stop(); done(); } });
+    intro.addEventListener('animationend', e => { if(e.animationName === 'intro-out') done(); });
     btn.addEventListener('click', async () => { await Sfx.set(!Sfx.on); paint(); Sfx.play('send'); });
     // 重新整理後略過進場的人，或手機鎖屏回來：下一次點畫面時把聲音接回來
     document.addEventListener('click', () => { if(Sfx.on) Sfx.unlock(); }, true);
@@ -439,7 +449,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   $app.addEventListener('focusout', flush);
   document.addEventListener('touchstart', function(){}, {passive:true});
 
+  // 重畫會換掉整塊內容，把鍵盤焦點放回同一顆按鈕
+  const keyOf = el => el.id || ['act', 'id', 'd', 'key'].map(k => el.dataset[k] || '').join('|');
   function render(){
+    const a = document.activeElement, key = a && a.tagName === 'BUTTON' && ($app.contains(a) || $tabs.contains(a)) ? keyOf(a) : '';
+    draw();
+    if(key){ const el = [...document.querySelectorAll('#tabs button,#app button')].find(b => keyOf(b) === key); if(el) el.focus({preventScroll: true}); }
+  }
+  function draw(){
     dirty = false;
     if(tab === 'setup' && !admin) tab = 'score';
     if(!['score', 'gift', 'setup'].includes(tab)) tab = 'score';
@@ -462,7 +479,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function scoreView(){
     const list = ranked();
     if(!list.length) return emptyView();
-    return '<section><ol class="board" id="board">' + boardRows() + '</ol>' + (admin ? logView() : '') + '</section>';
+    return '<section><ol class="board' + (admin ? '' : ' view') + '" id="board" style="--n:' + list.length + '">' + boardRows() + '</ol>' + (admin ? logView() : '') + '</section>';
   }
   // 主持人的列不跟著名次跳動，連按加分才不會按到別人；朋友看到的是 stage（動畫演到哪裡）
   function boardRows(){
