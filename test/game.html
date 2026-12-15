@@ -118,13 +118,31 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .score{ font-family:var(--font-figure); font-weight:700; font-size:var(--text-score); line-height:1; color:var(--color-accent-2); font-variant-numeric:tabular-nums; }
 .row.lead{ background:var(--color-accent); color:var(--color-accent-ink); }
 .row.lead .rank,.row.lead .score{ color:var(--color-accent-ink); }
-.score.bump{ animation:bump 480ms steps(2) 1; }
-@keyframes bump{ 0%{ opacity:0; } 50%{ opacity:1; } 75%{ opacity:0; } 100%{ opacity:1; } }
 .pad{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--space-xs); margin-top:var(--space-xs); }
 .pad .btn{ padding-inline:0; }
 .row.lead .btn{ color:var(--color-accent-ink); border-color:var(--color-accent-ink); }
 .row.lead input{ color:var(--color-ink); border-color:var(--color-accent-ink); }
 .undo{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); margin-top:var(--space-lg); }
+
+/* 加分跳出來的大字，與往上走的那一列 */
+.pop{ position:fixed; z-index:var(--z-toast); left:0; right:0; top:50%; pointer-events:none; background:var(--color-accent); color:var(--color-accent-ink); text-align:center; transform:translateY(-50%) rotate(-4deg) scaleX(1.06); }
+.pop.on{ animation:pop-in 260ms cubic-bezier(.2,1.4,.4,1); }
+.pop.minus{ background:var(--color-paper-3); color:var(--color-ink); }
+.pop-in{ padding:var(--space-md); }
+.pop-name{ font-family:var(--font-head); font-weight:900; font-size:min(calc(84vw / max(var(--len),3)),8rem); line-height:1.15; white-space:nowrap; }
+.pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem); line-height:1; }
+.pop.hit .pop-d{ animation:pop-hit 180ms steps(2); }
+/* 主持人要繼續按，縮成底下一條 */
+.pop.slim{ top:auto; left:var(--space-md); right:var(--space-md); bottom:calc(var(--space-md) + env(safe-area-inset-bottom)); max-width:440px; margin-inline:auto; border-radius:var(--radius); transform:none; }
+.pop.slim.on{ animation:none; }
+.pop.slim .bars{ display:none; }
+.pop.slim .pop-in{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); padding:var(--space-xs) var(--space-md); }
+.pop.slim .pop-name{ font-size:var(--text-xl); min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.pop.slim .pop-d{ font-size:var(--text-score); }
+@keyframes pop-in{ from{ opacity:0; transform:translateY(-50%) rotate(10deg) scale(2.2); } }
+@keyframes pop-hit{ 0%{ transform:scale(1.3); } }
+.row{ scroll-margin-block:72px 16px; }
+.row.climb{ position:relative; z-index:1; background:var(--color-paper-3); box-shadow:inset 0 0 0 3px var(--color-accent-2); }
 
 /* 禮物 */
 .names{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-sm); margin-top:var(--space-md); }
@@ -169,6 +187,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 <header class="mast"><div class="wrap"><h1>就看你多厲害！</h1></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁"><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
+<div class="pop" id="pop" role="status"></div>
 <div class="toast" id="toast" role="alert"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 
@@ -208,7 +227,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   let asking = '';        // 等第二下確認的動作
   let customFor = '', renaming = '', showLog = false, showLogin = false;
   let drafts = {};        // 輸入到一半的內容，重畫時要留著
-  let lastScores = null;
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const svg = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -280,15 +298,108 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function scoreView(){
     const list = ranked();
     if(!list.length) return emptyView();
-    // 主持人的列不跟著名次跳動，連按加分才不會按到別人
-    if(!admin) list.sort((a, b) => b.s - a.s || a.o - b.o);
-    const html = '<section><ol class="board">' + list.map(p => {
-      const bump = lastScores && lastScores[p.id] !== undefined && lastScores[p.id] !== p.s;
-      return '<li class="row' + (p.rank === 1 && p.s > 0 ? ' lead' : '') + '"><div class="line"><span class="rank">' + p.rank + '</span><span class="name">' + esc(p.n) + '</span>'
-        + '<span class="score' + (bump ? ' bump' : '') + '">' + p.s + '</span></div>' + (admin ? padView(p) : '') + '</li>';
-    }).join('') + '</ol>' + (admin ? logView() : '') + '</section>';
-    lastScores = Object.fromEntries(list.map(p => [p.id, p.s]));
-    return html;
+    return '<section><ol class="board" id="board">' + boardRows() + '</ol>' + (admin ? logView() : '') + '</section>';
+  }
+  // 主持人的列不跟著名次跳動，連按加分才不會按到別人；朋友看到的是 stage（動畫演到哪裡）
+  function boardRows(){
+    const all = ranked(), byId = Object.fromEntries(all.map(p => [p.id, p]));
+    let list = all;
+    if(!admin){
+      const ids = stage.order.filter(id => byId[id]);
+      list = ids.concat(all.map(p => p.id).filter(id => !ids.includes(id))).map(id => ({...byId[id], s: id in stage.s ? stage.s[id] : byId[id].s}));
+      const at = list.findIndex(p => p.id === mover);
+      // 走到一半時，還沒被超過的人名次先不變
+      list.forEach((p, i) => {
+        p.rank = p.id === mover ? i + 1 : 1 + list.filter(q => q.id !== mover && q.s > p.s).length + (at >= 0 && at < i && list[at].s > p.s ? 1 : 0);
+      });
+    }
+    return list.map(p => '<li class="row' + (p.id === mover ? ' climb' : p.rank === 1 && p.s > 0 ? ' lead' : '') + '" data-row="' + esc(p.id) + '"><div class="line"><span class="rank">' + p.rank + '</span><span class="name">' + esc(p.n) + '</span>'
+      + '<span class="score">' + p.s + '</span></div>' + (admin ? padView(p) : '') + '</li>').join('');
+  }
+
+  // ---------- 加分的演出 ----------
+  // 分數一變：先跳出名字與加減分，再讓那一列一格一格走到新的名次
+  let stage = {order: [], s: {}}, known = null, mover = '', queue = [], now = null, playing = false, runId = 0;
+  const $pop = document.getElementById('pop');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const sleep = ms => new Promise(done => setTimeout(done, ms));
+  const place = (a, b) => b.s - a.s || a.o - b.o;
+  function settle(){
+    const list = ranked().sort(place);
+    stage = {order: list.map(p => p.id), s: Object.fromEntries(list.map(p => [p.id, p.s]))};
+  }
+  function stopShow(){ runId++; queue = []; now = null; mover = ''; playing = false; hidePop(); if(game) settle(); }
+  function paintBoard(){ const el = document.getElementById('board'); if(el && !admin) el.innerHTML = boardRows(); }
+
+  function track(){
+    const next = Object.fromEntries(ranked().map(p => [p.id, p.s]));
+    const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id]})) : [];
+    known = next;
+    // 歸零、斷線重連會一次變很多人，直接換成新的就好
+    if(diff.length > 1 || tab !== 'score' || document.hidden) return stopShow();
+    if(!diff.length){ if(!playing) settle(); return; }
+    const e = diff[0], same = now && now.id === e.id ? now : queue.find(q => q.id === e.id);
+    if(same){ same.d += e.d; if(same === now){ now.until = Date.now() + 900; showPop(now, true); bumpStage(e); } }
+    else queue.push(e);
+    if(!playing) play();
+  }
+  function bumpStage(e){ if(e.id in stage.s) stage.s[e.id] += e.d; paintBoard(); }
+  function hidePop(){ $pop.className = 'pop'; $pop.innerHTML = ''; }
+  function showPop(e, again){
+    const n = nameOf(e.id);
+    $pop.innerHTML = BARS + '<div class="pop-in"><div class="pop-name" style="--len:' + n.length + '">' + esc(n) + '</div><div class="pop-d">' + signed(e.d).replace('−', '-') + '</div></div>' + BARS;
+    $pop.className = 'pop on' + (e.d < 0 ? ' minus' : '') + (admin ? ' slim' : '') + (again ? ' hit' : '');
+  }
+  const BARS = '<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+
+  async function play(){
+    const run = ++runId;
+    playing = true;
+    while(queue.length){
+      now = queue.shift();
+      const e = now;
+      e.until = Date.now() + (queue.length ? 800 : 1300);   // 後面還有人在等就停短一點
+      mover = admin ? '' : e.id;
+      showPop(e); bumpStage(e);
+      while(Date.now() < e.until){ await sleep(60); if(run !== runId) return; }
+      now = null; hidePop();
+      if(!admin){ await climb(e.id, run); if(run !== runId) return; }
+      mover = '';
+    }
+    playing = false;
+    settle(); paintBoard();
+  }
+  async function climb(id, run){
+    const info = Object.fromEntries(players().map(p => [p.id, {o: p.o, s: stage.s[p.id] || 0}]));
+    stage.order = stage.order.filter(x => info[x]);
+    const goal = [...stage.order].sort((a, b) => place(info[a], info[b])).indexOf(id);
+    let at = stage.order.indexOf(id);
+    if(at < 0 || goal === at) return;
+    const ms = Math.max(240, Math.min(460, 2800 / Math.abs(goal - at)));
+    await sleep(150);
+    for(let foot = 1; at !== goal; foot = -foot){
+      if(run !== runId) return;
+      const to = at + (goal < at ? -1 : 1), other = stage.order[to];
+      const row = x => $app.querySelector('[data-row="' + CSS.escape(x) + '"]');
+      const top = x => { const el = row(x); return el ? el.offsetTop : 0; };
+      const before = {[id]: top(id), [other]: top(other)};
+      stage.order[at] = other; stage.order[to] = id; at = to;
+      paintBoard();
+      const a = row(id), b = row(other);
+      if(a && b && !calm.matches){
+        a.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        const y = before[id] - a.offsetTop;
+        // 左右搖一下，像踩著階梯走
+        a.animate([
+          {transform: 'translateY(' + y + 'px)'},
+          {transform: 'translateY(' + y * .45 + 'px) rotate(' + foot * 2.5 + 'deg) scale(1.05)', offset: .5},
+          {transform: 'none'}
+        ], {duration: ms * .8, easing: 'ease-in-out'});
+        b.animate([{transform: 'translateY(' + (before[other] - b.offsetTop) + 'px)'}, {transform: 'none'}], {duration: ms * .8, easing: 'ease-in-out'});
+      }
+      await sleep(ms);
+    }
+    await sleep(200);
   }
   function padView(p){
     const b = d => '<button class="btn" data-act="add" data-id="' + esc(p.id) + '" data-d="' + d + '" aria-label="' + esc(p.n) + ' ' + signed(d) + '">' + signed(d) + '</button>';
@@ -385,7 +496,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const act = {
     reload: () => location.reload(),
     add: d => write({['log/' + newId('log')]: {p: d.id, d: Number(d.d)}}),
-    undo: d => write({['log/' + d.id]: null}, '已復原'),
+    undo: d => write({['log/' + d.id]: null}),
     custom(d){ customFor = customFor === d.id ? '' : d.id; delete drafts.custom; return 'f-custom'; },
     log(){ showLog = !showLog; },
     pick(d){ if(me !== d.id) delete drafts.gift; me = d.id; picking = false; confirming = false; store.set('localStorage', 'game-me', me); },
@@ -413,7 +524,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       await sure[k](id);
     },
     login(){ showLogin = true; return 'f-pw'; },
-    logout(){ admin = false; showLogin = false; store.set('sessionStorage', 'game-admin', null); }
+    logout(){ admin = false; showLogin = false; stopShow(); store.set('sessionStorage', 'game-admin', null); }
   };
   const form = {
     async custom(){
@@ -442,10 +553,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(el.querySelector('input').value));
       const hash = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
       if(hash !== ADMIN_PASSWORD_HASH){ toast('密碼不對'); return false; }
-      admin = true; showLogin = false; store.set('sessionStorage', 'game-admin', '1');
+      admin = true; showLogin = false; stopShow(); store.set('sessionStorage', 'game-admin', '1');
     }
   };
-  function go(t){ tab = t; asking = ''; history.replaceState(null, '', '#' + t); render(); scrollTo(0, 0); }
+  function go(t){ tab = t; stopShow(); asking = ''; history.replaceState(null, '', '#' + t); render(); scrollTo(0, 0); }
 
   // 加分與復原可以連按；其他動作一次做一件，避免重複送出
   const FAST = ['add', 'undo'];
@@ -473,7 +584,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(r !== false){ if(document.activeElement) document.activeElement.blur(); render(); }
   });
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k){ drafts[k] = e.target.value; countLeft(); } });
-  addEventListener('hashchange', () => { tab = location.hash.slice(1); render(); });
+  addEventListener('hashchange', () => { tab = location.hash.slice(1); stopShow(); render(); });
 
   const $intro = document.getElementById('intro');
   $intro.addEventListener('click', () => $intro.remove());
@@ -481,7 +592,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
-  onValue(ref(db, 'game'), s => { game = s.val() || {}; loadErr = false; refresh(); }, e => { console.error('read error', e); loadErr = true; render(); });
+  onValue(ref(db, 'game'), s => { game = s.val() || {}; loadErr = false; track(); refresh(); }, e => { console.error('read error', e); loadErr = true; render(); });
 </script>
 </body>
 </html>
