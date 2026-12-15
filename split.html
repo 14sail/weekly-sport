@@ -520,7 +520,9 @@
     const c = cur(code);
     const dp = forceDp != null ? forceDp : c.dp;
     const v = Number(n)||0;
-    return c.sym + v.toLocaleString('zh-TW', {minimumFractionDigits:dp, maximumFractionDigits:dp});
+    // 負號放在幣別前面：-NT$204，不是 NT$-204
+    const t = Math.abs(v).toLocaleString('zh-TW', {minimumFractionDigits:dp, maximumFractionDigits:dp});
+    return (v < 0 && /[1-9]/.test(t) ? '-' : '') + c.sym + t;
   }
 
   // 換算到帳本的結算幣別。過程一律保留小數，不在這裡做任何進位。
