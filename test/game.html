@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="聚會記分板與神秘禮物">
+<meta name="description" content="聚會記分板與rul jc禮物">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f0614">
 <title>就看你多厲害！</title>
@@ -92,7 +92,7 @@ svg{ display:block; flex:none; }
 .tab[aria-current]{ border-bottom-color:var(--color-accent); color:var(--color-ink); }
 
 main{ padding-block:var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom)); }
-section + section{ margin-top:var(--space-xl); }
+section + section,.part:not(:empty):not(:first-child) ~ .part:not(:empty){ margin-top:var(--space-xl); }
 .head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-sm); margin-bottom:var(--space-md); }
 .soft{ color:var(--color-muted); }
 .small{ font-size:var(--text-sm); }
@@ -141,7 +141,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .pop.minus{ background:var(--color-paper-3); color:var(--color-ink); }
 .pop-in{ padding:min(var(--space-md),3vh) 28px; }   /* 帶子是斜的，左右多留一點字才不會貼邊 */
 .pop-name{ font-family:var(--font-head); font-weight:900; font-size:min(calc(84vw / max(var(--len),3)),8rem,28vh); line-height:1.15; white-space:nowrap; }
-.pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(26vw,9rem,34vh); line-height:1; }
+.pop-d{ font-family:var(--font-figure); font-weight:700; font-size:min(calc(84vw / max(var(--dlen),3)),9rem,34vh); line-height:1; }
 .pop.hit .pop-d{ animation:pop-hit 180ms steps(2); }
 .pop-lead{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .pop-quote{ max-width:22em; margin-inline:auto; font-family:var(--font-head); font-weight:900; font-size:min(8.5vw,3rem,11vh); line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
@@ -174,8 +174,8 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .quote{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); line-height:1.4; overflow-wrap:anywhere; white-space:pre-line; }
 .mine{ padding:var(--space-md); margin-block:var(--space-md); background:var(--color-paper-2); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); }
 .lock{ display:flex; align-items:center; gap:var(--space-xs); font-weight:700; color:var(--color-accent-2); }
-.gift{ display:grid; grid-template-columns:3.5rem minmax(0,1fr); gap:var(--space-sm); padding-block:var(--space-lg); border-bottom:1px solid var(--color-rule); }
-.gift .score{ color:var(--color-accent); }
+.gift{ display:grid; grid-template-columns:4.25rem minmax(0,1fr); gap:var(--space-sm); padding-block:var(--space-lg); border-bottom:1px solid var(--color-rule); }
+.gift .score{ font-size:2.25rem; color:var(--color-accent); }   /* 兩位數也要放得進左邊那欄 */
 .gift:nth-child(even) .score{ color:var(--color-accent-2); }
 .owner{ margin-top:var(--space-xs); font-weight:700; color:var(--color-accent-2); }
 .owner.fresh{ animation:pop-who 320ms cubic-bezier(.2,1.4,.4,1); transform-origin:left center; }
@@ -344,6 +344,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     };
   })();
 
+  // 8 秒還沒有資料就說連不上；寫在模組外面，Firebase 整個載不到時也會出現
+  window.slowView = () => { document.getElementById('app').innerHTML = '<h2>連不上</h2><p class="soft">請檢查網路再試。</p><div class="acts"><button class="btn go" onclick="location.reload()">重試</button></div>'; };
+  setTimeout(() => { if(!window.gameReady){ window.gameSlow = true; slowView(); } }, 8000);
+
   (function(){
     const intro = document.getElementById('intro'), btn = document.getElementById('sound');
     const paint = () => { btn.setAttribute('aria-pressed', Sfx.on); btn.classList.toggle('off', !Sfx.on); };
@@ -396,8 +400,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   let admin = store.get('sessionStorage', 'game-admin') === '1';
   let tab = location.hash.slice(1) || 'score';
   let me = store.get('localStorage', 'game-me');
+  let sending = '';       // 正在送出禮物的成員 id，資料庫確認之前不能說「已鎖定」
   let picking = false, confirming = false, busy = false;
-  let asking = '';        // 等第二下確認的動作
+  let askedAt = 0, asking = '';        // 等第二下確認的動作
   let customFor = '', renaming = '', showLog = false, showLogin = false;
   let drafts = {};        // 輸入到一半的內容，重畫時要留著
 
@@ -432,17 +437,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 所有寫入都走這裡：離線不寫、失敗要說
   async function save(job, okText){
     if(!online){ toast('沒有網路，還沒存'); return false; }
-    try{ await job(); if(okText) toast(okText); return true; }
+    // 斷線時 Firebase 的寫入不會結束，等太久就先放行；它會在連上後自己補送
+    let late = false;
+    const work = job();
+    work.catch(() => { if(late) toast('剛才有一筆沒存成功'); });
+    try{
+      await Promise.race([work, new Promise(done => setTimeout(() => { late = true; done(); }, 4000))]);
+      if(late) toast('網路慢，連上後會補存'); else if(okText) toast(okText);
+      return true;
+    }
     catch(e){ console.error('save error', e); toast('沒存成功，再試一次'); return false; }
   }
   const write = (paths, okText) => save(() => update(ref(db, 'game'), paths), okText);
   const newId = path => push(ref(db, 'game/' + path)).key;
 
   // ---------- 畫面 ----------
-  // 打字中（注音選字會被打斷）或手指按著時不重畫，放開後再補畫
+  // 手指按著時不重畫；打字中只留住那一塊（注音選字會被打斷），其他照樣更新，離開後再補畫
   let pressed = false, dirty = false;
   const typing = () => { const a = document.activeElement; return a && $app.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
-  function refresh(){ if(typing() || pressed){ dirty = true; return; } render(); }
+  function refresh(){ if(pressed){ dirty = true; return; } render(typing()); }
   const flush = () => setTimeout(() => { if(dirty) refresh(); }, 60);
   addEventListener('pointerdown', () => { pressed = true; });
   ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { pressed = false; flush(); }));
@@ -451,12 +464,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // 重畫會換掉整塊內容，把鍵盤焦點放回同一顆按鈕
   const keyOf = el => el.id || ['act', 'id', 'd', 'key'].map(k => el.dataset[k] || '').join('|');
-  function render(){
+  function render(keep){
     const a = document.activeElement, key = a && a.tagName === 'BUTTON' && ($app.contains(a) || $tabs.contains(a)) ? keyOf(a) : '';
-    draw();
+    draw(keep === true);
     if(key){ const el = [...document.querySelectorAll('#tabs button,#app button')].find(b => keyOf(b) === key); if(el) el.focus({preventScroll: true}); }
   }
-  function draw(){
+  function draw(keep){
     dirty = false;
     if(tab === 'setup' && !admin) tab = 'score';
     if(!['score', 'gift', 'setup'].includes(tab)) tab = 'score';
@@ -464,11 +477,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     $tabs.innerHTML = tabs.map(([k, t]) => '<button class="tab" id="t-' + k + '" data-tab="' + k + '"' + (k === tab ? ' aria-current="page"' : '') + '>' + t + '</button>').join('');
 
     if(loadErr){ $app.innerHTML = '<h2>連不上</h2><p class="soft">請稍後再試。</p><div class="acts"><button class="btn go" data-act="reload">重試</button></div>'; return; }
-    if(!game){ $app.innerHTML = '<p class="soft">載入中</p>'; return; }
+    if(!game){ if(window.gameSlow) slowView(); else $app.innerHTML = '<p class="soft">載入中</p>'; return; }
 
-    $app.innerHTML = (everOnline && !online ? '<p class="offline">沒有網路，畫面可能不是最新的</p>' : '')
-      + (tab === 'score' ? scoreView() : tab === 'gift' ? giftView() : setupView())
-      + '<div class="foot">' + adminView() + '</div>';
+    const parts = [everOnline && !online ? '<p class="offline">沒有網路，畫面可能不是最新的</p>' : '']
+      .concat(tab === 'score' ? [scoreView(), '', ''] : tab === 'gift' ? giftView() : [setupView(), '', ''], '<div class="foot">' + adminView() + '</div>');
+    const old = keep ? $app.querySelectorAll(':scope > .part') : [];
+    if(old.length === parts.length){
+      const a = document.activeElement, y = a.getBoundingClientRect().top;
+      old.forEach((el, i) => { if(el.contains(a)) dirty = true; else el.innerHTML = parts[i]; });
+      scrollBy(0, a.getBoundingClientRect().top - y);   // 上面多出東西時，輸入框留在原位
+      return;
+    }
+    $app.innerHTML = parts.map(h => '<div class="part">' + h + '</div>').join('');
     $app.querySelectorAll('[data-draft]').forEach(el => { if(drafts[el.dataset.draft] !== undefined) el.value = drafts[el.dataset.draft]; });
     countLeft();
   }
@@ -530,7 +550,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function hidePop(){ $pop.className = 'pop'; $pop.innerHTML = ''; }
   function showPop(e, again){
     const n = nameOf(e.id);
-    $pop.innerHTML = BARS + '<div class="pop-in"><div class="pop-name" style="--len:' + n.length + '">' + esc(n) + '</div><div class="pop-d">' + signed(e.d).replace('−', '-') + '</div></div>' + BARS;
+    $pop.innerHTML = BARS + '<div class="pop-in"><div class="pop-name" style="--len:' + n.length + '">' + esc(n) + '</div><div class="pop-d" style="--dlen:' + signed(e.d).length + '">' + signed(e.d).replace('−', '-') + '</div></div>' + BARS;
     $pop.className = 'pop on' + (e.d < 0 ? ' minus' : '') + (admin ? ' slim' : '') + (again ? ' hit' : '');
   }
   const BARS = '<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
@@ -641,8 +661,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   function giftView(){
     const list = players();
-    if(!list.length) return emptyView();
-    return revealView() + '<section>' + writeView(list) + '</section>' + (admin ? giftAdminView(list) : '');
+    if(!list.length) return [emptyView(), '', ''];
+    return [revealView(), '<section>' + writeView(list) + '</section>', admin ? giftAdminView(list) : ''];
   }
   function writeView(list){
     const done = list.filter(p => gifts()[p.id] !== undefined).length;
@@ -654,6 +674,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
         return '<button class="btn" data-act="pick" data-id="' + esc(p.id) + '"' + (ok && p.id !== me ? ' disabled' : '') + '>' + (ok ? ICON_CHECK : '') + esc(p.n) + '</button>';
       }).join('') + '</div>';
     }
+    if(sending === mine.id) return head(esc(mine.n) + '的禮物') + '<div class="mine"><p class="quote">' + esc((drafts.gift || '').trim()) + '</p></div><p>送出中，先別關掉。</p>';
     const other = '<button class="link" data-act="repick">不是' + esc(mine.n) + '</button>';
     if(gifts()[mine.id] !== undefined){
       return head(esc(mine.n) + '的禮物') + (opened() ? '' : '<div class="mine"><p class="quote">' + esc(gifts()[mine.id]) + '</p></div>') + '<p class="lock">' + ICON_LOCK + (opened() ? '已送出並鎖定' : '已鎖定，等主持人公布') + '</p>' + other;
@@ -720,10 +741,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     },
     clear: id => write(giftGone(id), '可以重寫了'),
     open: () => write({'state/names/_open': true}, '已公布'),
-    close: () => write({'state/names/_open': null}, '已收回'),
+    close: () => write({'state/names': null}, '已收回'),
     zero: () => write({log: null}, '已歸零'),
     reset: () => write({players: null, log: null, gifts: null, state: null}, '已清空')
   };
+  async function sendGift(id, text){
+    try{
+      // 交易：這個名字已經送過就不蓋掉
+      const res = await runTransaction(ref(db, 'game/gifts/' + id), cur => cur === null ? text : undefined);
+      if(res.committed){
+        // 有人送出就整個重新打亂。已經開始揭曉的話編號不再動，新的排最後，免得大家對不上
+        const fixed = giftIds().some(isNamed);
+        runTransaction(ref(db, 'game/state/order'), cur => {
+          const ids = [...new Set(Object.entries(cur || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => x[1]).concat(Object.keys(gifts()), id))];
+          if(!fixed) for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+          return Object.fromEntries(ids.map((x, i) => ['k' + String(i).padStart(3, '0'), x]));
+        }).catch(e => console.error('order error', e));   // 沒存到也沒關係，giftIds() 會把它排在最後
+        Sfx.play('send');
+      }
+      delete drafts.gift;
+      toast(res.committed ? '已鎖定' : '這個名字已經送過了');
+    }catch(e){ console.error('gift error', e); toast('沒送成功，再試一次'); }
+    sending = '';
+    render();
+  }
   const act = {
     reload: () => location.reload(),
     add: d => write({['log/' + newId('log')]: {p: d.id, d: Number(d.d)}}),
@@ -733,31 +774,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     pick(d){ if(me !== d.id) delete drafts.gift; me = d.id; picking = false; confirming = false; store.set('localStorage', 'game-me', me); },
     repick(){ picking = true; confirming = false; },
     edit(){ confirming = false; return 'f-gift'; },
-    async send(){
-      const id = me, text = (drafts.gift || '').trim();
-      let locked = false;
-      // 交易：這個名字已經送過就不蓋掉
-      const ok = await save(async () => {
-        const r = await runTransaction(ref(db, 'game/gifts/' + id), cur => cur === null ? text : undefined);
-        locked = !r.committed;
-        if(locked) return;
-        // 有人送出就整個重新打亂。已經開始揭曉的話編號不再動，新的排最後，免得大家對不上
-        const fixed = giftIds().some(isNamed);
-        await runTransaction(ref(db, 'game/state/order'), cur => {
-          const ids = [...new Set(Object.entries(cur || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => x[1]).concat(Object.keys(gifts()), id))];
-          if(!fixed) for(let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-          return Object.fromEntries(ids.map((x, i) => ['k' + String(i).padStart(3, '0'), x]));
-        });
-      });
-      if(!ok) return;
-      confirming = false; delete drafts.gift;
-      if(!locked) Sfx.play('send');
-      toast(locked ? '這個名字已經送過了' : '已鎖定');
+    send(){
+      if(!online){ toast('沒有網路，還沒送出'); return; }
+      const id = me;
+      sending = id; confirming = false;
+      sendGift(id, (drafts.gift || '').trim());   // 不等它，畫面先換成「送出中」
     },
     name: d => write({['state/names/' + d.id]: ((game.state || {}).names || {})[d.id] ? null : true}),
     rename(d){ renaming = d.id; drafts.rename = nameOf(d.id); return 'f-rename'; },
     async ask(d){
-      if(!d.now){ asking = d.key; return; }
+      if(!d.now){ asking = d.key; askedAt = Date.now(); return; }
+      if(Date.now() - askedAt < 600) return;   // 連點兩下不算確認
       const [k, id] = d.key.split(':');
       asking = '';
       await sure[k](id);
@@ -767,7 +794,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   };
   const form = {
     async custom(){
-      const n = Number((drafts.custom || '').trim().replace(/[−－]/g, '-').replace('＋', '+'));
+      const n = Number((drafts.custom || '').normalize('NFKC').trim().replace(/[−－]/g, '-').replace('＋', '+'));
       if(!Number.isInteger(n) || !n || Math.abs(n) > 999){ toast('請輸入整數'); return false; }
       if(await write({['log/' + newId('log')]: {p: customFor, d: n}})){ customFor = ''; delete drafts.custom; }
     },
@@ -798,7 +825,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function go(t){ tab = t; stopShow(); asking = ''; history.replaceState(null, '', '#' + t); render(); scrollTo(0, 0); }
 
   // 加分與復原可以連按；其他動作一次做一件，避免重複送出
-  const FAST = ['add', 'undo'];
+  const FAST = ['add', 'undo'], WRITES = ['name', 'ask'];
   document.addEventListener('click', async e => {
     const b = e.target.closest('button');
     if(!b || b.disabled) return;
@@ -807,19 +834,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(!k) return;
     if(k !== 'ask') asking = '';
     if(FAST.includes(k)){ act[k]({...b.dataset}); return; }
-    if(busy) return;
-    busy = true;
     let focus;
-    try{ focus = await act[k]({...b.dataset}); }finally{ busy = false; }
+    if(WRITES.includes(k)){
+      if(busy){ toast('還在存，等一下'); return; }
+      busy = true;
+      try{ focus = await act[k]({...b.dataset}); }finally{ busy = false; }
+    } else focus = act[k]({...b.dataset});
     render();
     if(typeof focus === 'string'){ const el = document.getElementById(focus); if(el) el.focus(); }
   });
   $app.addEventListener('submit', async e => {
     e.preventDefault();
-    if(busy) return;
-    busy = true;
+    const k = e.target.dataset.form, writes = k !== 'login' && k !== 'gift';
+    if(writes && busy){ toast('還在存，等一下'); return; }
+    if(writes) busy = true;
     let r;
-    try{ r = await form[e.target.dataset.form](e.target); }finally{ busy = false; }
+    try{ r = await form[k](e.target); }finally{ if(writes) busy = false; }
     if(r !== false){ if(document.activeElement) document.activeElement.blur(); render(); }
   });
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k){ drafts[k] = e.target.value; countLeft(); } });
@@ -827,7 +857,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
-  onValue(ref(db, 'game'), s => { game = s.val() || {}; loadErr = false; track(); trackNames(); refresh(); }, e => { console.error('read error', e); loadErr = true; render(); });
+  onValue(ref(db, 'game'), s => { game = s.val() || {}; window.gameReady = true; loadErr = false; track(); trackNames(); refresh(); }, e => { console.error('read error', e); loadErr = true; window.gameReady = true; render(); });
 </script>
 </body>
 </html>
