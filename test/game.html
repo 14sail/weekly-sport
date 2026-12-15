@@ -54,19 +54,25 @@ svg{ display:block; flex:none; }
 
 /* 片頭 */
 .mast{ position:relative; background:var(--color-paper-2); padding-top:env(safe-area-inset-top); }
-.mast .wrap{ padding-block:var(--space-lg) var(--space-md); }
-.mast h1{ font-size:var(--text-title); text-shadow:-1.5px 0 0 var(--color-crt-r),1.5px 0 0 var(--color-crt-c); }
+.mast .wrap{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-xs); padding-block:var(--space-lg) var(--space-md); }
+.mast h1{ font-size:min(var(--text-title),10.2vw); white-space:nowrap; text-shadow:-1.5px 0 0 var(--color-crt-r),1.5px 0 0 var(--color-crt-c); }
 .mast::after{ content:""; position:absolute; inset:0; pointer-events:none;
   background-image:repeating-linear-gradient(to bottom,transparent 0 2px,color-mix(in oklab,var(--color-shade) 22%,transparent) 2px 3px); }
 .bars{ display:flex; height:8px; }
 .bars i{ flex:1; background:var(--color-ink); }
 .bars i:nth-child(2){ background:var(--color-accent-2); } .bars i:nth-child(3){ background:var(--color-crt-c); } .bars i:nth-child(4){ background:var(--color-crt-g); } .bars i:nth-child(5){ background:var(--color-accent); } .bars i:nth-child(6){ background:var(--color-crt-b); }
 
-/* 開場：純 CSS 自己播完自己退場，沒有 JavaScript 也不會卡住；點一下可以跳過 */
-.intro{ position:fixed; inset:0; z-index:var(--z-intro); display:flex; flex-direction:column; justify-content:space-between; overflow:clip; background:var(--color-paper); color:var(--color-ink); cursor:pointer;
-  animation:intro-flip 1ms linear 1500ms forwards,intro-out 380ms cubic-bezier(.7,0,.84,0) 2700ms forwards; }
+/* 進場：先選要不要聲音（.go 之後才開演），播完自己退場；播的時候點一下可以跳過 */
+.intro{ position:fixed; inset:0; z-index:var(--z-intro); display:flex; flex-direction:column; justify-content:space-between; overflow:clip; background:var(--color-paper); color:var(--color-ink); }
+.intro.go{ cursor:pointer; animation:intro-flip 1ms linear 1500ms forwards,intro-out 380ms cubic-bezier(.7,0,.84,0) 2700ms forwards; }
 .intro .bars{ height:24px; flex:none; }
-.intro p{ font-family:var(--font-head); font-weight:900; font-size:min(23vw,36vh); line-height:1.1; text-align:center; animation:intro-hit 320ms linear 1500ms; }
+.intro p{ font-family:var(--font-head); font-weight:900; font-size:min(23vw,36vh); line-height:1.1; text-align:center; }
+.intro:not(.go) p{ display:none; }
+.intro.go .gate{ display:none; }
+.intro.go p{ animation:intro-hit 320ms linear 1500ms; }
+.gate{ display:flex; flex-direction:column; align-items:center; gap:var(--space-lg); padding:var(--space-lg); }
+.gate .btn{ min-height:72px; padding-inline:var(--space-lg); font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.gate .soft{ text-align:center; }
 .intro p span{ display:block; white-space:nowrap; }
 .intro b{ display:inline-block; font-weight:inherit; animation:intro-pop 300ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(150ms + var(--i) * 170ms); }
 .no-intro .intro{ display:none; }
@@ -74,6 +80,10 @@ svg{ display:block; flex:none; }
 @keyframes intro-flip{ to{ background:var(--color-accent); color:var(--color-accent-ink); } }
 @keyframes intro-hit{ 0%{ transform:scale(1.14); } 30%{ transform:translate(-8px,5px) rotate(-2deg); } 60%{ transform:translate(6px,-4px) rotate(1deg); } 100%{ transform:none; } }
 @keyframes intro-out{ to{ transform:translateY(-100%); visibility:hidden; } }
+
+.sound{ flex:none; display:grid; place-items:center; width:48px; height:48px; padding:0; background:transparent; border:0; border-radius:var(--radius); color:var(--color-accent-2); cursor:pointer; }
+.sound.off{ color:var(--color-muted); }
+.sound.off .wave,.sound:not(.off) .mute{ display:none; }
 
 /* 分頁 */
 .tabs{ position:sticky; top:0; z-index:var(--z-stick); background:var(--color-paper); border-bottom:1px solid var(--color-rule); }
@@ -185,6 +195,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 /* 按下回饋放最後，才不會被狀態樣式蓋掉（SPEC 第 3 節） */
 button.btn:active:not(:disabled),button.btn.go:active:not(:disabled),.row.lead button.btn:active:not(:disabled){ background:var(--color-accent-2); color:var(--color-accent-ink); }
 button.tab:active,button.link:active{ color:var(--color-accent-2); }
+button.sound:active{ background:var(--color-paper-3); color:var(--color-ink); }
 button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px solid var(--color-accent-2); outline-offset:2px; }
 .row.lead :focus-visible{ outline-color:var(--color-accent-ink); }
 
@@ -198,13 +209,122 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 </style>
 </head>
 <body>
-<div class="intro" id="intro" aria-hidden="true"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><p><span><b style="--i:0">就</b><b style="--i:1">看</b><b style="--i:2">你</b></span><span><b style="--i:3">多</b><b style="--i:4">厲</b><b style="--i:5">害</b><b style="--i:6">！</b></span></p><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-<header class="mast"><div class="wrap"><h1>就看你多厲害！</h1></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<div class="intro" id="intro"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gate"><button class="btn go" id="goSound"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>開聲音進場</button><button class="link" id="goMute">靜音進場</button></div><p aria-hidden="true"><span><b style="--i:0">就</b><b style="--i:1">看</b><b style="--i:2">你</b></span><span><b style="--i:3">多</b><b style="--i:4">厲</b><b style="--i:5">害</b><b style="--i:6">！</b></span></p><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<header class="mast"><div class="wrap"><h1>就看你多厲害！</h1><button class="sound" id="sound" aria-label="聲音" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="M23 9l-6 6M17 9l6 6"/></svg></button></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁"><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
 <div class="pop" id="pop" role="status"></div>
 <div class="toast" id="toast" role="alert"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
+
+<script>
+  // ---------- 音效 ----------
+  // 全部即時合成，沒有音檔。瀏覽器要使用者點過畫面才准出聲，所以進場先讓人選要不要聲音。
+  // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
+  window.Sfx = (function(){
+    let ctx = null, master = null, bus = null, noiseBuf = null, on = false;
+    try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
+
+    function open(){
+      if(ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iPhone 靜音鍵開著也能出聲
+      ctx = new AC();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 8;
+      master = ctx.createGain(); master.gain.value = 0.7;
+      const out = ctx.createGain(); out.gain.value = 0.85;   // 留一點空間，最大聲時才不會破音
+      master.connect(comp); comp.connect(out); out.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      newBus();
+    }
+    function newBus(){ bus = ctx.createGain(); bus.connect(master); }
+    async function unlock(){
+      try{ open(); if(ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]); }catch(e){}
+    }
+    function env(at, dur, vol){
+      const g = ctx.createGain(), t = ctx.currentTime + at;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur / 4));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(bus);
+      return [g, t];
+    }
+    function tone(type, from, to, at, dur, vol, cut){
+      const [g, t] = env(at, dur, vol), o = ctx.createOscillator();
+      o.type = type; o.frequency.setValueAtTime(from, t);
+      if(to !== from) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      if(cut){ const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f); f.connect(g); } else o.connect(g);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    function noise(kind, from, to, at, dur, vol, q){
+      const [g, t] = env(at, dur, vol), n = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+      n.buffer = noiseBuf; n.loop = true;
+      f.type = kind; f.Q.value = q || 0.8; f.frequency.setValueAtTime(from, t);
+      if(to !== from) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+      n.connect(f); f.connect(g);
+      n.start(t, Math.random()); n.stop(t + dur + 0.02);
+    }
+    const drum = (at, vol, f) => { tone('sine', f || 170, 45, at, 0.28, vol); noise('lowpass', 2400, 300, at, 0.09, vol * 0.6); };
+    const crash = (at, vol) => { noise('highpass', 5200, 2600, at, 1.5, vol); drum(at, vol * 1.6, 130); };
+    const brass = (notes, at, dur, vol) => notes.forEach(f => [0.996, 1.004].forEach(k => tone('sawtooth', f * k, f * k, at, dur, vol / notes.length, 2600)));
+    const whoosh = (at, dur, vol, up) => noise('bandpass', up ? 300 : 3200, up ? 3200 : 300, at, dur, vol, 1.2);
+    function roll(at, dur, vol){   // 滾鼓，越滾越大聲
+      for(let t = 0; t < dur; t += 0.036){ const k = 0.25 + 0.75 * t / dur; noise('bandpass', 1500, 900, at + t, 0.05, vol * k, 0.7); tone('sine', 120, 80, at + t, 0.05, vol * k * 0.5); }
+    }
+    function claps(at, dur, vol){
+      for(let t = 0; t < dur; t += 0.011 + Math.random() * 0.012){ const f = 900 + Math.random() * 1500; noise('bandpass', f, f, at + t, 0.035, vol * (0.4 + Math.random() * 0.6) * Math.min(1, 1.25 - t / dur), 1.6); }
+    }
+    function fanfare(at){
+      [0, 0.13, 0.26].forEach(t => brass([392, 494, 587], at + t, 0.12, 0.5));
+      brass([262, 523, 659, 784], at + 0.39, 1.3, 0.75);
+      crash(at + 0.39, 0.32);
+    }
+    const SCALE = [0, 2, 4, 7, 9];
+    const up = n => 392 * Math.pow(2, (12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5]) / 12);
+
+    const sounds = {
+      intro(){ for(let i = 0; i < 7; i++) drum(0.3 + i * 0.17, 0.75, 150 + i * 14); crash(1.5, 0.4); brass([196, 392, 494, 587], 1.5, 1.1, 0.8); whoosh(2.65, 0.45, 0.5, true); },
+      plus(n){ whoosh(0, 0.2, 0.4, true); drum(0.12, 0.7); const f = up(Math.min(n || 0, 10)) * 2; tone('square', f, f, 0.14, 0.1, 0.16, 5000); tone('square', f * 1.335, f * 1.335, 0.24, 0.42, 0.18, 5000); },
+      minus(){ drum(0.08, 0.6, 110); [[311, 0.12], [294, 0.4], [277, 0.68]].forEach(([f, t]) => tone('sawtooth', f, f * 0.97, t, 0.26, 0.28, 1300)); tone('sawtooth', 262, 190, 0.96, 0.6, 0.3, 1100); },
+      step(i, down){ const f = down ? up(4 - i) : up(i); drum(0, 0.4, 210); tone('triangle', f, f, 0.02, 0.16, 0.4); },
+      top(wait){ roll(0, wait, 0.5); fanfare(wait); claps(wait + 0.4, 2.4, 0.4); },
+      quote(){ drum(0, 0.8, 95); tone('sine', 110, 108, 0, 1.6, 0.4); [220, 261.6, 311.1].forEach(f => tone('triangle', f, f, 0.05, 1.5, 0.13)); },
+      suspense(dur){ roll(0, dur, 0.55); [0.4, 1, 1.6].forEach((t, i) => tone('square', 440 + i * 70, 440 + i * 70, t, 0.14, 0.2, 2500)); },
+      reveal(){ crash(0, 0.5); fanfare(0.05); claps(0.5, 3.2, 0.45); },
+      open(){ for(let i = 0; i < 10; i++) tone('triangle', up(i) * 1.5, up(i) * 1.5, i * 0.06, 0.4, 0.22); crash(0.6, 0.25); },
+      send(){ [0, 2, 4, 7].forEach((n, i) => tone('triangle', up(n) * 2, up(n) * 2, i * 0.07, 0.3, 0.25)); }
+    };
+    return {
+      get on(){ return on; },
+      async set(v){ on = v; try{ localStorage.setItem('game-sound', v ? '1' : '0'); }catch(e){} if(v) await unlock(); else this.stop(); },
+      unlock,
+      play(name, ...args){ if(!on || !ctx || ctx.state !== 'running') return; try{ sounds[name](...args); }catch(e){ console.warn('sfx', e); } },
+      // 演到一半被切掉時，聲音也收掉
+      stop(){ if(!ctx) return; const old = bus; try{ old.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 300); newBus(); }catch(e){} }
+    };
+  })();
+
+  (function(){
+    const intro = document.getElementById('intro'), btn = document.getElementById('sound');
+    const paint = () => { btn.setAttribute('aria-pressed', Sfx.on); btn.classList.toggle('off', !Sfx.on); };
+    const start = async sound => {
+      await Sfx.set(sound); paint();
+      intro.classList.add('go'); Sfx.play('intro');
+    };
+    document.getElementById('goSound').addEventListener('click', e => { e.stopPropagation(); start(true); });
+    document.getElementById('goMute').addEventListener('click', e => { e.stopPropagation(); start(false); });
+    intro.addEventListener('click', () => { if(intro.classList.contains('go')){ Sfx.stop(); intro.remove(); } });
+    intro.addEventListener('animationend', e => { if(e.animationName === 'intro-out') intro.remove(); });
+    btn.addEventListener('click', async () => { await Sfx.set(!Sfx.on); paint(); Sfx.play('send'); });
+    // 重新整理後略過進場的人，或手機鎖屏回來：下一次點畫面時把聲音接回來
+    document.addEventListener('click', () => { if(Sfx.on) Sfx.unlock(); }, true);
+    paint();
+  })();
+</script>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -344,22 +464,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const list = ranked().sort(place);
     stage = {order: list.map(p => p.id), s: Object.fromEntries(list.map(p => [p.id, p.s]))};
   }
-  function stopShow(){ runId++; queue = []; now = null; mover = ''; playing = false; revealQ = []; revealing = false; freshId = ''; hidePop(); if(game) settle(); }
+  function stopShow(){ if(playing || revealing) Sfx.stop(); runId++; queue = []; now = null; mover = ''; playing = false; revealQ = []; revealing = false; freshId = ''; hidePop(); if(game) settle(); }
   function paintBoard(){ const el = document.getElementById('board'); if(el && !admin) el.innerHTML = boardRows(); }
 
   function track(){
     const next = Object.fromEntries(ranked().map(p => [p.id, p.s]));
-    const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id]})) : [];
+    const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id], hits: 0})) : [];
     known = next;
     // 歸零、斷線重連會一次變很多人，直接換成新的就好
     if(tab !== 'score'){ settle(); return; }
     if(diff.length > 1 || document.hidden) return stopShow();
     if(!diff.length){ if(!playing) settle(); return; }
     const e = diff[0], same = now && now.id === e.id ? now : queue.find(q => q.id === e.id);
-    if(same){ same.d += e.d; if(same === now){ now.until = Date.now() + 900; showPop(now, true); bumpStage(e); } }
+    if(same){ same.d += e.d; if(same === now){ now.until = Date.now() + 900; showPop(now, true); now.hits++; cue(now); bumpStage(e); } }
     else queue.push(e);
     if(!playing) play();
   }
+  const cue = e => e.d < 0 ? Sfx.play('minus') : Sfx.play('plus', e.hits);
   function bumpStage(e){ if(e.id in stage.s) stage.s[e.id] += e.d; paintBoard(); }
   function hidePop(){ $pop.className = 'pop'; $pop.innerHTML = ''; }
   function showPop(e, again){
@@ -371,10 +492,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // 揭曉分三段：句子 → 「二號禮物來自 . . .」 → 名字砸出來；演完之前清單上先不寫名字
   const cn = n => { const d = '零一二三四五六七八九', t = Math.floor(n / 10), o = n % 10; return n < 10 ? d[n] : (t > 1 ? d[t] : '') + '十' + (o ? d[o] : ''); };
-  let knownNames = null, revealQ = [], revealing = false, freshId = '';
+  let wasOpen = null, knownNames = null, revealQ = [], revealing = false, freshId = '';
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
-    const next = giftIds().filter(isNamed);
+    const next = giftIds().filter(isNamed), o = opened();
+    if(wasOpen === false && o && tab === 'gift' && !document.hidden) Sfx.play('open');
+    wasOpen = o;
     if(knownNames && opened() && tab === 'gift' && !document.hidden){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
       if(revealQ.length && !revealing) playReveal();
@@ -396,7 +519,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       // 句子長的多留一點時間看
       for(const [step, ms] of [[1, 1600 + text.length * 50], [2, 2600], [3, 4500]]){
         if(!isNamed(id)) break;
-        paint(step); await sleep(ms); if(run !== runId) return;
+        paint(step); Sfx.play(['', 'quote', 'suspense', 'reveal'][step], ms / 1000); await sleep(ms); if(run !== runId) return;
       }
       revealQ.shift(); freshId = id;
       hidePop(); refresh();
@@ -414,7 +537,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       const e = now;
       e.until = Date.now() + (queue.length ? 800 : 1300);   // 後面還有人在等就停短一點
       mover = admin ? '' : e.id;
-      showPop(e); bumpStage(e);
+      showPop(e); cue(e); bumpStage(e);
       while(Date.now() < e.until){ await sleep(60); if(run !== runId) return; }
       now = null; hidePop();
       if(!admin){ await climb(e.id, run); if(run !== runId) return; }
@@ -431,13 +554,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(at < 0 || goal === at) return;
     const quick = Math.max(180, Math.min(340, 2000 / Math.abs(goal - at)));
     await sleep(150);
-    for(let foot = 1; at !== goal; foot = -foot){
+    const down = goal > at;
+    for(let foot = 1, n = 0; at !== goal; foot = -foot, n++){
       if(run !== runId) return;
       const to = at + (goal < at ? -1 : 1), ms = to === 0 && goal === 0 ? 900 : quick, other = stage.order[to];
       const row = x => $app.querySelector('[data-row="' + CSS.escape(x) + '"]');
       const top = x => { const el = row(x); return el ? el.offsetTop : 0; };
       const before = {[id]: top(id), [other]: top(other)};
       stage.order[at] = other; stage.order[to] = id; at = to;
+      if(ms === 900) Sfx.play('top', .72); else Sfx.play('step', n, down);
       paintBoard();
       const a = row(id), b = row(other);
       if(a && b && !calm.matches){
@@ -581,6 +706,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       });
       if(!ok) return;
       confirming = false; delete drafts.gift;
+      if(!locked) Sfx.play('send');
       toast(locked ? '這個名字已經送過了' : '已鎖定');
     },
     name: d => write({['state/names/' + d.id]: ((game.state || {}).names || {})[d.id] ? null : true}),
@@ -653,10 +779,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   });
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k){ drafts[k] = e.target.value; countLeft(); } });
   addEventListener('hashchange', () => { tab = location.hash.slice(1); stopShow(); render(); });
-
-  const $intro = document.getElementById('intro');
-  $intro.addEventListener('click', () => $intro.remove());
-  $intro.addEventListener('animationend', e => { if(e.animationName === 'intro-out') $intro.remove(); });
 
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
