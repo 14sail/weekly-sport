@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>本週運動</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C5236' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='22 12 18 12 15 21 9 3 6 12 2 12'/></svg>">
 
@@ -77,8 +77,8 @@
     --red-ink: #A04E3D;     /* 4.58 on --red-soft */
     --green-ink: #5E6B46;   /* 4.72 on --green-soft */
     --amber-ink: #8A6220;   /* 4.57 on --amber-soft */
-    --radius: 16px;
-    --radius-sm: 10px;
+    --radius: 8px;
+    --radius-sm: 6px;
     --z-stick: 20;
     --z-corner: 30;
     --z-mask: 40;
@@ -96,25 +96,9 @@
   }
   .wrap{ max-width:760px; margin:0 auto; padding:0 18px; }
 
-  header.top{
-    padding:28px 18px 20px;
-    text-align:center;
-    position:relative;
-  }
-  header.top .brand{
-    font-family:'Noto Serif TC', serif;
-    font-weight:700;
-    font-size:22px;
-    letter-spacing:2px;
-    color:var(--accent-deep);
-  }
-  header.top .brand .seed{ color:var(--green); font-size:10px; vertical-align:middle; }
-  header.top .sub{
-    font-size:12px;
-    color:var(--ink-soft);
-    margin-top:4px;
-    letter-spacing:3px;
-  }
+  header.top{ padding:24px 0 18px; }
+  header.top .brand{ font-weight:900; font-size:28px; line-height:1.2; color:var(--ink); }
+  header.top .sub{ font-size:14px; color:var(--ink-soft); margin-top:4px; }
 
   /* 右上角常駐的兩顆圓鈕：小房子＝回自己的首頁，齒輪＝修改資料。
      改成純圖示後標題列騰出不少空間，手機上比原本的文字按鈕好排多了。 */
@@ -122,20 +106,19 @@
     position:fixed;
     top:14px;
     right:14px;
-    width:38px;
-    height:38px;
+    width:44px;
+    height:44px;
     display:grid;
     place-items:center;
     padding:0;
-    color:var(--accent);
+    color:var(--accent-deep);
     background:var(--bg-card);
     border:1px solid var(--line);
-    border-radius:50%;
-    box-shadow:0 2px 6px rgba(122,90,54,0.10);
+    border-radius:var(--radius);
     cursor:pointer;
-    z-index:20;
+    z-index:var(--z-corner);
   }
-  .corner-btn.edit-profile{ right:60px; }
+  .corner-btn.edit-profile{ right:66px; }
   .corner-btn svg{
     width:20px; height:20px;
     fill:none;
@@ -144,71 +127,35 @@
     stroke-linecap:round;
     stroke-linejoin:round;
   }
-  .corner-btn:active{ background:var(--accent-soft); transform:scale(0.94); }
+  .corner-btn:active{ background:var(--accent-soft); }
   .corner-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width:560px){
-    body.has-corner-buttons header.top{ padding-right:104px; }
+    body.has-corner-buttons header.top{ padding-right:108px; }
   }
 
-  .card{
-    background:var(--bg-card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px;
-    margin-bottom:16px;
-    box-shadow:0 2px 8px rgba(122,90,54,0.06);
-  }
+  .card{ margin-bottom:24px; }
 
-  /* 偷看老師視角：整頁蓋上一層淡淡的布紋，卡片邊框改虛線＋掛一個標籤，
-     提醒這是「掀開來看一眼」的唯讀畫面，不是真正的老師視角 */
-  body.peek-mode{
-    background-image: repeating-linear-gradient(135deg, rgba(122,90,54,0.045) 0px, rgba(122,90,54,0.045) 10px, transparent 10px, transparent 20px);
-  }
-  body.peek-mode .card{
-    position:relative;
-    border:1.5px dashed var(--accent);
-    background:rgba(255,253,248,0.9);
-    margin-top:14px;
-  }
+  /* 偷看老師視角：最上面一條深色橫幅，提醒這是唯讀畫面，不是真正的老師視角 */
   body.peek-mode .card::before{
-    content:"🔍 唯讀預覽・偷看老師視角";
-    position:absolute;
-    top:-13px; left:18px;
-    background:var(--accent-deep);
-    color:#fff;
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:1px;
-    padding:4px 14px;
-    border-radius:20px;
-    box-shadow:0 2px 4px rgba(122,90,54,0.2);
+    content:"唯讀，偷看老師視角"; display:block; margin-bottom:16px; padding:10px 14px;
+    background:var(--accent-deep); color:var(--bg-card);
+    font-size:14px; font-weight:700; border-radius:var(--radius-sm);
   }
 
-  h1{ font-family:'Noto Serif TC', serif; font-size:20px; font-weight:700; margin:0 0 4px; color:var(--ink); }
-  h2{ font-family:'Noto Serif TC', serif; font-size:17px; font-weight:700; margin:0 0 12px; color:var(--ink); }
-  p.desc{ color:var(--ink-soft); font-size:13px; margin:0 0 16px; line-height:1.6; }
+  h1{ font-size:21px; font-weight:900; margin:0 0 4px; color:var(--ink); }
+  h2{ font-size:18px; font-weight:900; margin:0 0 10px; color:var(--ink); }
+  p.desc{ color:var(--ink-soft); font-size:14px; margin:0 0 16px; line-height:1.6; }
 
   /* ---- 選擇使用者畫面 ---- */
   .people-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
   .person-btn{
-    height:64px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    background:var(--accent-soft);
-    border:1px solid var(--line);
-    border-radius:var(--radius-sm);
-    padding:8px;
-    text-align:center;
-    font-size:14px;
-    font-weight:500;
-    color:var(--accent-deep);
-    cursor:pointer;
+    height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:8px; text-align:center; font-size:16px; font-weight:700; color:var(--ink); cursor:pointer;
   }
   .person-btn.teacher{ background:var(--green-soft); color:var(--green-ink); border-color:#D3DCC3; }
-  .person-btn:active{ background:#E6D2B6; }
+  .person-btn:active{ background:var(--accent-soft); }
   .person-btn.teacher:active{ background:#E2E7D8; }  /* 4.54 */
   @media (min-width:640px){ .people-grid{ grid-template-columns:repeat(4, 1fr); } }
 
@@ -218,41 +165,38 @@
     display:flex; justify-content:space-between; align-items:baseline;
     margin-bottom:14px;
   }
-  .week-title .label{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:16px; }
+  .week-title .label{ font-weight:900; font-size:16px; }
   .week-title .range{ font-size:12px; color:var(--ink-soft); }
 
   .day-row{
     display:flex; align-items:center; justify-content:space-between;
-    padding:12px 4px;
+    padding:9px 0;
     border-top:1px solid var(--line);
   }
   .day-row:first-of-type{ border-top:none; }
-  .day-label{ font-size:14px; font-weight:500; min-width:74px; }
-  .day-label .date{ color:var(--ink-soft); font-weight:400; font-size:12px; display:block; }
+  .day-label{ font-size:15px; font-weight:700; min-width:64px; }
+  .day-label .date{ color:var(--ink-soft); font-weight:400; font-size:13px; display:block; }
 
-  .status-options{ display:flex; gap:8px; }
+  .status-options{ display:flex; }
   .status-btn{
-    position:relative;
-    border:1px solid var(--line);
-    background:var(--bg-card);
-    border-radius:20px;
-    padding:7px 12px;
-    font-size:12px;
-    color:var(--ink-soft);
-    cursor:pointer;
-    white-space:nowrap;
+    position:relative; min-height:44px; min-width:64px; padding:0 12px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); background:var(--bg-card); color:var(--ink-soft);
+    border-radius:var(--radius-sm); font-size:14px; cursor:pointer; white-space:nowrap;
   }
-  .status-btn[data-v="free"].active{ background:var(--green-soft); color:var(--green-ink); border-color:#B9C79E; font-weight:700;}
-  .status-btn[data-v="busy"].active{ background:var(--red-soft); color:var(--red-ink); border-color:#DDB2A4; font-weight:700;}
-  .status-btn[data-v="maybe"].active{ background:var(--amber-soft); color:var(--amber-ink); border-color:#E7C989; font-weight:700;}
+  .status-btn[data-v="free"].active{ background:var(--green-soft); color:var(--green-ink); border-color:var(--green-ink); font-weight:700;}
+  .status-btn[data-v="busy"].active{ background:var(--red-soft); color:var(--red-ink); border-color:var(--red-ink); font-weight:700;}
+  .status-btn[data-v="maybe"].active{ background:var(--amber-soft); color:var(--amber-ink); border-color:var(--amber-ink); font-weight:700;}
   .status-options.readonly .status-btn{ pointer-events:none; opacity:.65; }
-  /* 膠囊本身約 30px 高，上下各撐 7px、左右 4px，感應範圍才到 44px（SPEC 3） */
-  .status-btn::after{ content:''; position:absolute; inset:-7px -4px; }
+  .status-options .status-btn{ border-radius:0; margin-left:-1px; }
+  .status-options .status-btn:first-child{ border-radius:var(--radius-sm) 0 0 var(--radius-sm); margin-left:0; }
+  .status-options .status-btn:last-child{ border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+  .status-options .status-btn.active, .status-options .status-btn:focus-visible{ z-index:1; }
   .status-btn:active{ background:var(--accent-soft); color:var(--ink); }
 
   textarea.note{
     width:100%;
-    margin-top:14px;
+    margin-top:0;
     border:1px solid var(--line);
     border-radius:var(--radius-sm);
     padding:10px 12px;
@@ -260,16 +204,16 @@
     font-size:16px;
     resize:vertical;
     min-height:54px;
-    background:#FFFCF6;
+    background:var(--bg-card);
     color:var(--ink);
   }
-  textarea.note::placeholder{ color:#B6A88E; }
-  .note-label{ font-size:12px; color:var(--ink-soft); margin:14px 0 6px; }
+  textarea.note::placeholder{ color:var(--ink-soft); }
+  .note-label{ font-size:14px; font-weight:700; color:var(--ink); margin:20px 0 6px; }
 
   .save-btn{
     width:100%;
     background:var(--accent-deep);
-    color:#fff;
+    color:var(--bg-card);
     border:none;
     border-radius:var(--radius-sm);
     padding:14px;
@@ -277,33 +221,38 @@
     font-weight:700;
     margin-top:16px;
     cursor:pointer;
-    letter-spacing:1px;
   }
-  .save-btn:active{ background:var(--accent-deep); }
+  .save-btn:active{ filter:brightness(.9); }
   .save-flash{
-    text-align:center; font-size:12px; color:var(--green); margin-top:8px; height:14px;
+    font-size:14px; font-weight:700; color:var(--green-ink); margin-top:8px; min-height:20px;
   }
-  .save-time{ text-align:center; font-size:11px; color:var(--ink-soft); margin-top:6px; }
+  .save-time{ font-size:13px; color:var(--ink-soft); margin-top:8px; }
 
-  .nav-tabs{
-    display:flex; gap:8px; margin-bottom:16px;
-  }
+  /* 週次：四格連成一條 */
+  .nav-tabs{ display:flex; margin-bottom:16px; }
   .nav-tabs button{
-    flex:1;
-    padding:10px;
-    border-radius:var(--radius-sm);
-    border:1px solid var(--line);
-    background:var(--bg-card);
-    color:var(--ink-soft);
-    font-size:13px;
-    font-weight:500;
-    cursor:pointer;
+    flex:1; min-height:48px; padding:6px 4px; margin-left:-1px; position:relative;
+    border:1px solid var(--line); background:var(--bg-card); color:var(--ink-soft);
+    font-family:inherit; font-size:14px; font-weight:500; line-height:1.3; cursor:pointer;
   }
-  .nav-tabs button.active{ background:var(--accent-deep); color:#fff; border-color:var(--accent-deep); }
-  .nav-tabs button .wk-date{ display:block; font-size:11px; }
+  .nav-tabs:not(.scroll) button:first-child{ margin-left:0; border-radius:var(--radius-sm) 0 0 var(--radius-sm); }
+  .nav-tabs:not(.scroll) button:last-child{ border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+  .nav-tabs:not(.scroll) button.active{
+    background:var(--accent-deep); color:var(--bg-card); border-color:var(--accent-deep); font-weight:700; z-index:1;
+  }
+  .nav-tabs button:active{ background:var(--accent-soft); }
+  .nav-tabs:not(.scroll) button.active:active{ background:var(--accent-deep); filter:brightness(.9); }
+  .nav-tabs button .wk-date{ display:block; font-size:12px; }
   .nav-tabs.scroll{ overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
   .nav-tabs.scroll::-webkit-scrollbar{ display:none; }
-  .nav-tabs.scroll button{ flex:0 0 auto; white-space:nowrap; padding:10px 14px; }
+  .nav-tabs.scroll{ gap:12px; border-bottom:1px solid var(--line); }
+  /* 站內分頁：文字加底線，跟底下的週次分得出層級 */
+  .nav-tabs.scroll button{
+    flex:0 0 auto; white-space:nowrap; min-height:44px; min-width:44px; margin:0; padding:0 2px;
+    background:none; border:0; border-bottom:3px solid transparent; font-size:15px;
+  }
+  .nav-tabs.scroll button.active{ color:var(--ink); font-weight:900; border-bottom-color:var(--accent-deep); }
+  .nav-tabs.scroll button:active{ color:var(--accent-deep); background:var(--accent-soft); }
   .tabs-scroll-wrap{ position:relative; }
   /* 新功能的 NEW 貼紙：斜貼在分頁右上角，一道光掃過去。
      捲動的分頁列會把超出上緣的東西切掉，所以上、右各墊一點空間給貼紙，再用負邊距把版面拉回原位 */
@@ -312,7 +261,7 @@
   .new-tag{
     position:absolute; top:-9px; right:-8px; z-index:1; overflow:hidden; pointer-events:none;
     padding:0 6px; border:1.5px solid #fff; border-radius:6px;
-    background:var(--red); color:#fff;   /* 白字在 --red 上 4.67:1 */
+    background:var(--red); color:var(--bg-card);   /* 白字在 --red 上 4.67:1 */
     font-size:10px; font-weight:900; line-height:15px; letter-spacing:.06em;
     transform:rotate(10deg); box-shadow:0 2px 4px rgba(58,46,34,.28);
   }
@@ -322,109 +271,88 @@
     animation:new-shine 2.4s ease-in-out infinite;
   }
   @keyframes new-shine{ 0%, 55%{ transform:translateX(0); } 100%{ transform:translateX(450%); } }
+  /* 右邊還有分頁時的提示：淡出加箭頭。最後一顆留空位，滑到底才不會被蓋住 */
   .tabs-scroll-wrap.has-overflow::after{
-    content:''; position:absolute; top:0; right:0; bottom:0; width:36px;
-    background:linear-gradient(to right, transparent, var(--bg-card) 65%);
-    pointer-events:none; border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+    content:'›'; position:absolute; top:0; right:0; bottom:1px; width:36px;
+    display:grid; align-items:center; justify-items:end; font-size:20px; color:var(--accent-deep);
+    background:linear-gradient(to right, transparent, var(--bg) 45%); pointer-events:none;
   }
+  .has-overflow .nav-tabs.scroll button:last-child{ margin-right:32px; }
 
   /* ---- 老師統計畫面 ---- */
   /* 建議日摘要：老師最想知道的一件事，放在五天明細之前 */
   .best-card{
-    border:1px solid var(--accent);
-    background:var(--accent-soft);
-    border-radius:var(--radius-sm);
-    padding:14px 16px;
-    margin-bottom:14px;
+    background:var(--accent-deep); color:var(--bg-card);
+    border-radius:var(--radius); padding:16px; margin-bottom:8px;
   }
-  .best-card.none{ border-color:var(--line); background:var(--bg); }
-  .best-card .k{
-    font-size:11px; letter-spacing:2px; color:var(--accent-deep);
-    font-weight:700; margin-bottom:4px;
-  }
-  .best-card.none .k{ color:var(--ink-soft); }
-  .best-card .v{ font-family:'Noto Serif TC', serif; font-size:19px; font-weight:700; }
-  .best-card .m{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
+  .best-card .k{ font-size:14px; font-weight:500; }
+  .best-card .v{ font-size:28px; font-weight:900; line-height:1.3; }
+  .best-card .m{ font-size:14px; }
+  .best-card.none{ background:var(--accent-soft); color:var(--ink); }
+  .best-card.none .k{ font-weight:900; }
 
   /* 回覆時間：平常收成一行，點開看每個人上次更新 */
   .resp-times{
-    border:1px solid var(--line); border-radius:var(--radius-sm);
-    background:var(--bg-card); margin-top:14px;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:20px;
   }
   .resp-times summary{
     list-style:none; cursor:pointer; min-height:44px; box-sizing:border-box;
-    display:flex; align-items:center; gap:8px; padding:10px 14px;
-    font-size:12px; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px; padding:10px 0;
+    font-size:14px; color:var(--ink-soft);
   }
   .resp-times summary::-webkit-details-marker{ display:none; }
   .resp-times summary .sum-txt{ flex:1; min-width:0; }
   .resp-times summary b{ color:var(--ink); }
   .resp-times summary svg{ flex:none; transition:transform .15s; }
   .resp-times[open] summary svg{ transform:rotate(180deg); }
-  .resp-times .rt-list{ padding:0 14px 10px; }
+  .resp-times .rt-list{ padding:0 0 10px; }
   .resp-times .rt-row{
     display:flex; align-items:center; gap:8px; padding:7px 0;
-    border-top:1px dashed var(--line); font-size:13px;
+    border-top:1px solid var(--line); font-size:14px;
   }
   .resp-times .rt-name{ flex:1; min-width:0; overflow-wrap:anywhere; }
-  .resp-times .rt-time{ font-size:12px; color:var(--ink-soft); white-space:nowrap; }
+  .resp-times .rt-time{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
   .resp-times .rt-tag{
-    font-size:11px; font-weight:700; color:var(--amber-ink); background:var(--amber-soft);
-    border-radius:6px; padding:1px 6px; white-space:nowrap;
+    font-size:13px; font-weight:700; color:var(--amber-ink); white-space:nowrap;
   }
 
   /* 五天明細一律整塊展開，不收合 */
-  .summary-day{
-    border:1px solid var(--line);
-    border-radius:var(--radius-sm);
-    padding:0;
-    margin-bottom:8px;
-    overflow:hidden;
-  }
-  .summary-day.picked{ border-color:var(--accent); background:var(--accent-soft); }
-  .summary-day.teacher-no{ opacity:0.72; }
-  .summary-head{
-    display:flex; justify-content:space-between; align-items:center; gap:10px;
-    padding:12px 14px 6px;
-  }
-  .summary-head .d{ font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px; }
-  .summary-head .right{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  .summary-head .free-n{ font-size:12px; color:var(--ink-soft); white-space:nowrap; }
-  .summary-day .summary-names{ padding:0 14px 13px; margin-top:0; }
-  .day-tag{
-    font-size:10px; font-weight:700; letter-spacing:1px;
-    background:var(--accent-deep); color:#fff; padding:2px 7px; border-radius:9px;
-  }
-  .summary-head .badge{
-    font-size:11px; padding:3px 9px; border-radius:12px; font-weight:700;
-  }
-  .badge.best{ background:var(--green-soft); color:var(--green-ink); }
-  .badge.normal{ background:var(--line); color:var(--ink-soft); }
-  .badge.noteacher{ background:var(--red-soft); color:var(--red-ink); }
-  .summary-names{ font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.6; }
-  .summary-names b{ color:var(--ink); }
-  .name-tag{ display:inline-block; margin:2px 4px 2px 0; padding:2px 7px; border-radius:10px; font-size:11px; }
+  .summary-day{ padding:14px 0; border-top:1px solid var(--line); }
+  .best-card + .summary-day{ border-top:0; }
+  .summary-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; }
+  .summary-head .d{ font-weight:900; font-size:16px; }
+  .day-tag{ font-size:13px; font-weight:700; background:var(--accent-deep); color:var(--bg-card); padding:2px 8px; margin-left:6px; border-radius:4px; }
+  /* 老師的狀態：純文字。沒空那天不調淡，調淡連字都看不清（SPEC 2） */
+  .badge{ font-size:14px; font-weight:700; white-space:nowrap; }
+  .badge.best{ color:var(--green-ink); }
+  .badge.normal{ color:var(--amber-ink); }
+  .badge.noteacher{ color:var(--red-ink); }
+  /* 名單：左邊狀態、右邊名字 */
+  .nm{ display:grid; grid-template-columns:76px minmax(0,1fr); font-size:14px; line-height:1.75; }
+  .nm b{ font-weight:700; }
+  .nm .free{ color:var(--green-ink); }
+  .nm .maybe{ color:var(--amber-ink); }
+  .nm .busy{ color:var(--red-ink); }
+  .nm .none{ color:var(--ink-soft); font-weight:500; }
+  .summary-names{ font-size:14px; color:var(--ink); margin-top:8px; line-height:1.7; }
 
-  .sport-item{ cursor:default; padding:12px 14px; }
+  .sport-item{ cursor:default; padding:16px 0; }
   .sport-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
   .sport-title-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .sport-name{ font-weight:700; font-size:15px; }
-  .sport-meta{ font-size:11px; color:var(--ink-soft); margin-top:3px; display:flex; align-items:center; gap:8px; white-space:nowrap; flex:none; margin-left:auto; }
+  .sport-name{ font-weight:900; font-size:17px; }
+  .sport-meta{ font-size:13px; color:var(--ink-soft); margin-top:3px; display:flex; align-items:center; gap:8px; white-space:nowrap; flex:none; margin-left:auto; }
   .sport-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
   .sport-item .summary-names{ padding:0; margin-top:8px; }
-  .sport-comments{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+  .sport-comments{ margin-top:12px; }
   .sport-comments .note-line{ margin-top:0; margin-bottom:4px; }
   .sport-comments .add-row{ margin-top:8px; margin-bottom:0; }
-  .name-tag.free{ background:var(--green-soft); color:var(--green-ink); }
-  .name-tag.busy{ background:var(--red-soft); color:var(--red-ink); }
-  .name-tag.maybe{ background:var(--amber-soft); color:var(--amber-ink); }
-  .note-line{ font-size:11px; color:var(--ink-soft); margin-top:4px; font-style:italic; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .note-line{ font-size:14px; line-height:1.6; color:var(--ink); margin-top:4px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
 
   .field{ margin-bottom:14px; }
-  .field label{ display:block; font-size:12px; color:var(--ink-soft); margin-bottom:6px; }
+  .field label{ display:block; font-size:14px; font-weight:500; color:var(--ink); margin-bottom:6px; }
   .field input, .field select{
     width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:var(--radius-sm);
-    font-family:inherit; font-size:16px; background:#FFFCF6; color:var(--ink);
+    font-family:inherit; font-size:16px; background:var(--bg-card); color:var(--ink);
   }
 
   /* ---- 三站共用的基礎規範，見 SPEC.md ---- */
@@ -453,7 +381,7 @@
 
   .announce-box{
     width:100%;
-    background:#FFFCF6;
+    background:var(--bg-card);
     border:1px dashed var(--line);
     border-radius:var(--radius-sm);
     padding:16px;
@@ -470,7 +398,7 @@
   .copy-btn{
     width:100%;
     background:var(--green);
-    color:#fff;
+    color:var(--bg-card);
     border:none;
     border-radius:var(--radius-sm);
     padding:14px;
@@ -484,21 +412,19 @@
   .empty{ text-align:center; color:var(--ink-soft); font-size:13px; padding:20px 0; }
 
   .notice-card{
-    background:var(--amber-soft); border:1px solid #E7C989; border-radius:var(--radius-sm);
-    padding:12px 14px; font-size:13px; color:var(--ink); line-height:1.7;
-    margin-bottom:16px; white-space:pre-wrap;
-    text-align: center;
+    background:var(--amber-soft); border-radius:var(--radius-sm); padding:12px 14px;
+    font-size:15px; font-weight:500; color:var(--ink); line-height:1.6; margin-bottom:16px; white-space:pre-wrap;
   }
-  .notice-card .notice-time{ display:block; font-size:11px; color:var(--ink-soft); margin-top:6px; white-space:normal; text-align:right; }
-  .comment-time{ font-size:11px; color:var(--ink-soft); font-style:normal; white-space:nowrap; }
+  .notice-card .notice-time{ display:block; font-size:12px; font-weight:400; color:var(--amber-ink); margin-top:2px; white-space:normal; }
+  .comment-time{ font-size:12px; color:var(--ink-soft); white-space:nowrap; }
   .note-line-meta{ display:flex; align-items:baseline; gap:6px; flex-shrink:0; white-space:nowrap; }
 
   /* ---- 運動日曆（每次運動一張照片） ---- */
-  .alb-card{ padding:14px 8px 12px; }
-  .alb-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 4px 6px; }
-  .alb-nav .lbl{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:17px; }
+  .alb-card{ padding:0; }
+  .alb-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; }
+  .alb-nav .lbl{ font-weight:900; font-size:18px; }
   .alb-nav button{
-    width:44px; height:44px; padding:0; border-radius:50%; display:grid; place-items:center;
+    width:44px; height:44px; padding:0; border-radius:var(--radius-sm); display:grid; place-items:center;
     border:1px solid var(--line); background:var(--bg-card); color:var(--accent-deep);
   }
   .alb-nav button:active{ background:var(--accent-soft); }
@@ -510,9 +436,9 @@
     position:relative; display:block; aspect-ratio:1; min-height:44px; padding:0; margin:0;
     border:0; background:none; font:inherit; color:var(--ink); text-align:left;
   }
-  .alb-cell .in{ position:absolute; inset:2px; border-radius:8px; overflow:hidden; background:var(--bg); }
+  .alb-cell .in{ position:absolute; inset:2px; border-radius:4px; overflow:hidden; }
   .alb-cell.out .in{ display:none; }
-  .alb-cell.add .in{ background:var(--bg-card); border:1px dashed var(--line); }
+  .alb-cell.add .in{ background:var(--bg-card); border:1px solid var(--line); }
   .alb-cell.add:active .in{ background:var(--accent-soft); }
   .alb-cell img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
   .alb-cell.has:active img{ filter:brightness(.8); }
@@ -522,8 +448,8 @@
     color:var(--ink); font-variant-numeric:tabular-nums;
   }
   .alb-cell.has .n{ background:rgba(255,253,248,.92); }
-  .alb-cell .n.today{ background:var(--accent-deep); color:#fff; font-weight:700; }
-  .alb-sum{ text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:10px; min-height:18px; }
+  .alb-cell .n.today{ background:var(--accent-deep); color:var(--bg-card); font-weight:700; }
+  .alb-sum{ font-size:14px; line-height:1.6; color:var(--ink-soft); margin-top:10px; min-height:18px; }
   .alb-err{
     background:var(--red-soft); color:var(--red-ink); font-size:13px;
     padding:8px 12px; border-radius:var(--radius-sm); margin:0 4px 8px;
@@ -532,7 +458,7 @@
   /* 看照片／放照片：整頁蓋掉的黑底 */
   body.pv-open{ overflow:hidden; }
   .pv{
-    position:fixed; inset:0; z-index:var(--z-help); background:#140e09; color:#fff;
+    position:fixed; inset:0; z-index:var(--z-help); background:#140e09; color:var(--bg-card);
     display:flex; flex-direction:column;
   }
   .pv-top{
@@ -542,7 +468,7 @@
   .pv-top .d{ flex:1; font-size:14px; color:#e6dccf; }
   .pv-x{
     width:44px; height:44px; padding:0; border:0; border-radius:50%; display:grid; place-items:center;
-    background:rgba(255,255,255,.12); color:#fff;
+    background:rgba(255,255,255,.12); color:var(--bg-card);
   }
   .pv-x:active{ background:rgba(255,255,255,.24); }
   .pv-x svg{ width:22px; height:22px; }
@@ -553,7 +479,7 @@
     width:100%; max-width:560px; margin:0 auto;
     padding:12px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   }
-  .pv-t{ text-align:center; font-family:'Noto Serif TC', serif; font-size:18px; font-weight:700; }
+  .pv-t{ text-align:center; font-size:18px; font-weight:900; }
   .pv-lab{ display:block; }
   .pv-lab span{ display:block; font-size:12.5px; color:#e6dccf; margin-bottom:4px; }
   .pv-lab input{
@@ -563,7 +489,7 @@
   .pv-ops{ display:flex; gap:8px; justify-content:center; margin-top:10px; }
   .pv-btn{
     flex:1; max-width:200px; min-height:44px; padding:0 16px; border:0; border-radius:var(--radius-sm);
-    font-family:inherit; font-size:15px; font-weight:700; color:#fff; background:rgba(255,255,255,.14);
+    font-family:inherit; font-size:15px; font-weight:700; color:var(--bg-card); background:rgba(255,255,255,.14);
   }
   .pv-btn:active{ background:rgba(255,255,255,.26); }
   .pv-btn.primary{ background:var(--accent-deep); }
@@ -573,54 +499,47 @@
   .pv-msg{ text-align:center; font-size:13px; color:#f2c9bd; margin-top:8px; min-height:18px; }
 
   /* ---- admin ---- */
-  .admin-lock{ text-align:center; padding-top:12px; padding-bottom:12px; }
+  .admin-lock{ padding-top:4px; }
   .admin-row{
     display:flex; flex-direction:column; align-items:stretch; gap:8px;
     padding:12px 0; border-top:1px solid var(--line);
   }
   .admin-row:first-of-type{ border-top:none; }
   .admin-who{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .admin-pw{ font-size:11px; color:var(--ink-soft); }
+  .admin-pw{ font-size:13px; color:var(--ink-soft); }
   /* 開放哪幾站：一排分站開關，按著就是開。gap 8px＝感應範圍外擴值的兩倍 */
   .admin-acc{ display:flex; gap:8px; }
   .acc-btn{
-    flex:1; min-height:44px; padding:0 8px; font-family:inherit; font-size:12px; font-weight:700;
+    flex:1; min-height:44px; padding:0 4px; font-family:inherit; font-size:13px; font-weight:700;
     border:1px solid var(--line); border-radius:var(--radius-sm);
     background:var(--bg-card); color:var(--ink); cursor:pointer;
   }
-  .acc-btn.on{ background:var(--accent-deep); border-color:var(--accent-deep); color:#fff; }
+  .acc-btn.on{ background:var(--accent-deep); border-color:var(--accent-deep); color:var(--bg-card); }
   .acc-btn:active{ background:var(--accent-soft); }
   .acc-btn.on:active{ background:var(--accent-deep); filter:brightness(.9); }
   .admin-ops{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
   .admin-ops .del-btn{ min-height:44px; padding:0 4px; }
-  .pill{ font-size:11px; padding:3px 9px; border-radius:10px; background:var(--green-soft); color:var(--green-ink); font-weight:700; }
-  .del-btn{ background:none; border:none; color:var(--red); font-size:12px; cursor:pointer; }
+  .pill{ font-size:14px; color:var(--green-ink); font-weight:700; }
+  .pill[role=button]{ display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+  .pill[role=button]:active{ background:var(--accent-soft); }
+  .del-btn{ position:relative; background:none; border:none; color:var(--red-ink); font-family:inherit; font-size:13px; cursor:pointer; }
+  .del-btn::after{ content:''; position:absolute; inset:-12px -4px; }
+  .del-btn:active{ background:var(--red-soft); }
   .add-row{ display:flex; gap:8px; margin-top:14px; margin-bottom:16px; }
-  .add-row input{ flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); font-family:inherit; }
-  .add-row button{ background:var(--accent-deep); color:#fff; border:none; border-radius:var(--radius-sm); padding:0 16px; font-weight:700; cursor:pointer; }
+  .add-row input{ flex:1; min-width:0; background:var(--bg-card); color:var(--ink); padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); font-family:inherit; }
+  .add-row button{ background:var(--accent-deep); color:var(--bg-card); border:none; border-radius:var(--radius-sm); padding:0 16px; flex:none; white-space:nowrap; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .add-row button:active{ filter:brightness(.9); }
 
-  .footer-link{ text-align:center; margin-top:24px; }
-  .footer-link a{ font-size:11px; color:var(--ink-soft); text-decoration:none; }
+  .footer-link{ margin-top:28px; padding-top:8px; border-top:1px solid var(--line); }
+  .footer-link a{ display:flex; width:fit-content; align-items:center; min-height:44px; font-size:14px; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px; }
+  .footer-link a:active{ color:var(--accent-deep); }
   /* 回憶錄的入口：登入後才看得到，放在「回到選擇身份」上面 */
-  .footer-link a.surprise{
-    display:flex; width:fit-content; margin:0 auto 14px; align-items:center; gap:6px;
-    min-height:44px; padding:0 16px; border-radius:999px;
-    background:var(--accent-soft); border:1px solid var(--line);
-    color:var(--accent-deep); font-size:13px; font-weight:500;
-  }
+  .footer-link a.surprise{ gap:6px; color:var(--accent-deep); font-weight:700; }
   .footer-link a.surprise svg{ width:17px; height:17px; flex:none; }
-  .footer-link a.surprise:active{ filter:brightness(.94); }
 
   .loading{ text-align:center; padding:60px 0; color:var(--ink-soft); font-size:13px; }
 
-  .lock-icon{
-    font-size:11px;
-    letter-spacing:2px;
-    color:var(--ink-soft);
-    margin-bottom:10px;
-    text-transform:uppercase;
-  }
-  .hint-text{ font-size:12px; color:var(--ink-soft); margin-top:10px; text-align:center; }
+  .hint-text{ font-size:14px; color:var(--ink-soft); margin-top:10px; }
 
   /* ============================================================
      姊妹行事曆
@@ -836,13 +755,82 @@
     font-family:'Noto Serif TC', serif; font-size:17px; font-weight:700; margin:0;
   }
   .sis-sheet .sub{ font-size:11px; color:var(--ink-soft); margin:2px 0 14px; }
+
+  /* ---- 姊妹行事曆新外觀（.calm）：只蓋掉上面那一套，上面一行都沒刪。
+     開關是程式裡的 SIS_NEW_LOOK，關掉就回到原版。 ---- */
+  .calm{ --sis-key:var(--accent-deep); --sis-radius:var(--radius-sm); --sis-shadow:none; --sis-dash:var(--line); --sis-bw:1px; }
+  .calm .sis-who{ display:block; background:none; color:var(--ink-soft); padding:0; font-size:14px; font-weight:400; letter-spacing:0; line-height:1.6; }
+  .calm .sis-who .dot{ display:none; }
+  .calm .sis-tabs{ display:flex; gap:24px; border-bottom:1px solid var(--line); margin-bottom:18px; }
+  .calm .sis-tabs button, .calm .sis-tabs button:first-child, .calm .sis-tabs button:last-child{
+    min-height:44px; min-width:44px; padding:0 2px; background:none; border:0; border-bottom:3px solid transparent; border-radius:0; font-size:15px; font-weight:500;
+  }
+  .calm .sis-tabs button.active{ background:none; color:var(--ink); font-weight:900; border-bottom-color:var(--accent-deep); }
+  .calm .sis-tabs button:active{ background:var(--accent-soft); }
+  .calm .sis-card{ background:none; border:0; border-radius:0; padding:0; margin-bottom:28px; }
+  .calm .sis-cardhead{ font-size:18px; letter-spacing:0; }
+  .calm .sis-cardhead .cnt{ font-size:14px; }
+  .calm .sis-hint{ font-size:13px; }
+  .calm .sis-nav .lbl{ font-family:inherit; font-size:18px; font-weight:900; letter-spacing:0; }
+  .calm .sis-nav button{ width:44px; height:44px; font-size:20px; font-weight:500; color:var(--accent-deep); border-color:var(--line); box-shadow:none; transition:none; }
+  .calm .sis-nav button:active{ transform:none; box-shadow:none; background:var(--accent-soft); }
+  .calm .sis-wd, .calm .sis-grid{ gap:0; }
+  .calm .sis-wd span{ font-size:13px; font-weight:500; }
+  .calm .sis-grid{ border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .calm .sis-cell{ min-height:54px; padding:3px; border:0; border-right:1px solid var(--line); border-bottom:1px solid var(--line); border-radius:0; }
+  .calm .sis-cell.out{ background:var(--bg); }
+  .calm .sis-cell .d{ font-size:13px; font-weight:500; }
+  .calm .sis-cell.out .d{ color:var(--ink-soft); }
+  .calm .sis-cell.today .d{ width:22px; height:20px; border-radius:4px; font-weight:700; }
+  .calm .sis-chip{ font-size:12px; font-weight:700; padding:1px 0; letter-spacing:0; }
+  .calm .sis-sum{ gap:0; margin-bottom:28px; }
+  .calm .sis-sum > div{ background:none; border:0; padding:0; }
+  .calm .sis-sum .k{ font-size:14px; font-weight:400; }
+  .calm .sis-sum .v{ font-size:28px; line-height:1.3; }
+  .calm .sis-ev, .calm .sis-grp, .calm .sis-pair{ border-bottom-style:solid; min-height:52px; }
+  .calm .sis-sheet button.sis-ev{ border-bottom-style:solid; }
+  .calm .sis-ev:active, .calm .sis-grp:active{ background:var(--accent-soft); }
+  .calm .sis-ev .dt{ font-size:14px; }
+  .calm .sis-ev .sw, .calm .sis-grp .sw, .calm .sis-opt .sw{ border-radius:3px; }
+  .calm .sis-ev .lb, .calm .sis-grp .lb{ font-size:15px; }
+  .calm .sis-ev .no, .calm .sis-grp .mem, .calm .sis-grp .n{ font-size:13px; font-weight:400; }
+  .calm .sis-ev .nth{ font-size:14px; background:none; border:0; padding:0; }
+  .calm .sis-days{ font-size:13px; font-weight:400; color:var(--ink-soft); border:0; padding:0; margin:0 8px 0 0; }
+  .calm .sis-lab{ font-size:14px; font-weight:700; letter-spacing:0; margin-top:18px; }
+  .calm .sis-opts{ gap:8px; }
+  .calm .sis-opt{ min-height:44px; padding:0 12px; font-size:14px; border-color:var(--line); }
+  .calm .sis-opt.on{ background:var(--accent-soft); border-color:var(--accent-deep); }
+  .calm .sis-opt:active{ background:var(--accent-soft); }
+  .calm .sis-opt.locked{ border-style:solid; }
+  .calm .sis-input, .calm .sis-ta, .calm .sis-check{ border-color:var(--line); }
+  .calm .sis-check{ min-height:44px; font-size:14px; }
+  .calm .sis-preview{ border:0; background:var(--accent-soft); font-size:14px; font-weight:500; }
+  .calm .sis-swatches i{ position:relative; width:36px; height:36px; border-radius:var(--radius-sm); border:0; }
+  .calm .sis-swatches i::after{ content:''; position:absolute; inset:-4px; }
+  .calm .sis-swatches i.on{ box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .calm .sis-btn{ min-height:48px; font-size:15px; font-weight:700; letter-spacing:0; border-color:var(--accent-deep); transition:none; }
+  .calm .sis-btn:active{ transform:none; box-shadow:none; filter:brightness(.9); }
+  .calm .sis-btn.ghost{ color:var(--accent-deep); }
+  .calm .sis-btn.danger{ background:none; border-color:var(--red-ink); color:var(--red-ink); }
+  .calm table.sis-tbl{ font-size:14px; min-width:520px; }
+  .calm table.sis-tbl th, .calm table.sis-tbl td{ border:0; border-bottom:1px solid var(--line); padding:9px 4px; font-size:14px; }
+  .calm table.sis-tbl th{ background:none; font-weight:500; color:var(--ink-soft); }
+  .calm table.sis-tbl td.zero{ color:var(--ink-soft); }
+  .calm table.sis-tbl td.tot{ background:none; }
+  .calm table.sis-tbl .swdot{ border-radius:2px; }
+  .calm .sis-chartfail{ border:0; background:var(--accent-soft); font-size:14px; }
+  .calm .sis-pair .nm{ font-size:14px; display:block; }
+  .calm .sis-pair .n{ font-size:14px; }
+  .calm .sis-sheet{ background:var(--bg); border-top:0; border-radius:var(--radius) var(--radius) 0 0; }
+  .calm .sis-sheet h3{ font-family:inherit; font-size:21px; font-weight:900; }
+  .calm .sis-sheet .sub{ font-size:14px; }
+
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{
       animation-duration:.01ms !important; animation-iteration-count:1 !important;
       transition-duration:.01ms !important;
     }
     .sis-btn, .sis-nav button{ transition:none; }
-    .person-btn:active, .corner-btn:active{ transform:none; }
     .new-tag::after{ display:none; }
   }
 </style>
@@ -858,8 +846,7 @@
 
 <div class="wrap" id="app">
   <header class="top">
-    <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
-    <div class="sub">WEEKLY MOVEMENT</div>
+    <div class="brand">本週運動</div>
   </header>
   <div class="loading">載入中…</div>
 </div>
@@ -1166,7 +1153,7 @@
     if(!window.db){
       app.innerHTML = `
         <header class="top">
-          <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+          <div class="brand">本週運動</div>
         </header>
         <div class="card">
           <h1>資料庫尚未設定</h1>
@@ -1181,7 +1168,7 @@
       console.error('loadPeople error', e);
       app.innerHTML = `
         <header class="top">
-          <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+          <div class="brand">本週運動</div>
         </header>
         <div class="card">
           <h1>連不上</h1>
@@ -1200,8 +1187,8 @@
   function render(){
     renderGen++; // 切換到任何畫面都算新的一輪，讓還在等待中的舊 renderMember()/renderTeacher() 知道自己已經過時
     const loggedIn = (view==='member' || view==='teacher' || view==='teacherPeek' || view==='sisters' || view==='album');
-    switchBtn.style.display = loggedIn ? 'block' : 'none';
-    editProfileBtn.style.display = loggedIn ? 'block' : 'none';
+    switchBtn.style.display = loggedIn ? 'grid' : 'none';
+    editProfileBtn.style.display = loggedIn ? 'grid' : 'none';
     document.body.classList.toggle('has-corner-buttons', loggedIn);
     document.body.classList.toggle('peek-mode', view==='teacherPeek');
     if(view==='pickPerson') return renderPickPerson();
@@ -1244,9 +1231,8 @@
       : '';
     let html = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
-        <div class="sub">WEEKLY MOVEMENT</div>
-      </header>
+        <div class="brand">本週運動</div>
+          </header>
       ${lobbyHtml}
       <div class="card">
         <h1>你是哪位同學？</h1>
@@ -1254,7 +1240,7 @@
         <div class="people-grid">
     `;
     if(teacher){
-      html += `<div class="person-btn teacher" role="button" tabindex="0" data-id="${teacher.id}">${escapeHtml(teacher.name)}<br><span style="font-size:10px;">（我是老師）</span></div>`;
+      html += `<div class="person-btn teacher" role="button" tabindex="0" data-id="${teacher.id}">${escapeHtml(teacher.name)}<br><span style="font-size:12px;font-weight:500;">老師</span></div>`;
     }
     students.forEach(s=>{
       html += `<div class="person-btn" role="button" tabindex="0" data-id="${s.id}">${escapeHtml(s.name)}</div>`;
@@ -1317,11 +1303,10 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">第一次使用，請設定密碼</div>
       </header>
       <div class="card admin-lock">
-        <div class="lock-icon">設定</div>
         <h1>嗨，${escapeHtml(person.name)}</h1>
         <p class="desc">第一次登入，請設定密碼保護你的回覆，也可以順便改名字。</p>
         <div class="field" style="text-align:left;">
@@ -1381,11 +1366,10 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">請輸入密碼</div>
       </header>
       <div class="card admin-lock">
-        <div class="lock-icon">登入</div>
         <h1>${escapeHtml(person.name)}</h1>
         <div class="field" style="text-align:left; margin-top:16px;">
           <input type="password" id="pwInput" placeholder="輸入你的密碼">
@@ -1429,7 +1413,7 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">修改我的資料</div>
       </header>
       <div class="card">
@@ -1573,7 +1557,7 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">${escapeHtml(person.name)}</div>
       </header>
       <div class="card">
@@ -1757,7 +1741,7 @@
           <div class="best-card">
             <div class="k">建議這天</div>
             <div class="v">星期${bestDs.day.weekdayName} ${fmtShort(bestDs.day.date)}</div>
-            <div class="m">${bestDs.freeList.length} 人有空・老師可以</div>
+            <div class="m">${bestDs.freeList.length} 人有空，老師可以</div>
           </div>`;
       } else {
         const why = !teacherFilled
@@ -1787,7 +1771,7 @@
         const repliedN = rtRows.filter(x=>x.replied).length;
         const latest = rtRows[0] && rtRows[0].at ? rtRows[0] : null;
         const sumTxt = `已回覆 <b>${repliedN}/${students.length}</b>`
-          + (latest ? `・最近 ${escapeHtml(latest.p.name)} ${fmtDateTime(latest.at)}` : '');
+          + (latest ? `，最近 ${escapeHtml(latest.p.name)} ${fmtDateTime(latest.at)}` : '');
         const rowsHtml = rtRows.map(x=>{
           const time = x.at ? fmtDateTime(x.at) : (x.replied ? '未記錄' : '尚未回覆');
           const tag = (x.at && noticeAt && x.at > noticeAt) ? '<span class="rt-tag">公告後改過</span>' : '';
@@ -1809,22 +1793,18 @@
           : ds.teacherStatus==='busy' ? '<span class="badge noteacher">老師沒空</span>'
           : '<span class="badge noteacher">老師未填</span>';
         bodyHtml += `
-          <div class="summary-day ${isBest?'picked':''} ${!ds.teacherOk?'teacher-no':''}">
+          <div class="summary-day">
             <div class="summary-head">
               <div class="d">星期${ds.day.weekdayName} ${fmtShort(ds.day.date)} ${isBest?'<span class="day-tag">建議</span>':''}</div>
               <div class="right">
-                <span class="free-n">有空 ${ds.freeList.length}</span>
                 ${teacherBadge}
               </div>
             </div>
             <div class="summary-names">
-              <b>有空 ${ds.freeList.length}</b>：
-              ${ds.freeList.map(p=>`<span class="name-tag free">${escapeHtml(p.name)}</span>`).join('') || '—'}
-              <br><b>不確定 ${ds.maybeList.length}</b>：
-              ${ds.maybeList.map(p=>`<span class="name-tag maybe">${escapeHtml(p.name)}</span>`).join('') || '—'}
-              <br><b>沒空 ${ds.busyList.length}</b>：
-              ${ds.busyList.map(p=>`<span class="name-tag busy">${escapeHtml(p.name)}</span>`).join('') || '—'}
-              ${ds.noAnswerList.length ? `<br><span style="color:#B6A88E;">尚未回覆：${ds.noAnswerList.map(p=>escapeHtml(p.name)).join('、')}</span>` : ''}
+              <div class="nm"><b class="free">有空 ${ds.freeList.length}</b><span>${ds.freeList.map(p=>escapeHtml(p.name)).join('、') || '—'}</span></div>
+              <div class="nm"><b class="maybe">不確定 ${ds.maybeList.length}</b><span>${ds.maybeList.map(p=>escapeHtml(p.name)).join('、') || '—'}</span></div>
+              <div class="nm"><b class="busy">沒空 ${ds.busyList.length}</b><span>${ds.busyList.map(p=>escapeHtml(p.name)).join('、') || '—'}</span></div>
+              ${ds.noAnswerList.length ? `<div class="nm"><b class="none">尚未回覆</b><span>${ds.noAnswerList.map(p=>escapeHtml(p.name)).join('、')}</span></div>` : ''}
             </div>
           </div>
         `;
@@ -1918,7 +1898,7 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">${subtitle}</div>
       </header>
       <div class="card">
@@ -2125,7 +2105,7 @@
       let votersHtml = '';
       if(expanded){
         const names = Object.keys(item.votes||{}).map(personName);
-        votersHtml = `<div class="summary-names">${names.length ? names.map(n=>`<span class="name-tag free">${escapeHtml(n)}</span>`).join('') : '目前還沒有人投票'}</div>`;
+        votersHtml = `<div class="summary-names">${names.length ? names.map(escapeHtml).join('、') : '目前還沒有人投票'}</div>`;
       }
       const commentsHtml = (item.comments||[]).map(c=>{
         const canDeleteComment = isTeacherNow || c.personId === currentPersonId;
@@ -2139,7 +2119,7 @@
           <div class="sport-head">
             <div class="sport-title-row">
               <span class="sport-name">${escapeHtml(item.name)}</span>
-              <span class="pill" data-vote-toggle="${item.id}" style="cursor:pointer;">${voteCount} 人有興趣</span>
+              <span class="pill" role="button" tabindex="0" aria-expanded="${expanded}" data-vote-toggle="${item.id}" style="cursor:pointer;">${voteCount} 人有興趣</span>
             </div>
             <div class="sport-meta">
               由 ${escapeHtml(personName(item.createdBy))} 新增
@@ -2147,7 +2127,7 @@
             </div>
           </div>
           <div class="sport-actions">
-            <div class="status-btn ${votedByMe?'active':''}" data-v="free" data-vote="${item.id}">+1 有興趣</div>
+            <div class="status-btn ${votedByMe?'active':''}" role="button" tabindex="0" aria-pressed="${votedByMe}" data-v="free" data-vote="${item.id}">+1 有興趣</div>
           </div>
           ${votersHtml}
           <div class="sport-comments">
@@ -2272,6 +2252,10 @@
     {name:'藕紫', hex:'#6B5A88'},
     {name:'玫瑰', hex:'#94547A'}
   ];
+  // 姊妹行事曆的新外觀。不喜歡就改成 false，整頁回到原本的粗框硬陰影（原版樣式都還在）。
+  // 想先比較：網址後面加 ?sis=old 就是原版。
+  const SIS_NEW_LOOK = !/[?&]sis=old\b/.test(location.search);
+  const SIS_SEP = SIS_NEW_LOOK ? '，' : '・';
   const SIS_MAX_DAYS = 60;              // 一筆行程最多連續幾天
 
   let sisTab = 'calendar';              // calendar | groups | stats
@@ -2349,7 +2333,7 @@
     return g.label || sisAutoLabel(g.memberIds||[]);
   }
   function sisMemberNames(g){
-    return (g.memberIds||[]).map(id=>personName(id)).join('・');
+    return (g.memberIds||[]).map(id=>personName(id)).join(SIS_NEW_LOOK ? '、' : '・');
   }
 
   // 某一年裡，每筆紀錄在自己組合中是第幾次（依日期排序，同日期用 id 穩定排序）。
@@ -2524,10 +2508,10 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 姊妹行事曆 <span class="seed">●</span></div>
+        <div class="brand">姊妹行事曆</div>
         <div class="sub">${escapeHtml(person.name)}</div>
       </header>
-      <div class="sis">
+      <div class="sis${SIS_NEW_LOOK ? ' calm' : ''}">
         <div class="sis-who"><span class="dot"></span>目前是 ${escapeHtml(person.name)} 的視角，只顯示有你的組合與行程</div>
         <div class="sis-tabs">
           <button data-stab="calendar" class="${sisTab==='calendar'?'active':''}">月曆</button>
@@ -2608,9 +2592,9 @@
         const wk = days > 1
           ? `星期${sisWeekdayOf(m.date)}－星期${sisWeekdayOf(sisMeetEnd(m))}`
           : `星期${sisWeekdayOf(m.date)}`;
-        const noteLine = (m.note && m.note.trim()) ? `${wk}・${escapeHtml(m.note)}` : wk;
+        const noteLine = (m.note && m.note.trim()) ? `${wk}${SIS_SEP}${escapeHtml(m.note)}` : wk;
         const daysTag = days > 1
-          ? `<span class="sis-days">${days} 天・${m.countMode === 'each' ? '每天各 1 次' : '整趟 1 次'}</span>`
+          ? `<span class="sis-days">${days} 天${SIS_SEP}${m.countMode === 'each' ? '每天各 1 次' : '整趟 1 次'}</span>`
           : '';
         // 跨年帶進來的那幾筆會列在這個月，但次數記在出發那一年，
         // 不標出來就會變成「清單有這筆、本月見面卻是 0 次」看起來像壞掉
@@ -2662,7 +2646,7 @@
     sisVisibleMeets(sisYear).forEach(m=>{ counts[m.groupId] = (counts[m.groupId]||0) + sisCountIn([m], yFrom, yTo); });
 
     const listHtml = mine.length ? mine.map(g=>`
-      <div class="sis-grp" data-group="${g.id}">
+      <div class="sis-grp" role="button" tabindex="0" data-group="${g.id}">
         <span class="sw" style="background:${g.color}"></span>
         <span class="txt"><span class="lb">${escapeHtml(sisGroupLabel(g))}</span>
           <div class="mem">${escapeHtml(sisMemberNames(g))}</div></span>
@@ -2690,7 +2674,7 @@
         <div class="sis-cardhead" style="margin-bottom:10px"><span>新增組合</span></div>
         <div class="sis-lab">選成員</div>
         <div class="sis-opts">
-          <div class="sis-opt locked">${escapeHtml(person.name)} · 你</div>
+          <div class="sis-opt locked">${escapeHtml(person.name)}${SIS_NEW_LOOK ? '（你）' : ' · 你'}</div>
           ${pickHtml}
         </div>
         <div class="sis-lab">標籤</div>
@@ -2820,11 +2804,11 @@
         data: arr.map((n,i)=> i > lastMonth ? null : n),
         borderColor: g.color,
         backgroundColor: g.color,
-        borderWidth: 4,
+        borderWidth: SIS_NEW_LOOK ? 2.5 : 4,
         tension: 0,
-        pointRadius: 5,
+        pointRadius: SIS_NEW_LOOK ? 3 : 5,
         pointBorderColor: '#3A2E22',
-        pointBorderWidth: 2,
+        pointBorderWidth: SIS_NEW_LOOK ? 0 : 2,
         pointBackgroundColor: g.color,
         spanGaps: false
       };
@@ -2841,7 +2825,7 @@
         maintainAspectRatio:false,
         layout:{ padding:{ top:4 } },
         plugins:{
-          legend:{ position:'bottom', labels:{ boxWidth:12, boxHeight:12, font:{size:10}, padding:10 } },
+          legend:{ position:'bottom', labels:{ boxWidth:12, boxHeight:12, font:{size: SIS_NEW_LOOK ? 12 : 10}, padding:10 } },
           tooltip:{
             backgroundColor:'#3A2E22', borderColor:'#3A2E22', borderWidth:2, cornerRadius:4,
             titleFont:{size:11}, bodyFont:{size:11},
@@ -2852,9 +2836,9 @@
           }
         },
         scales:{
-          x:{ grid:{display:false}, border:{width:2, color:'#3A2E22'}, ticks:{font:{size:10}} },
-          y:{ beginAtZero:true, ticks:{ stepSize:1, precision:0, font:{size:10} },
-              grid:{ color:'rgba(58,46,34,.14)' }, border:{width:2, color:'#3A2E22'} }
+          x:{ grid:{display:false}, border:{width: SIS_NEW_LOOK ? 1 : 2, color: SIS_NEW_LOOK ? '#E4D9C4' : '#3A2E22'}, ticks:{font:{size: SIS_NEW_LOOK ? 12 : 10}} },
+          y:{ beginAtZero:true, ticks:{ stepSize:1, precision:0, font:{size: SIS_NEW_LOOK ? 12 : 10} },
+              grid:{ color:'rgba(58,46,34,.14)' }, border:{width: SIS_NEW_LOOK ? 1 : 2, color: SIS_NEW_LOOK ? '#E4D9C4' : '#3A2E22'} }
         }
       }
     });
@@ -2862,9 +2846,9 @@
 
   // ---------- 底部面板：新增／編輯見面、編輯組合 ----------
   function sisSheetRangeText(date, days){
-    if(days <= 1) return `${sisFmtDate(date)}（${sisWeekdayOf(date)}）・單日`;
+    if(days <= 1) return `${sisFmtDate(date)}（${sisWeekdayOf(date)}）${SIS_SEP}單日`;
     const end = sisShiftDate(date, days-1);
-    return `${sisFmtDate(date)}（${sisWeekdayOf(date)}）－ ${sisFmtDate(end)}（${sisWeekdayOf(end)}）・共 ${days} 天`;
+    return `${sisFmtDate(date)}（${sisWeekdayOf(date)}）－ ${sisFmtDate(end)}（${sisWeekdayOf(end)}）${SIS_SEP}共 ${days} 天`;
   }
   function sisPreviewText(groupId, label, date, days, countMode, excludeId){
     if(!groupId) return '請先選一個組合';
@@ -2940,7 +2924,7 @@
       <div class="sis-backdrop" data-close="1"></div>
       <div class="sis-sheet">
         <h3>${parseInt(date.slice(5,7),10)} 月 ${parseInt(date.slice(8),10)} 日</h3>
-        <div class="sub">星期${sisWeekdayOf(date)}${editing ? '・修改既有紀錄' : ''}</div>
+        <div class="sub">星期${sisWeekdayOf(date)}${editing ? SIS_SEP + '修改既有紀錄' : ''}</div>
         ${existingHtml}
         <div class="sis-lab">選擇組合</div>
         <div class="sis-opts">${optsHtml}</div>
@@ -3367,12 +3351,12 @@
     const yearN = days ? days.filter(k => k.slice(0, 4) === String(albYear)).length : null;
     const yearLbl = albYear === new Date().getFullYear() ? '本年' : albYear + ' 年';
     // 統計一行；「點日期放照片」只給能放照片的人，另起一行
-    const sum = failed ? '' : `這個月 ${count} 次${yearN != null ? `・${yearLbl} ${yearN} 次` : ''}`
+    const sum = failed ? '' : `這個月 ${count} 次${yearN != null ? `，${yearLbl} ${yearN} 次` : ''}`
       + (uploader ? '<br>點日期放照片' : '');
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 運動日曆 <span class="seed">●</span></div>
+        <div class="brand">運動日曆</div>
         <div class="sub">${escapeHtml(person.name)}</div>
       </header>
       <div class="card alb-card">
@@ -3444,7 +3428,7 @@
     pv.setAttribute('aria-modal', 'true');
     pv.setAttribute('aria-label', albFmtDay(key) + ' 的照片');
     pv.innerHTML = `
-      <div class="pv-top"><span class="d">${albFmtDay(key)}${extra ? '・' + extra : ''}</span>
+      <div class="pv-top"><span class="d">${albFmtDay(key)}${extra ? '，' + extra : ''}</span>
         <button class="pv-x" id="pvX" aria-label="關閉" title="關閉">${ICON_X}</button></div>
       <div class="pv-stage"><img id="pvImg" alt=""></div>
       <div class="pv-foot" id="pvFoot"></div>`;
@@ -3605,7 +3589,7 @@
     if(!sessionPersonId()){
       app.innerHTML = `
         <header class="top">
-          <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+          <div class="brand">本週運動</div>
           <div class="sub">管理入口</div>
         </header>
         <div class="card admin-lock">
@@ -3623,7 +3607,7 @@
     if(adminUnlocked) return renderAdminPanel();
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">管理入口</div>
       </header>
       <div class="card admin-lock">
@@ -3694,7 +3678,7 @@
 
     app.innerHTML = `
       <header class="top">
-        <div class="brand"><span class="seed">●</span> 本週運動 <span class="seed">●</span></div>
+        <div class="brand">本週運動</div>
         <div class="sub">管理人員名單</div>
       </header>
       <div class="card">
