@@ -239,7 +239,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       // 音樂廳的殘響：低音不送進去才不會糊
       hall = ctx.createBiquadFilter(); hall.type = 'highpass'; hall.frequency.value = 170;
       const conv = ctx.createConvolver(), wet = ctx.createGain();
-      conv.buffer = room(2.8); wet.gain.value = 0.55;
+      conv.buffer = room(1.2); wet.gain.value = 0.34;
       hall.connect(conv); conv.connect(wet); wet.connect(master);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -269,9 +269,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       return g;
     }
     // 樂器的聲音都是一組泛音疊起來的：[倍數, 音量, 長度]；glide 是敲下去那一瞬間音高往下沉的幅度
+    const TIGHT = 0.55;   // 餘音長短：越小越俐落
     function strike(at, f, vol, partials, o){
       o = o || {};
-      partials.forEach(([k, v, dur]) => {
+      partials.forEach(([k, v, len]) => {
+        const dur = len * TIGHT;
         const t = now(at), osc = ctx.createOscillator(), attack = o.attack || 0.003;
         osc.frequency.setValueAtTime(f * k * (o.glide || 1), t);
         if(o.glide) osc.frequency.exponentialRampToValueAtTime(f * k, t + 0.07);
@@ -292,7 +294,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const crotale = (at, vol, f, pan) => strike(at, f, vol, [[1, 1, 2.4], [1.003, .6, 2.2], [2.76, .35, 1.2], [5.4, .14, .5]], {pan});
     const wood = (at, vol, f, pan) => strike(at, f, vol, [[1, 1, .13], [2.71, .4, .06]], {pan});
     // 銅鑼：高的泛音晚一點才綻開
-    const gong = (at, vol) => { [[1, 1], [1.48, .7], [1.93, .6], [2.55, .5], [3.17, .42], [4.22, .32], [5.43, .22], [6.79, .15]].forEach(([k, v], i) => strike(at, 98 * k, vol * v, [[1, 1, 4.2 - i * .36], [1.006, .6, 3.8 - i * .36]], {attack: .01 + i * .03, pan: (i % 2 ? .3 : -.3)})); air(at, 1.6, vol * .28, 'bandpass', 5200, .09); };
+    const gong = (at, vol) => { [[1, 1], [1.48, .7], [1.93, .6], [2.55, .5], [3.17, .42], [4.22, .32], [5.43, .22], [6.79, .15]].forEach(([k, v], i) => strike(at, 98 * k, vol * v, [[1, 1, 4.2 - i * .36], [1.006, .6, 3.8 - i * .36]], {attack: .006 + i * .012, pan: (i % 2 ? .3 : -.3)})); air(at, .7, vol * .28, 'bandpass', 5200, .04); };
     // 軟槌滾奏：越來越密、越來越近
     function swell(at, dur, vol){
       for(let t = 0, i = 0; t < dur; t += .1 - .035 * t / dur, i++){ const k = .12 + .88 * Math.pow(t / dur, 1.8); gran(at + t, vol * k * (i % 2 ? .85 : 1), 62 + 10 * t / dur); }
@@ -302,27 +304,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const note = n => 261.6 * Math.pow(2, (12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5]) / 12);
     function arrival(at, big){   // 抵達：一記大鼓、銅鑼綻開、古鈸收尾，中間留白
       gran(at, 1, 48); gran(at + .015, .5, 73); gong(at, big ? .3 : .22);
-      [0, 2, 4, 5].forEach((n, i) => marimba(at + .3 + i * .11, .42, note(n), -.3 + i * .2));
-      crotale(at + .78, .13, note(10), .25);
-      gran(at + 1.15, .7, 48);
-      if(big) crotale(at + 1.5, .1, note(12), -.25);
+      [0, 2, 4, 5].forEach((n, i) => marimba(at + .16 + i * .07, .45, note(n), -.3 + i * .2));
+      crotale(at + .44, .13, note(10), .25);
+      gran(at + .58, .8, 48);
+      if(big) crotale(at + .72, .1, note(12), -.25);
     }
 
     const sounds = {
       intro(){
         for(let i = 0; i < 7; i++){ const t = .3 + i * .17, pan = -.45 + i * .15; tom(t, .36 + i * .04, 82 + i * 9, pan); marimba(t, .16 + i * .03, note(i - 3), pan); }
         gran(1.5, .9, 46); gran(1.515, .35, 70); gong(1.5, .22); crotale(1.75, .12, note(10), .2);
-        gran(2.15, .5, 50); air(2.35, .75, .12, 'bandpass', 4200, .4);
+        gran(1.86, .5, 50); gran(2.04, .7, 50); air(2.6, .42, .12, 'bandpass', 4200, .25);
       },
-      plus(n){ n = Math.min(n || 0, 10); tom(0, .7, 96); marimba(.1, .5, note(n + 2), -.2); marimba(.21, .55, note(n + 4), .2); crotale(.21, .07, note(n + 9)); },
-      minus(){ gran(0, .75, 52); [3, 1, -1].forEach((n, i) => marimba(.12 + i * .2, .5 - i * .06, note(n) / 2 * (n < 0 ? .94 : 1), .2 - i * .2)); tom(.72, .55, 74); },
+      plus(n){ n = Math.min(n || 0, 10); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
+      minus(){ gran(0, .75, 52); [3, 1, -1].forEach((n, i) => marimba(.08 + i * .12, .5 - i * .06, note(n) / 2 * (n < 0 ? .94 : 1), .2 - i * .2)); tom(.46, .6, 74); },
       step(i, down){ i = Math.min(i, 12); tom(0, .45, down ? 120 - Math.min(i, 5) * 8 : 100 + i * 6); marimba(.01, .5, note(down ? 5 - i : i), i % 2 ? .25 : -.25); },
       top(wait){ swell(0, wait, .55); arrival(wait, true); },
-      quote(){ gran(0, .9, 46); gong(0, .13); [.95, 1.15].forEach((t, i) => gran(t, .5 - i * .15, 50)); },
+      quote(){ gran(0, .9, 46); gong(0, .13); [.7, .86].forEach((t, i) => gran(t, .5 - i * .15, 50)); },
       suspense(dur){ swell(0, dur - .12, .5); [.4, 1, 1.6].forEach((t, i) => { wood(t, .5, 520 + i * 90, -.3 + i * .3); crotale(t, .05, note(5 + i * 2), -.3 + i * .3); }); },
-      reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(1.9 + i * .07, .28, note(n), -.4 + i * .13)); crotale(2.42, .12, note(14)); },
-      open(){ for(let i = 0; i < 9; i++) marimba(i * .07, .26 + i * .015, note(i), -.5 + i * .12); gran(.66, .85, 50); gong(.66, .15); crotale(.7, .1, note(10)); },
-      send(){ marimba(0, .4, note(4)); marimba(.12, .42, note(7)); crotale(.24, .1, note(10)); }
+      reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
+      open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
+      send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); }
     };
     return {
       get on(){ return on; },
