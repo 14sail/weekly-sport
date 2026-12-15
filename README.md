@@ -2,7 +2,6 @@
 
 給 LINE 群組使用的每週運動時間協調小工具。
 
-🔗 使用網址：https://14sail.github.io/weekly-sport/
 
 ## 功能
 
