@@ -692,10 +692,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(!order.length) return '';
     if(!opened()){
       const missing = players().length - order.length;
-      return admin ? '<section><div class="head"><h2>神秘禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div>'
+      return admin ? '<section><div class="head"><h2>交換禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div>'
         + askBtn('open', '公布句子', missing ? '還有 ' + missing + ' 人沒寫，照樣公布' : '確定公布', 'go full') + '</section>' : '';
     }
-    return '<section><div class="head"><h2>神秘禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div><ol>' + order.map((id, i) =>
+    return '<section><div class="head"><h2>交換禮物</h2><span class="soft small">共 ' + order.length + ' 份</span></div><ol>' + order.map((id, i) =>
       '<li class="gift"><span class="score">' + (i + 1) + '</span><div><p class="quote">' + esc(gifts()[id]) + '</p>'
       + (names[id] && !revealQ.includes(id) ? '<p class="owner' + (id === freshId ? ' fresh' : '') + '">' + esc(nameOf(id)) + '送的</p>' : '')
       + (admin ? '<div class="acts"><button class="btn" data-act="name" data-id="' + esc(id) + '">' + (names[id] ? '收回名字' : '揭曉是誰') + '</button></div>' : '')
