@@ -163,7 +163,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 @keyframes m-sad{ 0%{ transform:none; filter:none; } 8%,24%{ transform:translateX(-7%) rotate(-3deg); } 16%,32%{ transform:translateX(7%) rotate(3deg); } 48%,76%{ transform:translateY(calc(var(--k) * 24%)) rotate(-5deg); filter:brightness(.55) saturate(.5); } 100%{ transform:none; filter:none; } }
 @keyframes m-slide{ 0%,100%{ transform:none; } 50%{ transform:translateY(12%) rotate(14deg); filter:brightness(.7); } }
 /* 舞台：整個畫面。人在左邊放到最大，字在右邊，其他人在底下排一排 */
-.pop.stage{ --c:var(--color-accent); pointer-events:auto; inset:0; overflow:clip; display:grid; grid-template:auto minmax(0,1fr) auto / 54vw minmax(0,1fr); grid-template-areas:"quote quote" "char text" "crowd crowd";
+.pop.stage{ --c:var(--color-accent); pointer-events:auto; cursor:pointer; inset:0; overflow:clip; display:grid; grid-template:auto minmax(0,1fr) auto / 54vw minmax(0,1fr); grid-template-areas:"quote quote" "char text" "crowd crowd";
   padding-block:calc(16px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom)); background:var(--c); color:var(--color-accent-ink); text-align:left; transform:none; animation:none; }
 .pop.stage.minus{ --c:var(--color-paper-3); color:var(--color-ink); }
 .stage > .bars{ position:absolute; left:0; right:0; top:0; z-index:2; }
@@ -173,7 +173,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .st-char{ --k:.36; grid-area:char; position:relative; align-self:end; display:flex; justify-content:center; justify-content:safe center; min-width:0; }
 .st-char img{ flex:none; display:block; height:min(62vh,100%); max-height:62vh; width:auto; max-width:60vw; object-fit:contain; object-position:50% 100%; transform-origin:50% 100%; }
 .st-text{ grid-area:text; position:relative; align-self:start; margin-top:10vh; min-width:0; padding-right:var(--space-sm); }
-.stage .pop-quote{ grid-area:quote; position:relative; max-width:none; padding:var(--space-md) var(--space-md) 0; text-align:center; }
+.stage .pop-quote{ grid-area:quote; position:relative; max-width:none; padding:36px var(--space-md) 0; text-align:center; }
 .stage .pop-name{ font-size:calc(39vw / min(max(var(--len),2.6),4)); white-space:normal; overflow-wrap:anywhere; line-height:1.1; }
 .stage .pop-name.one{ font-size:calc(39vw / max(var(--fit),2.6)); white-space:nowrap; }   /* 英文名字縮小，不從中間斷開 */
 .stage .pop-d{ font-size:min(calc(42vw / max(var(--dlen),2)),30vh); }
@@ -196,7 +196,6 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 @keyframes st-sway{ from{ transform:rotate(-3.5deg); } to{ transform:rotate(3.5deg); } }
 @keyframes st-spin{ to{ transform:rotate(1turn); } }
 /* 角色進場：一個一個出來，最後全員合照。點一下跳過 */
-.pop.parade{ cursor:pointer; }
 .st-skip{ position:absolute; z-index:3; right:var(--space-md); top:calc(20px + env(safe-area-inset-top)); font-size:var(--text-sm); font-weight:700; }
 .pop.family{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3vh; }
 .family .st-rays{ left:50%; }
@@ -210,7 +209,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
   .st-rays{ left:21vw; }
   .st-char{ --k:.14; grid-row:1 / -1; }
   .st-char img{ height:86vh; max-height:none; max-width:46vw; }
-  .stage .pop-quote{ padding:6vh var(--space-md) 0 0; text-align:left; font-size:min(4.6vw,11vh); }
+  .stage .pop-quote{ padding:max(6vh,32px) var(--space-md) 0 0; text-align:left; font-size:min(4.6vw,11vh); }
   .stage .pop-quote.long{ font-size:min(3.1vw,7vh); }
   .stage .pop-name{ font-size:min(calc(52vw / min(max(var(--len),2),6)),25vh); }
   .stage .pop-name.one{ font-size:min(calc(50vw / max(var(--fit),2)),25vh); }
@@ -550,7 +549,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 舞台畫面。o：id 或 img（不是成員的圖）、mood、name、d、lead、quote、crowd（底下那排人的 id）
   function stageHtml(o){
     const crowd = o.crowd || [];
-    return '<div class="st-rays" aria-hidden="true"></div>' + BARS + (o.quote ? '<p class="pop-quote' + (o.quote.length > 16 ? ' long' : '') + '">' + esc(o.quote) + '</p>' : '')
+    return '<div class="st-rays" aria-hidden="true"></div>' + BARS + SKIP + (o.quote ? '<p class="pop-quote' + (o.quote.length > 16 ? ' long' : '') + '">' + esc(o.quote) + '</p>' : '')
       + '<div class="st-char m-' + o.mood + '" aria-hidden="true">' + bigImg(o.img || charOf(o.id)) + '</div>'
       + '<div class="st-text">' + (o.lead ? '<p class="pop-lead">' + o.lead + '</p>' : '')
       + (o.name ? '<div class="pop-name pop-who' + (o.name === '？' ? ' st-q' : '') + (/[A-Za-z]{3}/.test(o.name) ? ' one' : '') + '" style="--len:' + o.name.length + ';--fit:' + fit(o.name) + '">' + esc(o.name) + '</div>' : '')
@@ -558,7 +557,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       + '<div class="st-crowd" aria-hidden="true" style="--n:' + crowd.length + '">' + crowd.map((id, i) => pic(charOf(id), '', ' style="--i:' + i + '"')).join('') + '</div>' + BARS;
   }
   // 一行大約幾個全形字寬
-  const fit = t => [...t].reduce((w, c) => w + (/[MW]/.test(c) ? .98 : /[A-Z]/.test(c) ? .74 : /[ -~]/.test(c) ? .62 : 1), 0).toFixed(2);
+  const fit = t => [...t].reduce((w, c) => w + (/[MWmw]/.test(c) ? .98 : /[A-Z]/.test(c) ? .74 : /[ -~]/.test(c) ? .62 : 1), 0).toFixed(2);
+  const SKIP = '<span class="st-skip" aria-hidden="true">點一下跳過</span>';
+  let shownAt = 0;   // 舞台剛出現的半秒內不算跳過，免得連點兩下就把它點掉
   const others = id => players().map(p => p.id).filter(x => x !== id);
   const moodOf = d => d < 0 ? 'sad' : d >= 5 ? 'party' : 'hop';
   // 弟探頭：ms 之後自己縮回去
@@ -584,7 +585,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   const has = n => !!(big[n] && big[n].ok);
   const bigImg = c => '<img data-big="' + c + '-full" src="' + CHAR_DIR + c + (has(c + '-full') ? '-full' : '') + '.webp" alt="">';
-  async function ready(n, ms){ for(const end = Date.now() + ms; !has(n) && Date.now() < end;) await sleep(80); }
+  async function ready(n, ms){ for(const end = Date.now() + ms; big[n] && !has(n) && Date.now() < end;) await sleep(80); }
 
   // ---------- 資料 ----------
   const players = () => Object.entries(game.players || {}).map(([id, p]) => ({id, n:p.n, o:p.o, c:p.c})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
@@ -721,6 +722,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function hidePop(){ $pop.style.removeProperty('--c'); $pop.className = 'pop'; $pop.innerHTML = ''; }
   function showPop(e, again){
     const n = nameOf(e.id);
+    if(!again) shownAt = Date.now();
     $pop.innerHTML = admin
       ? '<div class="pop-in"><div class="pop-name">' + esc(n) + '</div><div class="pop-d">' + signed(e.d).replace('−', '-') + '</div></div>'
       : stageHtml({id: e.id, mood: moodOf(e.d), name: n, d: e.d, crowd: others(e.id)});
@@ -749,6 +751,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     while(revealQ.length){
       const id = revealQ[0], n = nameOf(id);
       const text = gifts()[id] || '';
+      shownAt = Date.now();
       const paint = step => {
         // 名字出來之前由弟主持：先介紹、再疑惑；底下那排人都是嫌疑犯
         const lead = cn(giftIds().indexOf(id) + 1) + '號禮物來自<span class="dots' + (step === 2 ? ' run' : '') + '"><i>.</i><i>.</i><i>.</i></span>';
@@ -827,6 +830,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   // 衝上第一名：自己的大畫面，弟出來一起開心
   async function champion(id){
+    shownAt = Date.now();
     $pop.innerHTML = stageHtml({id, mood: 'top', lead: '現在第一名', name: nameOf(id), crowd: others(id)});
     $pop.className = 'pop stage on'; $pop.style.setProperty('--c', 'var(--color-accent-2)');
     peek('yay', 2700); Sfx.play('reveal');
@@ -838,15 +842,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // ---------- 角色進場 ----------
   // 開場播完、第一次看到計分榜時自動演一次；之後按「角色進場」可以重看
   let parading = false, paraded = false;
-  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && players().length){ paraded = true; parade(); } }
+  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && !typing() && players().length){ paraded = true; parade(); } }
   async function parade(){
     stopShow();
     const run = runId, list = players(), colors = ['accent', 'accent-2', 'crt-c', 'crt-g'];
-    parading = true;
-    const skip = '<span class="st-skip">點一下跳過</span>';
+    parading = true; shownAt = Date.now();
+    preload();   // 之前沒載成功的再抓一次
     for(let i = 0; i < list.length; i++){
-      await ready(charOf(list[i].id) + '-full', i ? 1500 : 5000); if(run !== runId) return;
-      $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)}) + skip;
+      if(i) await ready(charOf(list[i].id) + '-full', 1500); if(run !== runId) return;
+      $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)});
       $pop.style.setProperty('--c', 'var(--color-' + colors[i % 4] + ')');
       $pop.className = 'pop'; void $pop.offsetWidth; $pop.className = 'pop stage parade on';
       Sfx.play('plus', i);
@@ -855,16 +859,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     // 橫的一排站完，直的一排四個
     const per = Math.min(list.length, innerWidth > innerHeight ? 10 : 4);
     $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2><div class="fam" style="--per:' + per + ';--rows:' + Math.ceil(list.length / per) + '">'
-      + list.map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + esc(p.n) + '</span>').join('') + '</div>' + skip + BARS;
+      + list.map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + esc(p.n) + '</span>').join('') + '</div>' + SKIP + BARS;
     $pop.style.setProperty('--c', 'var(--color-accent)');
     $pop.className = 'pop stage parade family on';
     Sfx.play('reveal');
     await sleep(4800); if(run !== runId) return;
     endParade();
   }
-  function endParade(){ if(!parading) return; const wait = queue; stopShow(); render(); queue = wait; if(queue.length && !admin) play(); }
-  $pop.addEventListener('click', endParade);
-  addEventListener('keydown', e => { if(e.key === 'Escape') endParade(); });
+  function endParade(){ if(!parading) return; const wait = queue; stopShow(); refresh(); queue = wait; if(queue.length && !admin) play(); }
+  // 跳過只影響自己這台
+  function skipShow(){
+    if(!$pop.classList.contains('stage') || Date.now() - shownAt < 500) return;
+    if(parading) endParade(); else { stopShow(); refresh(); }
+  }
+  $pop.addEventListener('click', skipShow);
+  addEventListener('keydown', e => { if(e.key === 'Escape') skipShow(); });
   document.addEventListener('intro-done', autoParade);
 
   function padView(p){
