@@ -163,7 +163,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 @keyframes m-sad{ 0%{ transform:none; filter:none; } 8%,24%{ transform:translateX(-7%) rotate(-3deg); } 16%,32%{ transform:translateX(7%) rotate(3deg); } 48%,76%{ transform:translateY(calc(var(--k) * 24%)) rotate(-5deg); filter:brightness(.55) saturate(.5); } 100%{ transform:none; filter:none; } }
 @keyframes m-slide{ 0%,100%{ transform:none; } 50%{ transform:translateY(12%) rotate(14deg); filter:brightness(.7); } }
 /* 舞台：整個畫面。人在左邊放到最大，字在右邊，其他人在底下排一排 */
-.pop.stage{ --c:var(--color-accent); inset:0; overflow:clip; display:grid; grid-template:auto minmax(0,1fr) auto / 54vw minmax(0,1fr); grid-template-areas:"quote quote" "char text" "crowd crowd";
+.pop.stage{ --c:var(--color-accent); pointer-events:auto; inset:0; overflow:clip; display:grid; grid-template:auto minmax(0,1fr) auto / 54vw minmax(0,1fr); grid-template-areas:"quote quote" "char text" "crowd crowd";
   padding-block:calc(16px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom)); background:var(--c); color:var(--color-accent-ink); text-align:left; transform:none; animation:none; }
 .pop.stage.minus{ --c:var(--color-paper-3); color:var(--color-ink); }
 .stage > .bars{ position:absolute; left:0; right:0; top:0; z-index:2; }
@@ -175,6 +175,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .st-text{ grid-area:text; position:relative; align-self:start; margin-top:10vh; min-width:0; padding-right:var(--space-sm); }
 .stage .pop-quote{ grid-area:quote; position:relative; max-width:none; padding:var(--space-md) var(--space-md) 0; text-align:center; }
 .stage .pop-name{ font-size:calc(39vw / min(max(var(--len),2.6),4)); white-space:normal; overflow-wrap:anywhere; line-height:1.1; }
+.stage .pop-name.one{ font-size:calc(39vw / max(var(--fit),2.6)); white-space:nowrap; }   /* 英文名字縮小，不從中間斷開 */
 .stage .pop-d{ font-size:min(calc(42vw / max(var(--dlen),2)),30vh); }
 .stage .pop-lead{ margin:0 0 var(--space-xs); font-size:min(5.4vw,var(--text-xl)); line-height:1.3; }
 .st-crowd{ grid-area:crowd; position:relative; display:flex; justify-content:center; align-items:flex-end; min-height:40px; border-bottom:4px solid currentColor; }
@@ -195,7 +196,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 @keyframes st-sway{ from{ transform:rotate(-3.5deg); } to{ transform:rotate(3.5deg); } }
 @keyframes st-spin{ to{ transform:rotate(1turn); } }
 /* 角色進場：一個一個出來，最後全員合照。點一下跳過 */
-.pop.parade{ pointer-events:auto; cursor:pointer; }
+.pop.parade{ cursor:pointer; }
 .st-skip{ position:absolute; z-index:3; right:var(--space-md); top:calc(20px + env(safe-area-inset-top)); font-size:var(--text-sm); font-weight:700; }
 .pop.family{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3vh; }
 .family .st-rays{ left:50%; }
@@ -212,6 +213,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
   .stage .pop-quote{ padding:6vh var(--space-md) 0 0; text-align:left; font-size:min(4.6vw,11vh); }
   .stage .pop-quote.long{ font-size:min(3.1vw,7vh); }
   .stage .pop-name{ font-size:min(calc(52vw / min(max(var(--len),2),6)),25vh); }
+  .stage .pop-name.one{ font-size:min(calc(50vw / max(var(--fit),2)),25vh); }
   .stage .pop-d{ font-size:min(calc(48vw / max(var(--dlen),2)),34vh); }
   .stage .pop-lead{ font-size:min(3vw,7vh); }
   .st-crowd .face{ --face:min(17vh,calc(55vw / max(var(--n),1))); }
@@ -324,6 +326,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 /* 手機橫拿很矮，大字縮小讓出站人的位置 */
 @media (max-height:500px){
   .gate-di{ height:32vh; }
+  .di{ height:27vh; bottom:13vh; }
+  .stage .st-text{ padding-right:14vw; }
+  .stage .pop-name{ font-size:min(calc(42vw / min(max(var(--len),2),6)),25vh); }
+  .stage .pop-name.one{ font-size:min(calc(42vw / max(var(--fit),2)),25vh); }
 }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; }
   .intro{ display:none; } }
@@ -545,12 +551,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   function stageHtml(o){
     const crowd = o.crowd || [];
     return '<div class="st-rays" aria-hidden="true"></div>' + BARS + (o.quote ? '<p class="pop-quote' + (o.quote.length > 16 ? ' long' : '') + '">' + esc(o.quote) + '</p>' : '')
-      + '<div class="st-char m-' + o.mood + '" aria-hidden="true"><img src="' + CHAR_DIR + (o.img || charOf(o.id)) + '-full.webp" alt=""></div>'
+      + '<div class="st-char m-' + o.mood + '" aria-hidden="true">' + bigImg(o.img || charOf(o.id)) + '</div>'
       + '<div class="st-text">' + (o.lead ? '<p class="pop-lead">' + o.lead + '</p>' : '')
-      + (o.name ? '<div class="pop-name pop-who' + (o.name === '？' ? ' st-q' : '') + '" style="--len:' + o.name.length + '">' + esc(o.name) + '</div>' : '')
+      + (o.name ? '<div class="pop-name pop-who' + (o.name === '？' ? ' st-q' : '') + (/[A-Za-z]{3}/.test(o.name) ? ' one' : '') + '" style="--len:' + o.name.length + ';--fit:' + fit(o.name) + '">' + esc(o.name) + '</div>' : '')
       + (o.d ? '<div class="pop-d" style="--dlen:' + signed(o.d).length + '">' + signed(o.d).replace('−', '-') + '</div>' : '') + '</div>'
       + '<div class="st-crowd" aria-hidden="true" style="--n:' + crowd.length + '">' + crowd.map((id, i) => pic(charOf(id), '', ' style="--i:' + i + '"')).join('') + '</div>' + BARS;
   }
+  // 一行大約幾個全形字寬
+  const fit = t => [...t].reduce((w, c) => w + (/[MW]/.test(c) ? .98 : /[A-Z]/.test(c) ? .74 : /[ -~]/.test(c) ? .62 : 1), 0).toFixed(2);
   const others = id => players().map(p => p.id).filter(x => x !== id);
   const moodOf = d => d < 0 ? 'sad' : d >= 5 ? 'party' : 'hop';
   // 弟探頭：ms 之後自己縮回去
@@ -558,9 +566,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   let diTimer;
   function peek(kind, ms){ clearTimeout(diTimer); $di.innerHTML = '<img src="' + CHAR_DIR + 'di-' + kind + '.webp" alt="">'; void $di.offsetWidth; $di.className = 'di on'; diTimer = setTimeout(unpeek, ms); }
   function unpeek(){ clearTimeout(diTimer); $di.className = 'di'; }
-  // 大圖先抓好，跳出來時才不會空一塊
-  const loaded = {};
-  function preload(){ ['di-hmm-full', 'di-hi-full', 'di-yay', 'di-aww'].concat(players().map(p => charOf(p.id) + '-full')).forEach(n => { if(!loaded[n]){ loaded[n] = new Image(); loaded[n].src = CHAR_DIR + n + '.webp'; } }); }
+  // 全身圖先抓好，一次兩張、照出場順序；還沒到的先用半身頂著，到了自動換上
+  const big = {}, line = [];
+  let loading = 0;
+  function preload(){
+    players().map(p => charOf(p.id)).concat('di-hi', 'di-hmm').map(n => n + '-full').concat('di-yay', 'di-aww').forEach(n => { if(!big[n]){ big[n] = new Image(); line.push(n); } });
+    pump();
+  }
+  function pump(){
+    while(loading < 2 && line.length){
+      const n = line.shift(), im = big[n];
+      loading++;
+      im.onload = () => { loading--; im.ok = true; document.querySelectorAll('img[data-big="' + n + '"]').forEach(el => { el.src = im.src; }); pump(); };
+      im.onerror = () => { loading--; delete big[n]; pump(); };   // 下次資料更新時再試
+      im.src = CHAR_DIR + n + '.webp';
+    }
+  }
+  const has = n => !!(big[n] && big[n].ok);
+  const bigImg = c => '<img data-big="' + c + '-full" src="' + CHAR_DIR + c + (has(c + '-full') ? '-full' : '') + '.webp" alt="">';
+  async function ready(n, ms){ for(const end = Date.now() + ms; !has(n) && Date.now() < end;) await sleep(80); }
 
   // ---------- 資料 ----------
   const players = () => Object.entries(game.players || {}).map(([id, p]) => ({id, n:p.n, o:p.o, c:p.c})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
@@ -821,6 +845,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     parading = true;
     const skip = '<span class="st-skip">點一下跳過</span>';
     for(let i = 0; i < list.length; i++){
+      await ready(charOf(list[i].id) + '-full', i ? 1500 : 5000); if(run !== runId) return;
       $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)}) + skip;
       $pop.style.setProperty('--c', 'var(--color-' + colors[i % 4] + ')');
       $pop.className = 'pop'; void $pop.offsetWidth; $pop.className = 'pop stage parade on';
@@ -830,7 +855,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     // 橫的一排站完，直的一排四個
     const per = Math.min(list.length, innerWidth > innerHeight ? 10 : 4);
     $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2><div class="fam" style="--per:' + per + ';--rows:' + Math.ceil(list.length / per) + '">'
-      + list.map((p, i) => '<span style="--i:' + i + '"><img src="' + CHAR_DIR + charOf(p.id) + '-full.webp" alt="">' + esc(p.n) + '</span>').join('') + '</div>' + skip + BARS;
+      + list.map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + esc(p.n) + '</span>').join('') + '</div>' + skip + BARS;
     $pop.style.setProperty('--c', 'var(--color-accent)');
     $pop.className = 'pop stage parade family on';
     Sfx.play('reveal');
