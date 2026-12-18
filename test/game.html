@@ -367,9 +367,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-banner .l{ display:block; white-space:nowrap; }
 /* 鵬程萬里 */
 .fc-grad{ --c:var(--color-accent-2); --k:.2; justify-content:flex-start; background:var(--color-accent-2); color:var(--color-accent-ink); padding-bottom:0; }
-.fc-grad h2{ font-size:min(16.5vw,15vh); white-space:nowrap; line-height:1.1; animation:intro-pop 520ms cubic-bezier(.2,1.4,.4,1) 150ms both; }
+.fc-grad h2{ font-size:min(16.5vw,15vh); white-space:nowrap; line-height:1.1; }
+/* 一個字一個字砸下來，每個字一個顏色、壓深色粗邊；時間跟 Sfx 的 grad 對好（.25 秒起每 .32 秒一個） */
+.fc-grad h2 b{ display:inline-block; color:var(--cc); text-shadow:4px 4px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink),0 3px 0 var(--color-accent-ink); animation:intro-pop 360ms cubic-bezier(.2,1.4,.4,1) calc(.25s + var(--i) * .32s) both; }
 .fc-who{ flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:center; width:100%; margin-top:2vh; }
-.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 300ms both,m-party 1350ms ease-in-out 900ms 3; }
+.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 1.53s both,m-party 1350ms ease-in-out 2.1s 3; }
 .fc-conf{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .fc-conf i{ position:absolute; top:-6vh; left:var(--x); width:10px; height:16px; background:var(--cc); animation:fc-fall var(--d) linear var(--w) infinite; }
 @keyframes fc-fall{ to{ transform:translateY(118vh) rotate(var(--r)); } }
@@ -531,6 +533,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     }
     const SCALE = [0, 2, 4, 7, 9];
     const note = n => 261.6 * Math.pow(2, (12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5]) / 12);
+    const arrivalAt = at => { arrival(at, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(at + .86 + i * .05, .3, note(n), -.4 + i * .13)); };
     function arrival(at, big){   // 抵達：一記大鼓、銅鑼綻開、古鈸收尾，中間留白
       gran(at, 1, 48); gran(at + .015, .5, 73); gong(at, big ? .3 : .22);
       [0, 2, 4, 5].forEach((n, i) => marimba(at + .16 + i * .07, .45, note(n), -.3 + i * .2));
@@ -568,7 +571,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
       send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
-      grad(){ this.reveal(); }
+      grad(){ [0, 1, 2, 3].forEach(i => { gran(.25 + i * .32, .8, 50 + i * 4); marimba(.25 + i * .32, .45, note(5 + i * 2)); }); arrivalAt(1.53); }
     };
     // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
     function smp(name, at, vol, rate, off){
@@ -591,7 +594,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       reveal: [['boom', 'cheer'], () => { smp('boom', 0, 1); smp('cheer', .05, .8); }],
       open: [['fanfare'], () => smp('fanfare', 0, .8)],
       send: [['ok'], () => smp('ok', 0, .6)],
-      grad: [['boom', 'fanfare', 'cheer'], () => { smp('boom', 0, 1); smp('fanfare', 0, .8); smp('cheer', .3, .85); }]
+      // 鵬、程、萬、里各一記鼓加鈴（越來越高），「！」砸下來時人跳出來、號角加歡呼
+      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { [0, 1, 2, 3].forEach(i => { smp('boom', .25 + i * .32, .85, 1 + i * .06); smp('ding', .25 + i * .32, .5, Math.pow(2, i * 3 / 12)); }); smp('boom', 1.53, 1); smp('fanfare', 1.53, .85); smp('cheer', 1.75, .85); }]
     };
     return {
       get on(){ return on; },
@@ -1276,7 +1280,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     else if(f.p === 'grad'){
       const cc = ['accent', 'crt-r', 'crt-b', 'crt-c', 'ink', 'paper'];
       const conf = Array.from({length: 46}, (_, i) => '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--cc:var(--color-' + cc[i % cc.length] + ');--d:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;--w:-' + (Math.random() * 4).toFixed(2) + 's;--r:' + Math.round(360 + Math.random() * 720) + 'deg"></i>').join('');
-      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2>鵬程萬里！</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
+      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="鵬程萬里！">' + [...'鵬程萬里！'].map((c, i) => '<b style="--i:' + i + ';--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c', 'crt-r'][i] + ')">' + c + '</b>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
     }
     else page = '<div class="fc-page fc-board"><div class="fc-text"><span></span></div><div class="fc-line" aria-hidden="true" hidden></div></div>';
     return BARS + page + BARS;
