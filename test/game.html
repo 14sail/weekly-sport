@@ -384,7 +384,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 全部即時合成，沒有音檔。瀏覽器要使用者點過畫面才准出聲，所以進場先讓人選要不要聲音。
   // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
   window.Sfx = (function(){
-    let ctx = null, master = null, bus = null, hall = null, noiseBuf = null, on = false;
+    let ctx = null, master = null, bus = null, dry = null, hall = null, noiseBuf = null, on = false;
+    // 開幕配樂：真的錄音（Mixkit 免費音效拼成，見 game-sfx/）。頁面一開就先載好；沒載到就用下面合成的
+    let introBuf = null;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if(AC && OAC) fetch(window.CHAR_DIR.replace('game-chars', 'game-sfx') + 'intro.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+        .then(b => new OAC(2, 1, 44100).decodeAudioData(b)).then(d => { introBuf = d; }).catch(() => {});
+    }catch(e){}
     try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
 
     function open(){
@@ -417,7 +424,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       }
       return b;
     }
-    function newBus(){ bus = ctx.createGain(); bus.connect(master); bus.connect(hall); }
+    // bus 會送進殘響；dry 給本身就有空間感的錄音用。跳過時兩個一起收
+    function newBus(){ bus = ctx.createGain(); bus.connect(master); bus.connect(hall); dry = ctx.createGain(); dry.connect(master); }
     async function unlock(){
       try{ open(); if(ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]); }catch(e){}
     }
@@ -495,8 +503,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
     const sounds = {
       // 開幕：時間對著 .sc 的 --a（問句 .15、錯 2.8、蓋章 3.43、標題 4.4：洪 4.7、梁 5.55，正式開始 6.6 起每 .45、收尾 8.5）
-      // 走引戰路線：低沉用力的咚咚咚，重點再壓一聲轟
+      // 有配樂就放配樂（鼓點已經對好每一幕），沒有才用合成的
       intro(){
+        if(introBuf){ const src = ctx.createBufferSource(); src.buffer = introBuf; src.connect(dry); src.start(now(0)); return; }
+        sounds.introSynth();
+      },
+      // 合成版：走引戰路線，低沉用力的咚咚咚，重點再壓一聲轟
+      introSynth(){
         [.2, .45, 1, 1.22, 1.62, 1.8].forEach((t, i) => boom(t, .55 + i * .06, 46, i % 2 ? .15 : -.15));   // 心跳，越來越急
         braam(1.1, 1.1, .32, 55);
         for(let t = 2.0, i = 0; t < 2.72; t += .11 - .05 * (t - 2) / .72, i++) boom(t, .45 + .5 * (t - 2) / .72, 50 + i, i % 2 ? .25 : -.25);
@@ -530,7 +543,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       unlock,
       play(name, ...args){ if(!on || !ctx || ctx.state !== 'running') return; try{ sounds[name](...args); }catch(e){ console.warn('sfx', e); } },
       // 演到一半被切掉時，聲音也收掉
-      stop(){ if(!ctx) return; const old = bus; try{ old.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 300); newBus(); }catch(e){} }
+      stop(){ if(!ctx) return; const old = [bus, dry]; try{ old.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.03)); setTimeout(() => old.forEach(g => g.disconnect()), 300); newBus(); }catch(e){} }
     };
   })();
 
