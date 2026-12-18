@@ -92,11 +92,11 @@ svg{ display:block; flex:none; }
 .sc2 .big{ font-size:min(62vw,50vh); line-height:1; }
 .stamp{ position:absolute; width:min(88vw,66vh); height:auto; color:var(--color-crt-r); filter:drop-shadow(0 6px 0 var(--color-shade)); animation:stamp 260ms cubic-bezier(.5,0,.6,1.4) calc(var(--a) + .45s) both; }
 .sc3{ --bg:var(--color-accent); --fg:var(--color-accent-ink); gap:1vh; }
-.sc3 .s{ font-size:min(10vw,7vh); }
-.sc3 .b{ font-size:min(19vw,15vh); }
-.sc3 .m{ font-size:min(10.6vw,8vh); }
+.sc3 .s,.fc-banner .s{ font-size:min(10vw,7vh); }
+.sc3 .b,.fc-banner .b{ font-size:min(19vw,15vh); }
+.sc3 .m,.fc-banner .m{ font-size:min(10.6vw,8vh); }
 /* 洪、梁是梗：放大換色，壓一圈深色邊 */
-.sc3 .k{ font-size:1.5em; line-height:1; color:var(--color-accent-2); text-shadow:3px 3px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink); }
+.sc3 .k,.fc-banner .k{ font-size:1.5em; line-height:1; color:var(--color-accent-2); text-shadow:3px 3px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink); }
 .sc4{ --fg:var(--color-accent-ink); font-size:min(64vw,52vh); line-height:1; }
 .sc4 i{ font-style:normal; font-size:.5em; }
 .sc5{ --bg:var(--color-accent); --fg:var(--color-accent-ink); font-size:min(23vw,36vh); line-height:1.1; }
@@ -346,6 +346,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   .stage.parade:not(.hit) .st-char{ animation-name:st-up; }
   .stage.parade:not(.hit) .st-text{ animation-name:st-up; }
 }
+/* 專心模式：主持人按下去，大家都看到同一個畫面；點一下問要不要離開 */
+.focus{ position:fixed; inset:0; z-index:calc(var(--z-toast) + 3); display:flex; flex-direction:column; overflow:clip; background:var(--color-paper); color:var(--color-ink); cursor:pointer; }
+.focus[hidden]{ display:none; }
+.focus > .bars{ position:relative; z-index:1; height:16px; flex:none; }
+.focus .st-rays{ left:50%; }
+.fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) var(--space-md); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
+.fc-page > :not(.st-rays):not(.fc-conf){ position:relative; }
+/* 白板：字照多少自動縮放，下面可以排一排小角色 */
+.fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.fc-text span{ display:block; max-width:100%; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fc-text.empty span::before{ content:"……"; color:var(--color-muted); }
+.fc-line{ flex:none; display:flex; align-items:flex-end; width:100%; height:min(18vh,130px); border-bottom:4px solid var(--color-accent); }
+.fc-line[hidden]{ display:none; }
+.fc-line span{ flex:1 1 0; min-width:0; height:100%; }
+.fc-line img{ display:block; width:100%; height:100%; object-fit:contain; object-position:50% 100%; transform-origin:50% 100%; animation:fc-bob 1.4s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+@keyframes fc-bob{ to{ transform:translateY(-6%) rotate(2deg); } }
+/* 合照字幅 */
+.fc-banner{ --c:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink); gap:1vh; }
+.fc-banner .l{ display:block; white-space:nowrap; }
+/* 鵬程萬里 */
+.fc-grad{ --c:var(--color-accent-2); --k:.2; justify-content:flex-start; background:var(--color-accent-2); color:var(--color-accent-ink); padding-bottom:0; }
+.fc-grad h2{ font-size:min(16.5vw,15vh); white-space:nowrap; line-height:1.1; animation:intro-pop 520ms cubic-bezier(.2,1.4,.4,1) 150ms both; }
+.fc-who{ flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:center; width:100%; margin-top:2vh; }
+.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 300ms both,m-party 1350ms ease-in-out 900ms 3; }
+.fc-conf{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.fc-conf i{ position:absolute; top:-6vh; left:var(--x); width:10px; height:16px; background:var(--cc); animation:fc-fall var(--d) linear var(--w) infinite; }
+@keyframes fc-fall{ to{ transform:translateY(118vh) rotate(var(--r)); } }
+/* 要離開嗎 */
+.fc-ask{ position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:var(--space-md); width:min(320px,86vw); padding:var(--space-lg); background:var(--color-paper-2); color:var(--color-ink); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); box-shadow:0 10px 0 var(--color-shade); cursor:auto; text-align:center; }
+.fc-ask p{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.fc-ask .acts{ justify-content:center; margin-top:0; }
+/* 主持人面板：入口是設定頁最底下的顏文字 */
+.fc-entry{ margin-top:var(--space-xl); text-align:right; }
+.fc-entry .link{ color:var(--color-muted); text-decoration:none; font-family:var(--font-body); }
+.fc-pages .btn[aria-pressed=true]{ background:var(--color-accent); color:var(--color-accent-ink); border-color:var(--color-ink); }
+.check{ display:flex; align-items:center; gap:var(--space-sm); min-height:44px; margin-top:var(--space-sm); cursor:pointer; }
+.check input{ width:24px; height:24px; accent-color:var(--color-accent); }
 /* 接電視、投影：列高照人數縮，盡量一個畫面看完全部的人 */
 @media (min-width:1000px){
   .board.view{ --h:clamp(40px,calc((100vh - 290px) / var(--n)),120px); }
@@ -375,6 +412,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
 <div class="pop" id="pop" role="status"></div>
 <div class="di" id="di" aria-hidden="true"></div>
+<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="主持人的畫面" hidden></div>
 <div class="toast" id="toast" role="alert"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 
@@ -529,7 +567,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       suspense(dur){ swell(0, dur - .12, .5); [.4, 1, 1.6].forEach((t, i) => { wood(t, .5, 520 + i * 90, -.3 + i * .3); crotale(t, .05, note(5 + i * 2), -.3 + i * .3); }); },
       reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
-      send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); }
+      send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
+      grad(){ this.reveal(); }
     };
     // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
     function smp(name, at, vol, rate, off){
@@ -551,7 +590,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       suspense: [['roll'], dur => smp('roll', Math.max(0, dur - ROLL_PEAK), .8, 1, Math.max(0, ROLL_PEAK - dur))],
       reveal: [['boom', 'cheer'], () => { smp('boom', 0, 1); smp('cheer', .05, .8); }],
       open: [['fanfare'], () => smp('fanfare', 0, .8)],
-      send: [['ok'], () => smp('ok', 0, .6)]
+      send: [['ok'], () => smp('ok', 0, .6)],
+      grad: [['boom', 'fanfare', 'cheer'], () => { smp('boom', 0, 1); smp('fanfare', 0, .8); smp('cheer', .3, .85); }]
     };
     return {
       get on(){ return on; },
@@ -673,7 +713,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const big = {}, line = [];
   let loading = 0;
   function preload(){
-    players().map(p => charOf(p.id)).concat('di-hi', 'di-hmm').map(n => n + '-full').concat('di-yay', 'di-aww').forEach(n => { if(!big[n]){ big[n] = new Image(); line.push(n); } });
+    players().map(p => charOf(p.id)).concat('di-hi', 'di-hmm', 'geng-grad').map(n => n + '-full').concat('di-yay', 'di-aww').forEach(n => { if(!big[n]){ big[n] = new Image(); line.push(n); } });
     pump();
   }
   function pump(){
@@ -758,7 +798,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const old = keep ? $app.querySelectorAll(':scope > .part') : [];
     if(old.length === parts.length){
       const a = document.activeElement, y = a.getBoundingClientRect().top;
-      old.forEach((el, i) => { if(el.contains(a)) dirty = true; else el.innerHTML = parts[i]; });
+      old.forEach((el, i) => { if(el.contains(a)) dirty = true; else { el.innerHTML = parts[i]; el.querySelectorAll('[data-draft]').forEach(x => { if(drafts[x.dataset.draft] !== undefined) x.value = drafts[x.dataset.draft]; }); } });
       scrollBy(0, a.getBoundingClientRect().top - y);   // 上面多出東西時，輸入框留在原位
       return;
     }
@@ -810,6 +850,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const next = Object.fromEntries(ranked().map(p => [p.id, p.s]));
     const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id], hits: 0})) : [];
     known = next;
+    if(focusOn()){ settle(); return; }   // 大家在看主持人的畫面，分數靜靜更新就好
     // 歸零、斷線重連會一次變很多人，直接換成新的就好
     if(tab !== 'score'){ settle(); return; }
     if(diff.length > 1 || document.hidden) return stopShow();
@@ -839,9 +880,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
     const next = giftIds().filter(isNamed), o = opened();
-    if(wasOpen === false && o && tab === 'gift' && !document.hidden) Sfx.play('open');
+    if(wasOpen === false && o && tab === 'gift' && !document.hidden && !focusOn()) Sfx.play('open');
     wasOpen = o;
-    if(knownNames && opened() && tab === 'gift' && !document.hidden){
+    if(knownNames && opened() && tab === 'gift' && !document.hidden && !focusOn()){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
       if(revealQ.length && !revealing) playReveal();
     }
@@ -944,7 +985,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // ---------- 角色進場 ----------
   // 開場播完、第一次看到計分榜時自動演一次；之後按「角色進場」可以重看
   let parading = false, paraded = false;
-  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && !typing() && players().length){ paraded = true; parade(); } }
+  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && !typing() && players().length && !focusOn()){ paraded = true; parade(); } }
   async function parade(){
     stopShow();
     const run = runId, list = players(), colors = ['accent', 'accent-2', 'crt-c', 'crt-g'];
@@ -1073,7 +1114,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       + '<ul class="list">' + list.map(p => renaming === p.id
         ? '<li class="item edit"><form data-form="rename"><div class="inline"><input id="f-rename" data-draft="rename" maxlength="' + NAME_MAX + '" aria-label="新名字" autocomplete="off"><button class="btn">存</button></div>' + charPick('edit') + '</form></li>'
         : '<li class="item">' + face(p.id) + '<span class="who">' + esc(p.n) + '</span><button class="btn" data-act="rename" data-id="' + esc(p.id) + '">修改</button>' + askBtn('del:' + p.id, '刪除', '確定刪除') + '</li>').join('') + '</ul></section>'
-      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>';
+      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>'
+      + focusPanel();
   }
 
   function adminView(){
@@ -1204,9 +1246,130 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k){ drafts[k] = e.target.value; countLeft(); } });
   addEventListener('hashchange', () => { tab = location.hash.slice(1); stopShow(); render(); });
 
+  // ---------- 專心模式 ----------
+  // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 鵬程萬里, t:換頁的時間, x:白板的字, l:下面要不要排排站}
+  // 主持人換頁（t 變了）就把大家拉回來；只改字不拉。主持人自己不會被拉，要投影時按「我也看」
+  const $focus = document.getElementById('focus');
+  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '鵬程萬里']];
+  let fcPanel = false, fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
+  let fcLeft = store.get('sessionStorage', 'focus-left') || '';
+  const fcData = () => (game && game.focus) || null;
+  function focusOn(){ const f = fcData(); return !!f && (admin ? fcWatch : String(f.t) !== fcLeft); }
+  // 別的主持人改了白板：自己沒在打字的話，框裡跟著換
+  function fcSync(){ const f = fcData(), a = document.activeElement; if(f && !(a && a.id === 'f-focus')) drafts.focus = f.x || ''; }
+  const fcInert = v => document.querySelectorAll('.mast,.tabs,main,#pop').forEach(e => { e.inert = v; });
+
+  function focusPanel(){
+    const f = fcData();
+    if(!fcPanel && !f) return '<p class="fc-entry"><button class="link" data-act="fcPanel" aria-label="專心模式">(｀・ω・´)</button></p>';
+    const line = f ? !!f.l : fcLine;
+    return '<section class="fc-panel"><div class="head"><h2>專心模式</h2><span class="soft small">' + (f ? '大家在看：' + FC_PAGES.find(x => x[0] === f.p)[1] : '沒開') + '</span></div>'
+      + '<div class="acts fc-pages">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
+      + '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
+      + '<label class="check"><input type="checkbox" id="f-line"' + (line ? ' checked' : '') + '>下面排排站</label>'
+      + '<div class="acts">' + (f ? '<button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束</button>' : '<button class="link" data-act="fcPanel">收起來</button>') + '</div></section>';
+  }
+
+  function focusHtml(f){
+    let page;
+    if(f.p === 'banner') page = '<div class="fc-page fc-banner"><div class="st-rays" aria-hidden="true"></div><span class="l s">第二屆</span><span class="l b"><b class="k">洪</b>圖大展</span><span class="l b">前途無<b class="k">梁</b></span><span class="l m">運動會</span></div>';
+    else if(f.p === 'grad'){
+      const cc = ['accent', 'crt-r', 'crt-b', 'crt-c', 'ink', 'paper'];
+      const conf = Array.from({length: 46}, (_, i) => '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--cc:var(--color-' + cc[i % cc.length] + ');--d:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;--w:-' + (Math.random() * 4).toFixed(2) + 's;--r:' + Math.round(360 + Math.random() * 720) + 'deg"></i>').join('');
+      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2>鵬程萬里！</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
+    }
+    else page = '<div class="fc-page fc-board"><div class="fc-text"><span></span></div><div class="fc-line" aria-hidden="true" hidden></div></div>';
+    return BARS + page + BARS;
+  }
+  // 白板的字：最長那一行越短字越大，塞不下就一直縮
+  function fitText(){
+    const box = $focus.querySelector('.fc-text'), el = box && box.firstChild;
+    if(!el) return;
+    const longest = Math.max(1, ...el.textContent.split('\n').map(t => [...t].length));
+    let size = Math.min(innerHeight * .28, Math.max(innerWidth * .16, box.clientWidth * .92 / longest));
+    el.style.fontSize = size + 'px';
+    while(size > 14 && el.offsetHeight > box.clientHeight){ size *= .9; el.style.fontSize = size + 'px'; }
+  }
+  function renderFocus(){
+    const f = fcData();
+    if(!f) fcWatch = false;
+    if(!focusOn()){
+      if(!$focus.hidden){ $focus.hidden = true; $focus.innerHTML = ''; fcShown = ''; fcLineKey = ''; fcAsk = false; fcInert(false); }
+      return;
+    }
+    const key = f.p + ':' + f.t;
+    if(key !== fcShown){
+      fcShown = key; fcLineKey = ''; fcAsk = false;
+      $focus.innerHTML = focusHtml(f); $focus.hidden = false;
+      stopShow();
+      fcSound = f.p;
+      if(window.introDone) playFocusSound();
+    }
+    fcInert(true);
+    if(f.p === 'board'){
+      const box = $focus.querySelector('.fc-text'), text = f.x || '';
+      if(box.firstChild.textContent !== text){ box.firstChild.textContent = text; box.classList.toggle('empty', !text.trim()); }
+      const line = $focus.querySelector('.fc-line'), lk = f.l ? players().map(p => charOf(p.id)).join(',') : '';
+      if(lk !== fcLineKey){
+        fcLineKey = lk; line.hidden = !f.l;
+        line.innerHTML = f.l ? players().map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + '</span>').join('') : '';
+      }
+      fitText();
+    }
+  }
+  function playFocusSound(){ if(!fcSound) return; Sfx.play(fcSound === 'grad' ? 'grad' : fcSound === 'banner' ? 'quote' : 'send'); fcSound = ''; }
+  document.addEventListener('intro-done', () => { renderFocus(); playFocusSound(); });
+  addEventListener('resize', () => { if(!$focus.hidden) fitText(); });
+
+  // 點一下問要不要離開
+  function fcAskShow(v){
+    fcAsk = v;
+    const old = $focus.querySelector('.fc-ask');
+    if(old) old.remove();
+    if(v){
+      $focus.insertAdjacentHTML('beforeend', '<div class="fc-ask" role="alertdialog" aria-label="要離開嗎"><p>要離開嗎？</p><div class="acts"><button class="btn" data-fc="stay">留下</button><button class="btn go" data-fc="leave">離開</button></div></div>');
+      $focus.querySelector('[data-fc="stay"]').focus();
+    }
+  }
+  function fcLeave(){
+    const f = fcData();
+    if(admin) fcWatch = false;
+    else if(f){ fcLeft = String(f.t); store.set('sessionStorage', 'focus-left', fcLeft); }
+    renderFocus(); render();
+  }
+  $focus.addEventListener('click', e => {
+    const b = e.target.closest('[data-fc]');
+    if(b){ if(b.dataset.fc === 'leave') fcLeave(); else fcAskShow(false); return; }
+    if(!e.target.closest('.fc-ask')) fcAskShow(!fcAsk);
+  });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && !$focus.hidden){ e.stopImmediatePropagation(); fcAskShow(!fcAsk); } }, true);
+
+  // 主持人面板的操作
+  Object.assign(act, {
+    fcPanel(){ fcPanel = !fcPanel; },
+    fcGo(d){
+      const f = fcData();
+      return write({focus: {p: d.id, t: Date.now(), x: (drafts.focus !== undefined ? drafts.focus : f && f.x) || '', l: f ? !!f.l : fcLine}});
+    },
+    fcWatch(){ fcWatch = true; renderFocus(); },
+    fcEnd(){ fcWatch = false; return write({focus: null}, '已結束'); }
+  });
+  WRITES.push('fcGo', 'fcEnd');
+  // 白板邊打邊同步（錯字也看得到），停手 0.2 秒才送，免得一個字送一次
+  $app.addEventListener('input', e => {
+    if(e.target.id !== 'f-focus') return;
+    clearTimeout(fcTimer);
+    fcTimer = setTimeout(() => { if(fcData()) save(() => update(ref(db, 'game/focus'), {x: drafts.focus || ''})); }, 200);
+  });
+  $app.addEventListener('change', e => {
+    if(e.target.id !== 'f-line') return;
+    fcLine = e.target.checked;
+    if(fcData()) save(() => update(ref(db, 'game/focus'), {l: fcLine}));
+  });
+
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
-  onValue(ref(db, 'game'), s => { game = s.val() || {}; window.gameReady = true; loadErr = false; preload(); track(); trackNames(); refresh(); autoParade(); }, e => { console.error('read error', e); loadErr = true; window.gameReady = true; render(); });
+  onValue(ref(db, 'game'), s => { game = s.val() || {}; window.gameReady = true; loadErr = false; fcSync(); preload(); track(); trackNames(); refresh(); autoParade(); renderFocus(); }, e => { console.error('read error', e); loadErr = true; window.gameReady = true; render(); });
 </script>
 </body>
 </html>

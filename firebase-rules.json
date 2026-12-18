@@ -74,6 +74,15 @@
         "order": { "$i": { ".validate": "newData.isString() && newData.val().length <= 40" } },
         "names": { "$pid": { ".validate": "newData.isBoolean()" } },
         "$other": { ".validate": false }
+      },
+      "focus": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['p', 't'])",
+        "p": { ".validate": "newData.isString() && newData.val().matches(/^(board|banner|grad)$/)" },
+        "t": { ".validate": "newData.isNumber()" },
+        "x": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "l": { ".validate": "newData.isBoolean()" },
+        "$other": { ".validate": false }
       }
     }
   }
