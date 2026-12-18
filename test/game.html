@@ -585,22 +585,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const semi = n => Math.pow(2, n / 12);   // 升幾個半音的速度
     const UP = [0, 2, 4, 7, 9, 12], TUNE = [-5, -3, 0, 2, 4, 2, 0, -3];   // 五聲音階：怎麼接都好聽   // roll.mp3 在第 3 秒最大聲，對齊到要揭曉的那一刻
     const real = {
-      intro: [['intro'], () => smp('intro', 0, 1)],
+      // 音量分三級（以最大聲的瞬間算）：大場面約 -13.5、中等 -16～-17、小提示 -19 LUFS
+      intro: [['intro'], () => smp('intro', 0, .85)],
       // 服務鈴，連續加分沿著五聲音階往上走，最多高一個八度就停，不會越來越刺耳
-      plus: [['ding', 'tap'], n => { const st = UP[Math.min(n || 0, UP.length - 1)]; smp('ding', 0, .75, semi(st)); smp('tap', 0, .55, semi(st / 3)); }],
+      plus: [['ding', 'tap'], n => { const st = UP[Math.min(n || 0, UP.length - 1)]; smp('ding', 0, .75, semi(st)); smp('tap', 0, .8, semi(st / 3)); }],
       // 角色進場：一人一個音，照 TUNE 上去再下來，一直在同一個音域打轉；底下墊一記大鼓
-      enter: [['ding', 'boom'], i => { smp('ding', 0, .55, semi(TUNE[i % TUNE.length])); smp('boom', 0, .7); }],
+      enter: [['ding', 'boom'], i => { smp('ding', 0, .75, semi(TUNE[i % TUNE.length])); smp('boom', 0, .6); }],
       minus: [['fail'], () => smp('fail', 0, .8)],
       // 名次一格一格走：往上鼓越敲越高、往下越敲越低
-      step: [['tap'], (i, down) => smp('tap', 0, .7, down ? Math.max(.6, 1 - Math.min(i, 8) * .05) : 1 + Math.min(i, 12) * .06)],
+      step: [['tap'], (i, down) => smp('tap', 0, 1.25, down ? Math.max(.6, 1 - Math.min(i, 8) * .05) : 1 + Math.min(i, 12) * .06)],
       top: [['roll'], wait => smp('roll', 0, .8, 1, Math.max(0, ROLL_PEAK - wait))],
-      quote: [['boom', 'bell'], () => { smp('boom', 0, .9); smp('bell', 0, .5); }],
+      quote: [['boom', 'bell'], () => { smp('boom', 0, .8); smp('bell', 0, .6); }],
       suspense: [['roll'], dur => smp('roll', Math.max(0, dur - ROLL_PEAK), .8, 1, Math.max(0, ROLL_PEAK - dur))],
-      reveal: [['boom', 'cheer'], () => { smp('boom', 0, 1); smp('cheer', .05, .8); }],
+      reveal: [['boom', 'cheer'], () => { smp('boom', 0, .9); smp('cheer', .05, 1); }],
       open: [['fanfare'], () => smp('fanfare', 0, .8)],
       send: [['ok'], () => smp('ok', 0, .6)],
       // 鵬、程、萬、里各一記鼓加鈴（越來越高），「！」砸下來時人跳出來、號角加歡呼
-      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { [0, 1, 2, 3].forEach(i => { smp('boom', .25 + i * .32, .85, 1 + i * .06); smp('ding', .25 + i * .32, .5, Math.pow(2, i * 3 / 12)); }); smp('boom', 1.53, 1); smp('fanfare', 1.53, .85); smp('cheer', 1.75, .85); }]
+      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { [0, 1, 2, 3].forEach(i => { smp('boom', .25 + i * .32, .85, 1 + i * .06); smp('ding', .25 + i * .32, .7, Math.pow(2, i * 3 / 12)); }); smp('boom', 1.53, 1); smp('fanfare', 1.53, .85); smp('cheer', 1.75, 1); }]
     };
     return {
       get on(){ return on; },
