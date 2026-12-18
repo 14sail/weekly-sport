@@ -88,7 +88,7 @@ svg{ display:block; flex:none; }
 .sc em{ font-style:normal; color:var(--color-accent); }
 .sc1{ font-size:min(13vw,9vh); }
 .sc2{ --bg:var(--color-shade); }
-.sc2 .hit{ position:relative; display:grid; place-items:center; animation:intro-hit 320ms linear calc(var(--a) + .62s); }
+.sc2 .hit{ position:relative; display:grid; place-items:center; animation:intro-slam 900ms cubic-bezier(.3,0,.4,1) calc(var(--a) + .62s); }
 .sc2 .big{ font-size:min(62vw,50vh); line-height:1; }
 .stamp{ position:absolute; width:min(88vw,66vh); height:auto; color:var(--color-crt-r); filter:drop-shadow(0 6px 0 var(--color-shade)); animation:stamp 260ms cubic-bezier(.5,0,.6,1.4) calc(var(--a) + .45s) both; }
 .sc3{ --bg:var(--color-accent); --fg:var(--color-accent-ink); gap:1vh; }
@@ -106,6 +106,8 @@ svg{ display:block; flex:none; }
 .no-intro .intro{ display:none; }
 @keyframes intro-pop{ from{ opacity:0; transform:scale(3.2) rotate(-12deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
 @keyframes intro-hit{ 0%{ transform:scale(1.14); } 30%{ transform:translate(-8px,5px) rotate(-2deg); } 60%{ transform:translate(6px,-4px) rotate(1deg); } 100%{ transform:none; } }
+/* 打叉落地：重壓一下再晃很久才停 */
+@keyframes intro-slam{ 0%{ transform:scale(1.22); } 12%{ transform:scale(.94) translate(-14px,9px) rotate(-3deg); } 26%{ transform:translate(12px,-8px) rotate(2.5deg); } 40%{ transform:translate(-9px,6px) rotate(-1.8deg); } 55%{ transform:translate(6px,-4px) rotate(1.2deg); } 70%{ transform:translate(-4px,3px) rotate(-.6deg); } 85%{ transform:translate(2px,-1px); } 100%{ transform:none; } }
 @keyframes intro-out{ to{ transform:translateY(-100%); visibility:hidden; } }
 
 .sound{ flex:none; display:grid; place-items:center; width:48px; height:48px; padding:0; background:transparent; border:0; border-radius:var(--radius); color:var(--color-accent-2); cursor:pointer; }
@@ -431,7 +433,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const bufs = {};
     try{
       const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, dir = window.CHAR_DIR.replace('game-chars', 'game-sfx');
-      if(OAC) ['intro', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'].forEach(n =>
+      if(OAC) ['opening', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'].forEach(n =>
         fetch(dir + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OAC(1, 1, 44100).decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {}));
     }catch(e){}
     try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
@@ -551,7 +553,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
         braam(1.1, 1.1, .32, 55);
         for(let t = 2.0, i = 0; t < 2.72; t += .11 - .05 * (t - 2) / .72, i++) boom(t, .45 + .5 * (t - 2) / .72, 50 + i, i % 2 ? .25 : -.25);
         boom(2.8, 1, 40); boom(2.81, .6, 60); braam(2.8, 1.3, .5, 41); crack(2.8, .3);
-        boom(3.43, 1, 38); crack(3.43, .55); gong(3.43, .22);
+        boom(3.43, 1, 38); boom(3.45, .8, 32); braam(3.43, 1.1, .5, 36); crack(3.43, .55); gong(3.43, .22);
         boom(4.4, .8, 44);
         [0, 1, 2, 3].forEach(i => boom(4.7 + i * .1, i ? .6 : 1, i ? 54 + i * 3 : 40, -.3 + i * .2));
         braam(4.7, .8, .42, 46); crack(4.7, .3);
@@ -591,7 +593,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const UP = [0, 2, 4, 7, 9, 12], TUNE = [-5, -3, 0, 2, 4, 2, 0, -3];   // 五聲音階：怎麼接都好聽
     const real = {
       // 音量分三級（以最大聲的瞬間算）：大場面約 -13.5、中等 -16～-17、小提示 -19 LUFS
-      intro: [['intro'], () => smp('intro', 0, .85)],
+      intro: [['opening'], () => smp('opening', 0, .85)],
       // 服務鈴，連續加分沿著五聲音階往上走，最多高一個八度就停，不會越來越刺耳
       plus: [['ding', 'tap'], n => { const st = UP[Math.min(n || 0, UP.length - 1)]; smp('ding', 0, .75, semi(st)); smp('tap', 0, .8, semi(st / 3)); }],
       // 角色進場，跟著動作走：咻一聲飛上來 → 名字亮晶晶 → 落地咚＋一個音（照 TUNE 上去再下來）
