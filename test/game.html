@@ -225,7 +225,6 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .fr + .fr{ margin-top:calc(var(--h) * -.45); }   /* 前排擋住後排的腳 */
 .fam span{ --k:.25; position:relative; flex:none; display:flex; justify-content:center; width:var(--slot); animation:st-up 460ms cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 70ms) both; }
 .fam img{ height:var(--h); width:auto; max-width:none; transform-origin:50% 100%; animation:m-hop 800ms ease-out calc(900ms + var(--i) * 110ms) 3 both; }
-.fam .tag{ position:absolute; left:50%; top:calc(var(--h) * .4); transform:translateX(-50%) rotate(-3deg); padding:1px 6px; border-radius:var(--radius); background:var(--color-shade); color:var(--color-ink); font-style:normal; font-weight:700; font-size:min(var(--text-md),3.4vw); line-height:1.3; white-space:nowrap; }
 @keyframes st-up{ from{ opacity:0; transform:translateY(60%); } }
 @media (orientation:landscape){
   .pop.stage{ grid-template:auto auto minmax(0,1fr) auto / 42vw minmax(0,1fr); grid-template-areas:"char ." "char quote" "char text" "char crowd"; }
@@ -966,7 +965,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     await sleep(4800); if(run !== runId) return;
     endParade();
   }
-  // 全員合照：像拍團體照，幾排前後交錯、前排擋住後排的腳，名字掛在胸前。
+  // 全員合照：像拍團體照，幾排前後交錯、前排擋住後排的腳；只放角色，不寫名字。
   // 每排人數平均（多出來的給後排），不會有一兩個人孤零零站一排；人數一樣的相鄰兩排左右錯開半個人
   function famHtml(list){
     const rows = Math.ceil(list.length / (innerWidth > innerHeight ? 7 : 4)), base = Math.floor(list.length / rows), extra = list.length % rows;
@@ -974,7 +973,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     let at = 0, html = '';
     cnt.forEach((c, r) => {
       const twin = cnt[r - 1] === c || cnt[r + 1] === c, x = rows > 1 && twin ? (r % 2 ? .25 : -.25) : 0;
-      html += '<div class="fr" style="--x:' + x + '">' + list.slice(at, at + c).map((p, j) => '<span style="--i:' + (at + j) + '">' + bigImg(charOf(p.id)) + '<em class="tag">' + esc(p.n) + '</em></span>').join('') + '</div>';
+      html += '<div class="fr" style="--x:' + x + '">' + list.slice(at, at + c).map((p, j) => '<span style="--i:' + (at + j) + '">' + bigImg(charOf(p.id)) + '</span>').join('') + '</div>';
       at += c;
     });
     return '<div class="fam" style="--per:' + Math.max(...cnt) + ';--rows:' + rows + '">' + html + '</div>';
