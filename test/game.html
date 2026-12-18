@@ -314,6 +314,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   .board .name{ font-size:2rem; }
   .char .face{ --face:64px; }
 }
+/* 角色進場（直拿）：人在上面放大，字在下面一整排 */
+@media (orientation:portrait){
+  .pop.stage.parade:not(.family){ grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr); grid-template-areas:"quote" "char" "text" "crowd"; text-align:center; }
+  .parade .st-rays{ left:50%; top:42%; }
+  .parade .st-char{ align-self:stretch; align-items:flex-end; }
+  .parade .st-char img{ height:100%; max-height:none; max-width:100vw; }
+  .parade .st-text{ align-self:auto; margin:0; padding:var(--space-xs) var(--space-md) var(--space-sm); }
+  .parade .pop-name{ font-size:min(calc(84vw / max(var(--len),2)),14vh); }
+  .parade .pop-name.one{ font-size:min(calc(84vw / max(var(--fit),2)),14vh); }
+  .stage.parade:not(.hit) .st-char{ animation-name:st-up; }
+  .stage.parade:not(.hit) .st-text{ animation-name:st-up; }
+}
 /* 接電視、投影：列高照人數縮，盡量一個畫面看完全部的人 */
 @media (min-width:1000px){
   .board.view{ --h:clamp(40px,calc((100vh - 290px) / var(--n)),120px); }
