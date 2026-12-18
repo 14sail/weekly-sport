@@ -594,17 +594,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       // 角色進場，跟著動作走：咻一聲飛上來 → 名字亮晶晶 → 落地咚＋一個音（照 TUNE 上去再下來）
       // → 台下拍手（人越多拍越大聲）→ 每跳一下「啵」一聲。單數號蹦三下、雙數號左右跳
       enter: [['ding', 'boom', 'whoosh', 'jump', 'clap', 'sparkle'], i => {
+        // 有進行曲墊著時，音樂當主角：只留沒有音高的咻、落地咚、小小的掌聲，免得跟音樂不同調打架
+        if(bufs.march){ smp('whoosh', 0, .55, 1 + (i % 3 - 1) * .06); smp('boom', .32, .4); smp('clap', .45, .12 + .18 * Math.min(i, 11) / 11); return; }
         smp('whoosh', 0, .7, 1 + (i % 3 - 1) * .06);
         smp('sparkle', .12, .35, semi(TUNE[i % TUNE.length] / 2));
         smp('boom', .32, .45); smp('ding', .32, .75, semi(TUNE[i % TUNE.length]));
         smp('clap', .45, .25 + .45 * Math.min(i, 11) / 11);
         (i % 2 ? [.57, 1.03, 1.46] : [.67, 1.47]).forEach((t, k) => smp('jump', t, .5, semi(k * 2 + (i % 4))));
       }],
-      // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路小聲墊著，全員到齊時放大，最後自己收掉
+      // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路墊著當主角，全員到齊時放大，最後自己收掉
       // n 是幾個人，每人 2.3 秒；全員到齊那頁 4.8 秒
       march: [['march'], n => {
-        const g = smp('march', 0, .3), t = now(0), all = t + n * 2.3, end = all + 4.8;
-        g.gain.setValueAtTime(.3, all); g.gain.linearRampToValueAtTime(.55, all + .3);
+        const g = smp('march', 0, .42), t = now(0), all = t + n * 2.3, end = all + 4.8;
+        g.gain.setValueAtTime(.42, all); g.gain.linearRampToValueAtTime(.55, all + .3);
         g.gain.setValueAtTime(.55, end - 2.2); g.gain.linearRampToValueAtTime(0, end);
       }],
       minus: [['fail'], () => smp('fail', 0, .8)],
