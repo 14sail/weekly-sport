@@ -385,12 +385,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
   window.Sfx = (function(){
     let ctx = null, master = null, bus = null, dry = null, hall = null, noiseBuf = null, on = false;
-    // 開幕配樂：真的錄音（Mixkit 免費音效拼成，見 game-sfx/）。頁面一開就先載好；沒載到就用下面合成的
-    let introBuf = null;
+    // 音效都是真的錄音（Mixkit 免費音效剪好放在 game-sfx/），頁面一開就先載好。
+    // 還沒載到（或沒網路）的那一個，才用下面 synth 合成的頂著
+    const bufs = {};
     try{
-      const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if(AC && OAC) fetch(window.CHAR_DIR.replace('game-chars', 'game-sfx') + 'intro.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
-        .then(b => new OAC(2, 1, 44100).decodeAudioData(b)).then(d => { introBuf = d; }).catch(() => {});
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, dir = window.CHAR_DIR.replace('game-chars', 'game-sfx');
+      if(OAC) ['intro', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok'].forEach(n =>
+        fetch(dir + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OAC(1, 1, 44100).decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {}));
     }catch(e){}
     try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
 
@@ -501,15 +502,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       if(big) crotale(at + .72, .1, note(12), -.25);
     }
 
-    const sounds = {
+    const synth = {
       // 開幕：時間對著 .sc 的 --a（問句 .15、錯 2.8、蓋章 3.43、標題 4.4：洪 4.7、梁 5.55，正式開始 6.6 起每 .45、收尾 8.5）
-      // 有配樂就放配樂（鼓點已經對好每一幕），沒有才用合成的
       intro(){
-        if(introBuf){ const src = ctx.createBufferSource(); src.buffer = introBuf; src.connect(dry); src.start(now(0)); return; }
-        sounds.introSynth();
-      },
-      // 合成版：走引戰路線，低沉用力的咚咚咚，重點再壓一聲轟
-      introSynth(){
         [.2, .45, 1, 1.22, 1.62, 1.8].forEach((t, i) => boom(t, .55 + i * .06, 46, i % 2 ? .15 : -.15));   // 心跳，越來越急
         braam(1.1, 1.1, .32, 55);
         for(let t = 2.0, i = 0; t < 2.72; t += .11 - .05 * (t - 2) / .72, i++) boom(t, .45 + .5 * (t - 2) / .72, 50 + i, i % 2 ? .25 : -.25);
@@ -537,11 +532,36 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
       send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); }
     };
+    // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
+    function smp(name, at, vol, rate, off){
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = bufs[name]; src.playbackRate.value = rate || 1; g.gain.value = vol;
+      src.connect(g); g.connect(dry); src.start(now(at), off || 0);
+    }
+    // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
+    const ROLL_PEAK = 3;   // roll.mp3 在第 3 秒最大聲，對齊到要揭曉的那一刻
+    const real = {
+      intro: [['intro'], () => smp('intro', 0, 1)],
+      // 服務鈴，連續加分一次比一次高
+      plus: [['ding', 'tap'], n => { n = Math.min(n || 0, 10); smp('ding', 0, .75, Math.pow(2, n * 2 / 12)); smp('tap', 0, .55, 1 + n * .04); }],
+      minus: [['fail'], () => smp('fail', 0, .8)],
+      // 名次一格一格走：往上鼓越敲越高、往下越敲越低
+      step: [['tap'], (i, down) => smp('tap', 0, .7, down ? Math.max(.6, 1 - Math.min(i, 8) * .05) : 1 + Math.min(i, 12) * .06)],
+      top: [['roll'], wait => smp('roll', 0, .8, 1, Math.max(0, ROLL_PEAK - wait))],
+      quote: [['boom', 'bell'], () => { smp('boom', 0, .9); smp('bell', 0, .5); }],
+      suspense: [['roll'], dur => smp('roll', Math.max(0, dur - ROLL_PEAK), .8, 1, Math.max(0, ROLL_PEAK - dur))],
+      reveal: [['boom', 'cheer'], () => { smp('boom', 0, 1); smp('cheer', .05, .8); }],
+      open: [['fanfare'], () => smp('fanfare', 0, .8)],
+      send: [['ok'], () => smp('ok', 0, .6)]
+    };
     return {
       get on(){ return on; },
       async set(v){ on = v; try{ localStorage.setItem('game-sound', v ? '1' : '0'); }catch(e){} if(v) await unlock(); else this.stop(); },
       unlock,
-      play(name, ...args){ if(!on || !ctx || ctx.state !== 'running') return; try{ sounds[name](...args); }catch(e){ console.warn('sfx', e); } },
+      play(name, ...args){
+        if(!on || !ctx || ctx.state !== 'running') return;
+        try{ const r = real[name]; if(r && r[0].every(n => bufs[n])) r[1](...args); else synth[name](...args); }catch(e){ console.warn('sfx', e); }
+      },
       // 演到一半被切掉時，聲音也收掉
       stop(){ if(!ctx) return; const old = [bus, dry]; try{ old.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.03)); setTimeout(() => old.forEach(g => g.disconnect()), 300); newBus(); }catch(e){} }
     };
