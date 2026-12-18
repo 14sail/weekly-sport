@@ -350,8 +350,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .focus{ position:fixed; inset:0; z-index:calc(var(--z-toast) + 3); display:flex; flex-direction:column; overflow:clip; background:var(--color-paper); color:var(--color-ink); cursor:pointer; }
 .focus[hidden]{ display:none; }
 .focus > .bars{ position:relative; z-index:1; height:16px; flex:none; }
+.focus > .bars:first-child{ height:calc(16px + env(safe-area-inset-top)); }
+.focus > .bars:last-child{ height:calc(16px + env(safe-area-inset-bottom)); }
 .focus .st-rays{ left:50%; }
-.fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) var(--space-md); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
+.focus:focus{ outline:none; }
+.fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) max(var(--space-md),env(safe-area-inset-right)) var(--space-lg) max(var(--space-md),env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
 .fc-page > :not(.st-rays):not(.fc-conf){ position:relative; }
 /* 白板：字照多少自動縮放，下面可以排一排小角色 */
 .fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -414,7 +417,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
 <div class="pop" id="pop" role="status"></div>
 <div class="di" id="di" aria-hidden="true"></div>
-<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="主持人的畫面" hidden></div>
+<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="主持人的畫面" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="alert"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 
@@ -1333,6 +1336,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(key !== fcShown){
       fcShown = key; fcLineKey = ''; fcAsk = false;
       $focus.innerHTML = focusHtml(f); $focus.hidden = false;
+      if(!admin || !document.activeElement || document.activeElement.id !== 'f-focus') $focus.focus({preventScroll: true});   // 主持人正在打字就不搶
       stopShow();
       fcSound = f.p;
       if(window.introDone) playFocusSound();
@@ -1358,6 +1362,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     fcAsk = v;
     const old = $focus.querySelector('.fc-ask');
     if(old) old.remove();
+    if(!v) $focus.focus({preventScroll: true});
     if(v){
       $focus.insertAdjacentHTML('beforeend', '<div class="fc-ask" role="alertdialog" aria-label="要離開嗎"><p>要離開嗎？</p><div class="acts"><button class="btn" data-fc="stay">留下</button><button class="btn go" data-fc="leave">離開</button></div></div>');
       $focus.querySelector('[data-fc="stay"]').focus();
