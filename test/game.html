@@ -229,9 +229,10 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 @keyframes di-nod{ to{ transform:rotate(7deg); } }
 .di-note{ display:block; height:min(26vh,200px); width:auto; max-width:100%; margin-bottom:var(--space-md); }
 /* 選角色 */
-.chars{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-xs); margin:0; padding:0; border:0; min-width:0; }
+.chars{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--space-xs); margin:0; padding:0; border:0; min-width:0; }
 .char{ display:flex; flex-direction:column; align-items:center; padding:var(--space-xs) 0; background:transparent; color:var(--color-ink-2); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); font-size:var(--text-sm); font-weight:700; cursor:pointer; }
-.char .face{ --face:min(52px,14vw); }
+.char .face{ --face:min(52px,12.5vw); }
+@media (max-width:359px){ .chars{ gap:4px; } } /* 六欄在窄機也要 44px 寬 */
 .char.used{ color:var(--color-muted); }
 .char[aria-pressed=true]{ border-color:var(--color-accent-2); background:var(--color-paper-3); color:var(--color-accent-2); }
 .pick{ margin-top:var(--space-md); }
@@ -310,7 +311,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   :root{ --text-title:3.5rem; --text-score:3.5rem; }
   .names{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   .board .name{ font-size:2rem; }
-  .chars{ grid-template-columns:repeat(9,minmax(0,1fr)); }
   .char .face{ --face:64px; }
 }
 /* 接電視、投影：列高照人數縮，盡量一個畫面看完全部的人 */
@@ -538,7 +538,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // ---------- 角色 ----------
   // <代號>.webp 是半身、<代號>-full.webp 是全身；弟的情緒圖是 di-*.webp，不給選
-  const CHARS = [['mei', '妹'], ['xiaoa', '小a'], ['tong', '彤'], ['laoda', '老大'], ['erduo', '耳朵'], ['geng', '耿'], ['cai', '菜'], ['jiugui', '酒鬼'], ['huang', '黃']];
+  const CHARS = [['mei', '妹'], ['xiaoa', '小a'], ['tong', '彤'], ['laoda', '老大'], ['erduo', '耳朵'], ['geng', '耿'], ['cai', '菜'], ['jiugui', '酒鬼'], ['huang', '黃'], ['yuanzhang', '園長'], ['ziling', '紫綾']];
   const charOf = id => { const c = ((game.players || {})[id] || {}).c; return CHARS.some(x => x[0] === c) ? c : 'spare'; };
   const pic = (c, cls, style) => '<span class="face' + (cls || '') + '"' + (style || '') + '><img src="' + CHAR_DIR + c + '.webp" alt="" draggable="false"></span>';
   const face = id => pic(charOf(id));
