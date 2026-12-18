@@ -574,7 +574,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
       send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
-      march(){},   // 沒網路就不墊音樂
+      march(){}, marchEnd(){},   // 沒網路就不墊音樂
       grad(){ [0, 1, 2, 3].forEach(i => { gran(.25 + i * .32, .8, 50 + i * 4); marimba(.25 + i * .32, .45, note(5 + i * 2)); }); arrivalAt(1.53); }
     };
     // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
@@ -586,6 +586,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     }
     // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
     const ROLL_PEAK = 3;
+    let marchG = null;
     const semi = n => Math.pow(2, n / 12);   // 升幾個半音的速度
     const UP = [0, 2, 4, 7, 9, 12], TUNE = [-5, -3, 0, 2, 4, 2, 0, -3];   // 五聲音階：怎麼接都好聽
     const real = {
@@ -605,11 +606,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
         (i % 2 ? [.57, 1.03, 1.46] : [.67, 1.47]).forEach((t, k) => smp('jump', t, .5, semi(k * 2 + (i % 4))));
       }],
       // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路墊著當主角，全員到齊時放大，最後自己收掉
-      // n 是幾個人，每人 2.3 秒；全員到齊那頁 4.8 秒
-      march: [['march'], n => {
-        const g = smp('march', 0, .42), t = now(0), all = t + n * 2.3, end = all + 4.8;
-        g.gain.setValueAtTime(.42, all); g.gain.linearRampToValueAtTime(.55, all + .3);
-        g.gain.setValueAtTime(.55, end - 2.2); g.gain.linearRampToValueAtTime(0, end);
+            // 圖片沒載完時每個人會多等，所以放大、收尾不先排好，等畫面真的到全員到齊再呼叫 marchEnd
+      march: [['march'], () => { marchG = smp('march', 0, .42); }],
+      marchEnd: [['march'], () => {
+        const g = marchG, t = now(0); marchG = null;
+        if(!g) return;
+        g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.42, t); g.gain.linearRampToValueAtTime(.55, t + .3);
+        g.gain.setValueAtTime(.55, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 4.8);
       }],
       minus: [['fail'], () => smp('fail', 0, .8)],
       // 名次一格一格走：往上鼓越敲越高、往下越敲越低
@@ -649,6 +652,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const paint = () => { btn.setAttribute('aria-pressed', Sfx.on); btn.classList.toggle('off', !Sfx.on); };
     const rest = [...document.querySelectorAll('.mast,.tabs,main')], done = () => { rest.forEach(e => { e.inert = false; }); intro.remove(); window.introDone = true; document.dispatchEvent(new Event('intro-done')); };
     if(getComputedStyle(intro).display !== 'none') rest.forEach(e => { e.inert = true; });   // 進場時鍵盤不會跑到後面去
+    else window.introDone = true;   // 主持人、減少動態的人沒有開場，直接算看完了
     const start = async sound => {
       await Sfx.set(sound); paint();
       intro.classList.add('go'); Sfx.play('intro');
@@ -1024,7 +1028,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const run = runId, list = players(), colors = ['accent', 'accent-2', 'crt-c', 'crt-g'];
     parading = true; shownAt = Date.now();
     preload();   // 之前沒載成功的再抓一次
-    Sfx.play('march', list.length);
+    Sfx.play('march');
     for(let i = 0; i < list.length; i++){
       if(i) await ready(charOf(list[i].id) + '-full', 1500); if(run !== runId) return;
       $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)});
@@ -1036,7 +1040,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2>' + famHtml(list) + SKIP + BARS;
     $pop.style.setProperty('--c', 'var(--color-accent)');
     $pop.className = 'pop stage parade family on';
-    Sfx.play('reveal');
+    Sfx.play('reveal'); Sfx.play('marchEnd');
     await sleep(4800); if(run !== runId) return;
     endParade();
   }
@@ -1287,7 +1291,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '鵬程萬里']];
   let fcPanel = false, fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
   let fcLeft = store.get('sessionStorage', 'focus-left') || '';
-  const fcData = () => (game && game.focus) || null;
+  const fcData = () => (game && game.focus && game.focus.p) ? game.focus : null;
   function focusOn(){ const f = fcData(); return !!f && (admin ? fcWatch : String(f.t) !== fcLeft); }
   // 別的主持人改了白板：自己沒在打字的話，框裡跟著換
   function fcSync(){ const f = fcData(), a = document.activeElement; if(f && !(a && a.id === 'f-focus')) drafts.focus = f.x || ''; }
@@ -1297,7 +1301,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const f = fcData();
     if(!fcPanel && !f) return '<p class="fc-entry"><button class="link" data-act="fcPanel" aria-label="專心模式">(｀・ω・´)</button></p>';
     const line = f ? !!f.l : fcLine;
-    return '<section class="fc-panel"><div class="head"><h2>專心模式</h2><span class="soft small">' + (f ? '大家在看：' + FC_PAGES.find(x => x[0] === f.p)[1] : '沒開') + '</span></div>'
+    return '<section class="fc-panel"><div class="head"><h2>專心模式</h2><span class="soft small">' + (f ? '大家在看：' + (FC_PAGES.find(x => x[0] === f.p) || ['', '開著'])[1] : '沒開') + '</span></div>'
       + '<div class="acts fc-pages">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
       + '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
       + '<label class="check"><input type="checkbox" id="f-line"' + (line ? ' checked' : '') + '>下面排排站</label>'
@@ -1328,7 +1332,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const f = fcData();
     if(!f) fcWatch = false;
     if(!focusOn()){
-      if(!$focus.hidden){ $focus.hidden = true; $focus.innerHTML = ''; fcShown = ''; fcLineKey = ''; fcAsk = false; fcInert(false); }
+      if(!$focus.hidden){ $focus.hidden = true; $focus.innerHTML = ''; fcShown = ''; fcLineKey = ''; fcAsk = false; fcInert(false); autoParade(); }
       return;
     }
     const key = f.p + ':' + f.t;
@@ -1391,16 +1395,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     fcEnd(){ fcWatch = false; return write({focus: null}, '已結束'); }
   });
   WRITES.push('fcGo', 'fcEnd');
+  // 只改白板的字或排排站；別的主持人剛好按了結束，就不寫（不然會留下一筆沒有頁面的資料）
+  const fcPatch = v => save(() => runTransaction(ref(db, 'game/focus'), cur => cur && cur.p ? Object.assign(cur, v) : undefined));
   // 白板邊打邊同步（錯字也看得到），停手 0.2 秒才送，免得一個字送一次
   $app.addEventListener('input', e => {
     if(e.target.id !== 'f-focus') return;
     clearTimeout(fcTimer);
-    fcTimer = setTimeout(() => { if(fcData()) save(() => update(ref(db, 'game/focus'), {x: drafts.focus || ''})); }, 200);
+    fcTimer = setTimeout(() => { if(fcData()) fcPatch({x: drafts.focus || ''}); }, 200);
   });
   $app.addEventListener('change', e => {
     if(e.target.id !== 'f-line') return;
     fcLine = e.target.checked;
-    if(fcData()) save(() => update(ref(db, 'game/focus'), {l: fcLine}));
+    if(fcData()) fcPatch({l: fcLine});
   });
 
   render();
