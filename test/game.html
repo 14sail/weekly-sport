@@ -562,7 +562,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
         for(let t = 9.0; t < 9.45; t += .05) boom(t, .35 + (t - 9) * .9, 56);
         boom(9.5, 1, 36); boom(9.51, .7, 54); braam(9.5, 1.6, .55, 41); crack(9.5, .5); gong(9.5, .3);
       },
-      plus(n){ n = Math.min(n || 0, 10); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
+      plus(n){ n = Math.min(n || 0, 5); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
+      enter(i){ const k = [0, 1, 2, 3, 4, 3, 2, 1][i % 8]; tom(0, .6, 90); marimba(.02, .5, note(k + 2)); crotale(.02, .06, note(k + 7)); },
       minus(){ gran(0, .75, 52); [3, 1, -1].forEach((n, i) => marimba(.08 + i * .12, .5 - i * .06, note(n) / 2 * (n < 0 ? .94 : 1), .2 - i * .2)); tom(.46, .6, 74); },
       step(i, down){ i = Math.min(i, 12); tom(0, .45, down ? 120 - Math.min(i, 5) * 8 : 100 + i * 6); marimba(.01, .5, note(down ? 5 - i : i), i % 2 ? .25 : -.25); },
       top(wait){ swell(0, wait, .55); arrival(wait, true); },
@@ -580,11 +581,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       src.connect(g); g.connect(dry); src.start(now(at), off || 0);
     }
     // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
-    const ROLL_PEAK = 3;   // roll.mp3 在第 3 秒最大聲，對齊到要揭曉的那一刻
+    const ROLL_PEAK = 3;
+    const semi = n => Math.pow(2, n / 12);   // 升幾個半音的速度
+    const UP = [0, 2, 4, 7, 9, 12], TUNE = [-5, -3, 0, 2, 4, 2, 0, -3];   // 五聲音階：怎麼接都好聽   // roll.mp3 在第 3 秒最大聲，對齊到要揭曉的那一刻
     const real = {
       intro: [['intro'], () => smp('intro', 0, 1)],
-      // 服務鈴，連續加分一次比一次高
-      plus: [['ding', 'tap'], n => { n = Math.min(n || 0, 10); smp('ding', 0, .75, Math.pow(2, n * 2 / 12)); smp('tap', 0, .55, 1 + n * .04); }],
+      // 服務鈴，連續加分沿著五聲音階往上走，最多高一個八度就停，不會越來越刺耳
+      plus: [['ding', 'tap'], n => { const st = UP[Math.min(n || 0, UP.length - 1)]; smp('ding', 0, .75, semi(st)); smp('tap', 0, .55, semi(st / 3)); }],
+      // 角色進場：一人一個音，照 TUNE 上去再下來，一直在同一個音域打轉；底下墊一記大鼓
+      enter: [['ding', 'boom'], i => { smp('ding', 0, .55, semi(TUNE[i % TUNE.length])); smp('boom', 0, .7); }],
       minus: [['fail'], () => smp('fail', 0, .8)],
       // 名次一格一格走：往上鼓越敲越高、往下越敲越低
       step: [['tap'], (i, down) => smp('tap', 0, .7, down ? Math.max(.6, 1 - Math.min(i, 8) * .05) : 1 + Math.min(i, 12) * .06)],
@@ -1000,7 +1005,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)});
       $pop.style.setProperty('--c', 'var(--color-' + colors[i % 4] + ')');
       $pop.className = 'pop'; void $pop.offsetWidth; $pop.className = 'pop stage parade on';
-      Sfx.play('plus', i);
+      Sfx.play('enter', i);
       await sleep(2300); if(run !== runId) return;
     }
     $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2>' + famHtml(list) + SKIP + BARS;
