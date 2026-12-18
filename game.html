@@ -66,10 +66,8 @@ svg{ display:block; flex:none; }
 
 /* 進場：先選要不要聲音（.go 之後才開演），播完自己退場；播的時候點一下可以跳過 */
 .intro{ position:fixed; inset:0; z-index:var(--z-intro); display:flex; flex-direction:column; justify-content:space-between; overflow:clip; background:var(--color-paper); color:var(--color-ink); }
-.intro.go{ cursor:pointer; animation:intro-flip 1ms linear 1500ms forwards,intro-out 380ms cubic-bezier(.7,0,.84,0) 2700ms forwards; }
-.intro .bars{ height:24px; flex:none; }
-.intro p{ font-family:var(--font-head); font-weight:900; font-size:min(23vw,36vh); line-height:1.1; text-align:center; }
-.intro:not(.go) p{ display:none; }
+.intro.go{ cursor:pointer; animation:intro-out 380ms cubic-bezier(.7,0,.84,0) 10.4s forwards; }
+.intro .bars{ position:relative; z-index:1; height:24px; flex:none; }
 .intro.go .gate{ position:absolute; inset:0; justify-content:center; }
 .intro.go .gate button{ visibility:hidden; }
 /* 弟站在按鈕後面左右晃，按下去跳一下再往下退場 */
@@ -78,15 +76,35 @@ svg{ display:block; flex:none; }
 .intro.go .gate-di{ animation:di-leave 520ms ease-in forwards; }
 @keyframes di-sway{ 0%,100%{ transform:translateX(-14px) rotate(-5deg); } 50%{ transform:translateX(14px) rotate(5deg); } }
 @keyframes di-leave{ 0%{ transform:none; } 35%{ transform:translateY(-48px) scale(1.04); } 100%{ transform:translateY(110vh); } }
-.intro.go p{ animation:intro-hit 320ms linear 1500ms; }
 .gate{ display:flex; flex-direction:column; align-items:center; gap:var(--space-lg); padding:var(--space-lg); }
 .gate .btn{ min-height:72px; padding-inline:var(--space-lg); font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .gate .soft{ text-align:center; }
-.intro p span{ display:block; white-space:nowrap; }
-.intro b{ display:inline-block; font-weight:inherit; animation:intro-pop 300ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(150ms + var(--i) * 170ms); }
+/* 開幕五幕：每幕在 --a 秒出現、演 --d 秒；字一個一個在 --a + --t + 第幾個 × --s 秒砸下來 */
+.show{ display:none; }
+.intro.go .show{ display:block; position:absolute; inset:0; }
+.sc{ --t:0s; --s:.06s; position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:var(--space-lg); font-family:var(--font-head); font-weight:900; line-height:1.15; text-align:center; background:var(--bg,var(--color-paper)); color:var(--fg,var(--color-ink)); visibility:hidden; animation:sc-on var(--d) linear var(--a); }
+.sc .l{ display:block; white-space:nowrap; }
+.sc .w{ display:inline-block; font-weight:inherit; animation:intro-pop 300ms cubic-bezier(.2,1.4,.4,1) calc(var(--a) + var(--t) + var(--i,0) * var(--s)) both; }
+.sc em{ font-style:normal; color:var(--color-accent); }
+.sc1{ font-size:min(13vw,9vh); }
+.sc2{ --bg:var(--color-shade); }
+.sc2 .hit{ position:relative; display:grid; place-items:center; animation:intro-hit 320ms linear calc(var(--a) + .62s); }
+.sc2 .big{ font-size:min(62vw,50vh); line-height:1; }
+.stamp{ position:absolute; width:min(88vw,66vh); height:auto; color:var(--color-crt-r); filter:drop-shadow(0 6px 0 var(--color-shade)); animation:stamp 260ms cubic-bezier(.5,0,.6,1.4) calc(var(--a) + .45s) both; }
+.sc3{ --bg:var(--color-accent); --fg:var(--color-accent-ink); gap:1vh; }
+.sc3 .s,.fc-banner .s{ font-size:min(10vw,7vh); }
+.sc3 .b,.fc-banner .b{ font-size:min(19vw,15vh); }
+.sc3 .m,.fc-banner .m{ font-size:min(10.6vw,8vh); }
+/* 洪、梁是梗：放大換色，壓一圈深色邊 */
+.sc3 .k,.fc-banner .k{ font-size:1.5em; line-height:1; color:var(--color-accent-2); text-shadow:3px 3px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink); }
+.sc4{ --fg:var(--color-accent-ink); font-size:min(80vw,62vh); line-height:1; }
+.sc5{ --bg:var(--color-accent); --fg:var(--color-accent-ink); font-size:min(23vw,36vh); line-height:1.1; }
+.sc5 .hit{ animation:intro-hit 320ms linear calc(var(--a) + 1s); }
+.show .skip{ position:absolute; z-index:2; right:var(--space-md); top:calc(32px + env(safe-area-inset-top)); padding:2px var(--space-xs); border-radius:var(--radius); background:var(--color-shade); color:var(--color-ink); font-size:var(--text-sm); font-weight:700; }
+@keyframes sc-on{ from,to{ visibility:visible; } }
+@keyframes stamp{ from{ opacity:0; transform:scale(2.6) rotate(-24deg); } 70%{ opacity:1; transform:scale(.94) rotate(3deg); } to{ opacity:1; transform:none; } }
 .no-intro .intro{ display:none; }
 @keyframes intro-pop{ from{ opacity:0; transform:scale(3.2) rotate(-12deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
-@keyframes intro-flip{ to{ background:var(--color-accent); color:var(--color-accent-ink); } }
 @keyframes intro-hit{ 0%{ transform:scale(1.14); } 30%{ transform:translate(-8px,5px) rotate(-2deg); } 60%{ transform:translate(6px,-4px) rotate(1deg); } 100%{ transform:none; } }
 @keyframes intro-out{ to{ transform:translateY(-100%); visibility:hidden; } }
 
@@ -201,9 +219,11 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .pop.family{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3vh; }
 .family .st-rays{ left:50%; }
 .family h2{ position:relative; font-size:min(13vw,12vh); }
-.fam{ position:relative; display:flex; flex-wrap:wrap; justify-content:center; width:100%; padding-inline:var(--space-xs); row-gap:2vh; }
-.fam span{ --k:.25; flex:none; display:flex; flex-direction:column; align-items:center; width:calc((100% - 1px) / var(--per)); font-weight:700; font-size:min(var(--text-md),3.6vw); line-height:1.3; text-align:center; overflow-wrap:anywhere; animation:st-up 460ms cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 70ms) both; }
-.fam img{ height:min(calc(68vh / var(--rows) - 2.6em),calc(230vw / var(--per))); width:auto; max-width:none; transform-origin:50% 100%; animation:m-hop 800ms ease-out calc(900ms + var(--i) * 110ms) 3 both; }
+.fam{ --slot:calc(94vw / (var(--per) + .5)); --h:min(calc((70vh - 6em) / (1 + (var(--rows) - 1) * .55)),calc(var(--slot) * 2.5)); position:relative; display:flex; flex-direction:column; align-items:center; width:100%; }
+.fr{ display:flex; justify-content:center; transform:translateX(calc(var(--x) * var(--slot))); }
+.fr + .fr{ margin-top:calc(var(--h) * -.45); }   /* 前排擋住後排的腳 */
+.fam span{ --k:.25; position:relative; flex:none; display:flex; justify-content:center; width:var(--slot); animation:st-up 460ms cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 70ms) both; }
+.fam img{ height:var(--h); width:auto; max-width:none; transform-origin:50% 100%; animation:m-hop 800ms ease-out calc(900ms + var(--i) * 110ms) 3 both; }
 @keyframes st-up{ from{ opacity:0; transform:translateY(60%); } }
 @media (orientation:landscape){
   .pop.stage{ grid-template:auto auto minmax(0,1fr) auto / 42vw minmax(0,1fr); grid-template-areas:"char ." "char quote" "char text" "char crowd"; }
@@ -219,7 +239,6 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
   .st-crowd .face{ --face:min(17vh,calc(55vw / max(var(--n),1))); }
   .st-text{ align-self:center; margin-top:0; }
   .pop.family{ display:flex; gap:8vh; }
-  .fam{ padding-inline:3vw; }
 }
 
 /* 弟從右邊探頭 */
@@ -318,7 +337,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 @media (orientation:portrait){
   .pop.stage.parade:not(.family){ grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr); grid-template-areas:"quote" "text" "char" "crowd"; text-align:center; }
   .parade .st-rays{ left:50%; top:58%; }
-  .parade .st-char{ align-self:stretch; align-items:flex-end; }
+  .parade .st-char{ z-index:1; align-self:stretch; align-items:flex-end; }   /* 人跳起來可以蓋到字，字不蓋人 */
   .parade .st-char img{ height:100%; max-height:none; max-width:100vw; }
   .parade .st-text{ align-self:auto; margin:0; padding:calc(var(--space-lg) + 8px) var(--space-md) var(--space-xs); }
   .parade .pop-name{ font-size:min(calc(66vw / max(var(--len),2)),11vh); }
@@ -326,6 +345,48 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   .stage.parade:not(.hit) .st-char{ animation-name:st-up; }
   .stage.parade:not(.hit) .st-text{ animation-name:st-up; }
 }
+/* 專心模式：主持人按下去，大家都看到同一個畫面；點一下問要不要離開 */
+.focus{ position:fixed; inset:0; z-index:calc(var(--z-toast) + 3); display:flex; flex-direction:column; overflow:clip; background:var(--color-paper); color:var(--color-ink); cursor:pointer; }
+.focus[hidden]{ display:none; }
+.focus > .bars{ position:relative; z-index:1; height:16px; flex:none; }
+.focus > .bars:first-child{ height:calc(16px + env(safe-area-inset-top)); }
+.focus > .bars:last-child{ height:calc(16px + env(safe-area-inset-bottom)); }
+.focus .st-rays{ left:50%; }
+.focus:focus{ outline:none; }
+.fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) max(var(--space-md),env(safe-area-inset-right)) var(--space-lg) max(var(--space-md),env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
+.fc-page > :not(.st-rays):not(.fc-conf){ position:relative; }
+/* 白板：字照多少自動縮放，下面可以排一排小角色 */
+.fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.fc-text span{ display:block; max-width:100%; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fc-text.empty span::before{ content:"……"; color:var(--color-muted); }
+.fc-line{ flex:none; display:flex; align-items:flex-end; width:100%; height:min(18vh,130px); border-bottom:4px solid var(--color-accent); }
+.fc-line[hidden]{ display:none; }
+.fc-line span{ flex:1 1 0; min-width:0; height:100%; }
+.fc-line img{ display:block; width:100%; height:100%; object-fit:contain; object-position:50% 100%; transform-origin:50% 100%; animation:fc-bob 1.4s ease-in-out calc(var(--i) * -.23s) infinite alternate; }
+@keyframes fc-bob{ to{ transform:translateY(-6%) rotate(2deg); } }
+/* 合照字幅 */
+.fc-banner{ --c:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink); gap:1vh; }
+.fc-banner .l{ display:block; white-space:nowrap; }
+/* 鵬程萬里 */
+.fc-grad{ --c:var(--color-accent-2); --k:.2; justify-content:flex-start; background:var(--color-accent-2); color:var(--color-accent-ink); padding-bottom:0; }
+.fc-grad h2{ font-size:min(16.5vw,15vh); white-space:nowrap; line-height:1.1; }
+/* 一個字一個字砸下來，每個字一個顏色、壓深色粗邊；時間跟 Sfx 的 grad 對好（.25 秒起每 .32 秒一個） */
+.fc-grad h2 b{ display:inline-block; color:var(--cc); text-shadow:4px 4px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink),0 3px 0 var(--color-accent-ink); animation:intro-pop 360ms cubic-bezier(.2,1.4,.4,1) calc(.25s + var(--i) * .32s) both; }
+.fc-who{ flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:center; width:100%; margin-top:2vh; }
+.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 1.53s both,m-party 1350ms ease-in-out 2.1s 3; }
+.fc-conf{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.fc-conf i{ position:absolute; top:-6vh; left:var(--x); width:10px; height:16px; background:var(--cc); animation:fc-fall var(--d) linear var(--w) infinite; }
+@keyframes fc-fall{ to{ transform:translateY(118vh) rotate(var(--r)); } }
+/* 要離開嗎 */
+.fc-ask{ position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:var(--space-md); width:min(320px,86vw); padding:var(--space-lg); background:var(--color-paper-2); color:var(--color-ink); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); box-shadow:0 10px 0 var(--color-shade); cursor:auto; text-align:center; }
+.fc-ask p{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.fc-ask .acts{ justify-content:center; margin-top:0; }
+/* 主持人面板：入口是設定頁最底下的顏文字 */
+.fc-entry{ margin-top:var(--space-xl); text-align:right; }
+.fc-entry .link{ color:var(--color-muted); text-decoration:none; font-family:var(--font-body); }
+.fc-pages .btn[aria-pressed=true]{ background:var(--color-accent); color:var(--color-accent-ink); border-color:var(--color-ink); }
+.check{ display:flex; align-items:center; gap:var(--space-sm); min-height:44px; margin-top:var(--space-sm); cursor:pointer; }
+.check input{ width:24px; height:24px; accent-color:var(--color-accent); }
 /* 接電視、投影：列高照人數縮，盡量一個畫面看完全部的人 */
 @media (min-width:1000px){
   .board.view{ --h:clamp(40px,calc((100vh - 290px) / var(--n)),120px); }
@@ -348,13 +409,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 </style>
 </head>
 <body>
-<div class="intro" id="intro"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gate"><img class="gate-di" id="gateDi" alt=""><button class="btn go" id="goSound"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>開聲音進場</button><button class="link" id="goMute">靜音進場</button></div><p aria-hidden="true"><span><b style="--i:0">就</b><b style="--i:1">看</b><b style="--i:2">你</b></span><span><b style="--i:3">多</b><b style="--i:4">厲</b><b style="--i:5">害</b><b style="--i:6">！</b></span></p><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="intro" id="intro"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gate"><img class="gate-di" id="gateDi" alt=""><button class="btn go" id="goSound"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>開聲音進場</button><button class="link" id="goMute">靜音進場</button></div><div class="show" aria-hidden="true"><div class="sc sc1" style="--a:0.15s;--d:2.65s;--s:.055s"><span class="l"><b class="w" style="--i:0">你</b><b class="w" style="--i:1">們</b><b class="w" style="--i:2">以</b><b class="w" style="--i:3">為</b><b class="w" style="--i:4">今</b><b class="w" style="--i:5">天</b></span><span class="l"><b class="w" style="--i:6">只</b><b class="w" style="--i:7">是</b><b class="w" style="--i:8">來</b><b class="w" style="--i:9">交</b><b class="w" style="--i:10">換</b></span><span class="l"><em><b class="w" style="--i:11">廢</b><b class="w" style="--i:12">物</b></em><b class="w" style="--i:13">的</b><b class="w" style="--i:14">嗎</b><b class="w" style="--i:15">？</b></span></div><div class="sc sc2" style="--a:2.8s;--d:1.6s"><div class="hit"><b class="w big">錯</b><svg class="stamp" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" aria-hidden="true"><path d="M16 16 84 84M84 16 16 84"/></svg></div></div><div class="sc sc3" style="--a:4.4s;--d:2.2s"><span class="l s" style="--t:0s"><b class="w" style="--i:0">第</b><b class="w" style="--i:1">二</b><b class="w" style="--i:2">屆</b></span><span class="l b" style="--t:.3s;--s:.1s"><b class="w k" style="--i:0">洪</b><b class="w" style="--i:1">圖</b><b class="w" style="--i:2">大</b><b class="w" style="--i:3">展</b></span><span class="l b" style="--t:.85s;--s:.1s"><b class="w" style="--i:0">前</b><b class="w" style="--i:1">途</b><b class="w" style="--i:2">無</b><b class="w k" style="--i:3">梁</b></span><span class="l m" style="--t:1.35s;--s:.08s"><b class="w" style="--i:0">運</b><b class="w" style="--i:1">動</b><b class="w" style="--i:2">會</b></span></div><div class="sc sc4" style="--a:6.6s;--d:0.45s;--bg:var(--color-accent-2)"><b class="w">正</b></div><div class="sc sc4" style="--a:7.05s;--d:0.45s;--bg:var(--color-crt-c)"><b class="w">式</b></div><div class="sc sc4" style="--a:7.5s;--d:0.45s;--bg:var(--color-accent)"><b class="w">開</b></div><div class="sc sc4" style="--a:7.95s;--d:0.55s;--bg:var(--color-crt-r)"><b class="w">始</b></div><div class="sc sc5" style="--a:8.5s;--d:3s;--t:.15s;--s:.12s"><div class="hit"><span class="l"><b class="w" style="--i:0">就</b><b class="w" style="--i:1">看</b><b class="w" style="--i:2">你</b></span><span class="l"><b class="w" style="--i:3">多</b><b class="w" style="--i:4">厲</b><b class="w" style="--i:5">害</b><b class="w" style="--i:6">！</b></span></div></div><span class="skip">點一下跳過</span></div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <script>document.getElementById('gateDi').src = CHAR_DIR + 'di-hi.webp';</script>
 <header class="mast"><div class="wrap"><h1>就看你多厲害！</h1><button class="sound" id="sound" aria-label="聲音" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="M23 9l-6 6M17 9l6 6"/></svg></button></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁"><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
 <div class="pop" id="pop" role="status"></div>
 <div class="di" id="di" aria-hidden="true"></div>
+<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="主持人的畫面" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="alert"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 
@@ -363,7 +425,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 全部即時合成，沒有音檔。瀏覽器要使用者點過畫面才准出聲，所以進場先讓人選要不要聲音。
   // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
   window.Sfx = (function(){
-    let ctx = null, master = null, bus = null, hall = null, noiseBuf = null, on = false;
+    let ctx = null, master = null, bus = null, dry = null, hall = null, noiseBuf = null, on = false;
+    // 音效都是真的錄音（Mixkit 免費音效剪好放在 game-sfx/），頁面一開就先載好。
+    // 還沒載到（或沒網路）的那一個，才用下面 synth 合成的頂著
+    const bufs = {};
+    try{
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, dir = window.CHAR_DIR.replace('game-chars', 'game-sfx');
+      if(OAC) ['intro', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'].forEach(n =>
+        fetch(dir + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OAC(1, 1, 44100).decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {}));
+    }catch(e){}
     try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
 
     function open(){
@@ -396,7 +466,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       }
       return b;
     }
-    function newBus(){ bus = ctx.createGain(); bus.connect(master); bus.connect(hall); }
+    // bus 會送進殘響；dry 給本身就有空間感的錄音用。跳過時兩個一起收
+    function newBus(){ bus = ctx.createGain(); bus.connect(master); bus.connect(hall); dry = ctx.createGain(); dry.connect(master); }
     async function unlock(){
       try{ open(); if(ctx && ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]); }catch(e){}
     }
@@ -441,8 +512,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       for(let t = 0, i = 0; t < dur; t += .1 - .035 * t / dur, i++){ const k = .12 + .88 * Math.pow(t / dur, 1.8); gran(at + t, vol * k * (i % 2 ? .85 : 1), 62 + 10 * t / dur); }
       air(at, dur + .12, vol * .22, 'bandpass', 6200, dur);
     }
+    // 破音：把聲音推進去壓扁，低音才有「力」，手機喇叭也聽得到
+    let drive = null;
+    const shaper = () => { const w = ctx.createWaveShaper(); if(!drive){ drive = new Float32Array(1024); for(let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; drive[i] = Math.tanh(3 * x); } } w.curve = drive; return w; };
+    // 戰鼓：一下去音高從很高掉到很低，咚
+    function boom(at, vol, f, pan){
+      const t = now(at), o = ctx.createOscillator(), sh = shaper();
+      o.frequency.setValueAtTime(f * 4, t); o.frequency.exponentialRampToValueAtTime(f * 1.4, t + .045); o.frequency.exponentialRampToValueAtTime(f, t + .35);
+      o.connect(sh); sh.connect(env(at, .62, vol, .002, pan)); o.start(t); o.stop(t + .7);
+      strike(at, f * 2.4, vol * .3, [[1, 1, .3]], {glide: 1.8, pan});
+      air(at, .025, vol * .45, 'bandpass', 1400, .001, pan);
+    }
+    // 拍擊：鼓皮被打裂那種脆響
+    const crack = (at, vol) => { air(at, .16, vol, 'bandpass', 1900); air(at, .05, vol * .8, 'highpass', 5000); };
+    // 轟：預告片那種低音銅管，鋸齒波疊起來，濾波器一下打開再慢慢關上
+    function braam(at, dur, vol, f){
+      const t = now(at), flt = ctx.createBiquadFilter(), sh = shaper(), g = env(at, dur, vol, .03);
+      flt.type = 'lowpass'; flt.Q.value = 3;
+      flt.frequency.setValueAtTime(160, t); flt.frequency.exponentialRampToValueAtTime(1500, t + .1); flt.frequency.exponentialRampToValueAtTime(260, t + dur);
+      flt.connect(sh); sh.connect(g);
+      [[1, -9], [1, 9], [1.5, 0], [2, 6], [.5, 0]].forEach(([k, d]) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * k; o.detune.value = d; o.connect(flt); o.start(t); o.stop(t + dur + .05); });
+    }
     const SCALE = [0, 2, 4, 7, 9];
     const note = n => 261.6 * Math.pow(2, (12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5]) / 12);
+    const arrivalAt = at => { arrival(at, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(at + .86 + i * .05, .3, note(n), -.4 + i * .13)); };
     function arrival(at, big){   // 抵達：一記大鼓、銅鑼綻開、古鈸收尾，中間留白
       gran(at, 1, 48); gran(at + .015, .5, 73); gong(at, big ? .3 : .22);
       [0, 2, 4, 5].forEach((n, i) => marimba(at + .16 + i * .07, .45, note(n), -.3 + i * .2));
@@ -451,13 +544,28 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       if(big) crotale(at + .72, .1, note(12), -.25);
     }
 
-    const sounds = {
+    const synth = {
+      // 開幕：時間對著 .sc 的 --a（問句 .15、錯 2.8、蓋章 3.43、標題 4.4：洪 4.7、梁 5.55，正式開始 6.6 起每 .45、收尾 8.5）
       intro(){
-        for(let i = 0; i < 7; i++){ const t = .3 + i * .17, pan = -.45 + i * .15; tom(t, .36 + i * .04, 82 + i * 9, pan); marimba(t, .16 + i * .03, note(i - 3), pan); }
-        gran(1.5, .9, 46); gran(1.515, .35, 70); gong(1.5, .22); crotale(1.75, .12, note(10), .2);
-        gran(1.86, .5, 50); gran(2.04, .7, 50); air(2.6, .42, .12, 'bandpass', 4200, .25);
+        [.2, .45, 1, 1.22, 1.62, 1.8].forEach((t, i) => boom(t, .55 + i * .06, 46, i % 2 ? .15 : -.15));   // 心跳，越來越急
+        braam(1.1, 1.1, .32, 55);
+        for(let t = 2.0, i = 0; t < 2.72; t += .11 - .05 * (t - 2) / .72, i++) boom(t, .45 + .5 * (t - 2) / .72, 50 + i, i % 2 ? .25 : -.25);
+        boom(2.8, 1, 40); boom(2.81, .6, 60); braam(2.8, 1.3, .5, 41); crack(2.8, .3);
+        boom(3.43, 1, 38); crack(3.43, .55); gong(3.43, .22);
+        boom(4.4, .8, 44);
+        [0, 1, 2, 3].forEach(i => boom(4.7 + i * .1, i ? .6 : 1, i ? 54 + i * 3 : 40, -.3 + i * .2));
+        braam(4.7, .8, .42, 46); crack(4.7, .3);
+        [0, 1, 2, 3].forEach(i => boom(5.25 + i * .1, i === 3 ? 1 : .6, i === 3 ? 38 : 56 + i * 3, .3 - i * .2));
+        braam(5.55, 1, .5, 41); crack(5.55, .4); gong(5.55, .2);
+        [0, 1, 2].forEach(i => { boom(5.75 + i * .08, .5, 58 + i * 4); crack(5.75 + i * .08, .12); });
+        [0, 1, 2, 3].forEach(i => { const t = 6.6 + i * .45; boom(t, .9, 42 + i * 5, i % 2 ? .3 : -.3); boom(t + .13, .7, 42 + i * 5, i % 2 ? -.3 : .3); crack(t, .2 + i * .08); });
+        braam(7.95, 1, .5, 49); gong(7.95, .25);
+        for(let i = 0; i < 7; i++) boom(8.65 + i * .12, .55 + i * .05, 48 + i * 3, -.45 + i * .15);
+        for(let t = 9.0; t < 9.45; t += .05) boom(t, .35 + (t - 9) * .9, 56);
+        boom(9.5, 1, 36); boom(9.51, .7, 54); braam(9.5, 1.6, .55, 41); crack(9.5, .5); gong(9.5, .3);
       },
-      plus(n){ n = Math.min(n || 0, 10); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
+      plus(n){ n = Math.min(n || 0, 5); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
+      enter(i){ const k = [0, 1, 2, 3, 4, 3, 2, 1][i % 8]; tom(0, .6, 90); marimba(.02, .5, note(k + 2)); crotale(.02, .06, note(k + 7)); },
       minus(){ gran(0, .75, 52); [3, 1, -1].forEach((n, i) => marimba(.08 + i * .12, .5 - i * .06, note(n) / 2 * (n < 0 ? .94 : 1), .2 - i * .2)); tom(.46, .6, 74); },
       step(i, down){ i = Math.min(i, 12); tom(0, .45, down ? 120 - Math.min(i, 5) * 8 : 100 + i * 6); marimba(.01, .5, note(down ? 5 - i : i), i % 2 ? .25 : -.25); },
       top(wait){ swell(0, wait, .55); arrival(wait, true); },
@@ -465,15 +573,72 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       suspense(dur){ swell(0, dur - .12, .5); [.4, 1, 1.6].forEach((t, i) => { wood(t, .5, 520 + i * 90, -.3 + i * .3); crotale(t, .05, note(5 + i * 2), -.3 + i * .3); }); },
       reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
-      send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); }
+      send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
+      march(){}, marchEnd(){},   // 沒網路就不墊音樂
+      grad(){ [0, 1, 2, 3].forEach(i => { gran(.25 + i * .32, .8, 50 + i * 4); marimba(.25 + i * .32, .45, note(5 + i * 2)); }); arrivalAt(1.53); }
+    };
+    // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
+    function smp(name, at, vol, rate, off){
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = bufs[name]; src.playbackRate.value = rate || 1; g.gain.value = vol;
+      src.connect(g); g.connect(dry); src.start(now(at), off || 0);
+      return g;
+    }
+    // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
+    const ROLL_PEAK = 3;
+    let marchG = null;
+    const semi = n => Math.pow(2, n / 12);   // 升幾個半音的速度
+    const UP = [0, 2, 4, 7, 9, 12], TUNE = [-5, -3, 0, 2, 4, 2, 0, -3];   // 五聲音階：怎麼接都好聽
+    const real = {
+      // 音量分三級（以最大聲的瞬間算）：大場面約 -13.5、中等 -16～-17、小提示 -19 LUFS
+      intro: [['intro'], () => smp('intro', 0, .85)],
+      // 服務鈴，連續加分沿著五聲音階往上走，最多高一個八度就停，不會越來越刺耳
+      plus: [['ding', 'tap'], n => { const st = UP[Math.min(n || 0, UP.length - 1)]; smp('ding', 0, .75, semi(st)); smp('tap', 0, .8, semi(st / 3)); }],
+      // 角色進場，跟著動作走：咻一聲飛上來 → 名字亮晶晶 → 落地咚＋一個音（照 TUNE 上去再下來）
+      // → 台下拍手（人越多拍越大聲）→ 每跳一下「啵」一聲。單數號蹦三下、雙數號左右跳
+      enter: [['ding', 'boom', 'whoosh', 'jump', 'clap', 'sparkle'], i => {
+        // 有進行曲墊著時，音樂當主角：只留沒有音高的咻、落地咚、小小的掌聲，免得跟音樂不同調打架
+        if(bufs.march){ smp('whoosh', 0, .55, 1 + (i % 3 - 1) * .06); smp('boom', .32, .4); smp('clap', .45, .12 + .18 * Math.min(i, 11) / 11); return; }
+        smp('whoosh', 0, .7, 1 + (i % 3 - 1) * .06);
+        smp('sparkle', .12, .35, semi(TUNE[i % TUNE.length] / 2));
+        smp('boom', .32, .45); smp('ding', .32, .75, semi(TUNE[i % TUNE.length]));
+        smp('clap', .45, .25 + .45 * Math.min(i, 11) / 11);
+        (i % 2 ? [.57, 1.03, 1.46] : [.67, 1.47]).forEach((t, k) => smp('jump', t, .5, semi(k * 2 + (i % 4))));
+      }],
+      // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路墊著當主角，全員到齊時放大，最後自己收掉
+            // 圖片沒載完時每個人會多等，所以放大、收尾不先排好，等畫面真的到全員到齊再呼叫 marchEnd
+      march: [['march'], () => { marchG = smp('march', 0, .42); }],
+      marchEnd: [['march'], () => {
+        const g = marchG, t = now(0); marchG = null;
+        if(!g) return;
+        g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.42, t); g.gain.linearRampToValueAtTime(.55, t + .3);
+        g.gain.setValueAtTime(.55, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 4.8);
+      }],
+      minus: [['fail'], () => smp('fail', 0, .8)],
+      // 名次一格一格走：往上鼓越敲越高、往下越敲越低
+      step: [['tap'], (i, down) => smp('tap', 0, 1.25, down ? Math.max(.6, 1 - Math.min(i, 8) * .05) : 1 + Math.min(i, 12) * .06)],
+      // roll.mp3 在第 3 秒最大聲，對齊到要揭曉的那一刻
+      top: [['roll'], wait => smp('roll', 0, .8, 1, Math.max(0, ROLL_PEAK - wait))],
+      // 金句：亮晶晶＋叮叮叮往上，輕鬆不嚴肅
+      quote: [['sparkle', 'ding', 'jump'], () => { smp('sparkle', 0, .6); [0, 4, 7].forEach((n, k) => smp('ding', .05 + k * .09, .6, semi(n))); smp('jump', .35, .45, semi(5)); }],
+      suspense: [['roll'], dur => smp('roll', Math.max(0, dur - ROLL_PEAK), .8, 1, Math.max(0, ROLL_PEAK - dur))],
+      // 揭曉：輕輕一咚、叮叮叮叮往上、亮晶晶，接開心歡呼（派對喇叭、口哨都在裡面）
+      reveal: [['boom', 'ding', 'sparkle', 'cheer'], () => { smp('boom', 0, .45); [0, 4, 7, 12].forEach((n, k) => smp('ding', k * .07, .6, semi(n))); smp('sparkle', 0, .5); smp('cheer', .1, 1); }],
+      open: [['fanfare'], () => smp('fanfare', 0, .8)],
+      send: [['ok'], () => smp('ok', 0, .6)],
+      // 鵬、程、萬、里各一記鼓加鈴（越來越高），「！」砸下來時人跳出來、號角加歡呼
+      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { [0, 1, 2, 3].forEach(i => { smp('boom', .25 + i * .32, .85, 1 + i * .06); smp('ding', .25 + i * .32, .7, Math.pow(2, i * 3 / 12)); }); smp('boom', 1.53, 1); smp('fanfare', 1.53, .85); smp('cheer', 1.75, 1); }]
     };
     return {
       get on(){ return on; },
       async set(v){ on = v; try{ localStorage.setItem('game-sound', v ? '1' : '0'); }catch(e){} if(v) await unlock(); else this.stop(); },
       unlock,
-      play(name, ...args){ if(!on || !ctx || ctx.state !== 'running') return; try{ sounds[name](...args); }catch(e){ console.warn('sfx', e); } },
+      play(name, ...args){
+        if(!on || !ctx || ctx.state !== 'running') return;
+        try{ const r = real[name]; if(r && r[0].every(n => bufs[n])) r[1](...args); else synth[name](...args); }catch(e){ console.warn('sfx', e); }
+      },
       // 演到一半被切掉時，聲音也收掉
-      stop(){ if(!ctx) return; const old = bus; try{ old.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 300); newBus(); }catch(e){} }
+      stop(){ if(!ctx) return; const old = [bus, dry]; try{ old.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.03)); setTimeout(() => old.forEach(g => g.disconnect()), 300); newBus(); }catch(e){} }
     };
   })();
 
@@ -487,6 +652,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const paint = () => { btn.setAttribute('aria-pressed', Sfx.on); btn.classList.toggle('off', !Sfx.on); };
     const rest = [...document.querySelectorAll('.mast,.tabs,main')], done = () => { rest.forEach(e => { e.inert = false; }); intro.remove(); window.introDone = true; document.dispatchEvent(new Event('intro-done')); };
     if(getComputedStyle(intro).display !== 'none') rest.forEach(e => { e.inert = true; });   // 進場時鍵盤不會跑到後面去
+    else window.introDone = true;   // 主持人、減少動態的人沒有開場，直接算看完了
     const start = async sound => {
       await Sfx.set(sound); paint();
       intro.classList.add('go'); Sfx.play('intro');
@@ -584,7 +750,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const big = {}, line = [];
   let loading = 0;
   function preload(){
-    players().map(p => charOf(p.id)).concat('di-hi', 'di-hmm').map(n => n + '-full').concat('di-yay', 'di-aww').forEach(n => { if(!big[n]){ big[n] = new Image(); line.push(n); } });
+    players().map(p => charOf(p.id)).concat('di-hi', 'di-hmm', 'geng-grad').map(n => n + '-full').concat('di-yay', 'di-aww').forEach(n => { if(!big[n]){ big[n] = new Image(); line.push(n); } });
     pump();
   }
   function pump(){
@@ -669,7 +835,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const old = keep ? $app.querySelectorAll(':scope > .part') : [];
     if(old.length === parts.length){
       const a = document.activeElement, y = a.getBoundingClientRect().top;
-      old.forEach((el, i) => { if(el.contains(a)) dirty = true; else el.innerHTML = parts[i]; });
+      old.forEach((el, i) => { if(el.contains(a)) dirty = true; else { el.innerHTML = parts[i]; el.querySelectorAll('[data-draft]').forEach(x => { if(drafts[x.dataset.draft] !== undefined) x.value = drafts[x.dataset.draft]; }); } });
       scrollBy(0, a.getBoundingClientRect().top - y);   // 上面多出東西時，輸入框留在原位
       return;
     }
@@ -721,6 +887,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const next = Object.fromEntries(ranked().map(p => [p.id, p.s]));
     const diff = known ? Object.keys(next).filter(id => id in known && known[id] !== next[id]).map(id => ({id, d: next[id] - known[id], hits: 0})) : [];
     known = next;
+    if(focusOn()){ settle(); return; }   // 大家在看主持人的畫面，分數靜靜更新就好
     // 歸零、斷線重連會一次變很多人，直接換成新的就好
     if(tab !== 'score'){ settle(); return; }
     if(diff.length > 1 || document.hidden) return stopShow();
@@ -750,9 +917,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
     const next = giftIds().filter(isNamed), o = opened();
-    if(wasOpen === false && o && tab === 'gift' && !document.hidden) Sfx.play('open');
+    if(wasOpen === false && o && tab === 'gift' && !document.hidden && !focusOn()) Sfx.play('open');
     wasOpen = o;
-    if(knownNames && opened() && tab === 'gift' && !document.hidden){
+    if(knownNames && opened() && tab === 'gift' && !document.hidden && !focusOn()){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
       if(revealQ.length && !revealing) playReveal();
     }
@@ -855,29 +1022,40 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // ---------- 角色進場 ----------
   // 開場播完、第一次看到計分榜時自動演一次；之後按「角色進場」可以重看
   let parading = false, paraded = false;
-  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && !typing() && players().length){ paraded = true; parade(); } }
+  function autoParade(){ if(!paraded && window.introDone && game && tab === 'score' && !admin && !calm.matches && !typing() && players().length && !focusOn()){ paraded = true; parade(); } }
   async function parade(){
     stopShow();
     const run = runId, list = players(), colors = ['accent', 'accent-2', 'crt-c', 'crt-g'];
     parading = true; shownAt = Date.now();
     preload();   // 之前沒載成功的再抓一次
+    Sfx.play('march');
     for(let i = 0; i < list.length; i++){
       if(i) await ready(charOf(list[i].id) + '-full', 1500); if(run !== runId) return;
       $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)});
       $pop.style.setProperty('--c', 'var(--color-' + colors[i % 4] + ')');
       $pop.className = 'pop'; void $pop.offsetWidth; $pop.className = 'pop stage parade on';
-      Sfx.play('plus', i);
+      Sfx.play('enter', i);
       await sleep(2300); if(run !== runId) return;
     }
-    // 橫的一排站完，直的一排四個
-    const per = Math.min(list.length, innerWidth > innerHeight ? 10 : 4);
-    $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2><div class="fam" style="--per:' + per + ';--rows:' + Math.ceil(list.length / per) + '">'
-      + list.map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + esc(p.n) + '</span>').join('') + '</div>' + SKIP + BARS;
+    $pop.innerHTML = '<div class="st-rays" aria-hidden="true"></div>' + BARS + '<h2>全員到齊！</h2>' + famHtml(list) + SKIP + BARS;
     $pop.style.setProperty('--c', 'var(--color-accent)');
     $pop.className = 'pop stage parade family on';
-    Sfx.play('reveal');
+    Sfx.play('reveal'); Sfx.play('marchEnd');
     await sleep(4800); if(run !== runId) return;
     endParade();
+  }
+  // 全員合照：像拍團體照，幾排前後交錯、前排擋住後排的腳；只放角色，不寫名字。
+  // 每排人數平均（多出來的給後排），不會有一兩個人孤零零站一排；人數一樣的相鄰兩排左右錯開半個人
+  function famHtml(list){
+    const rows = Math.ceil(list.length / (innerWidth > innerHeight ? 7 : 4)), base = Math.floor(list.length / rows), extra = list.length % rows;
+    const cnt = Array.from({length: rows}, (_, r) => base + (r < extra ? 1 : 0));
+    let at = 0, html = '';
+    cnt.forEach((c, r) => {
+      const twin = cnt[r - 1] === c || cnt[r + 1] === c, x = rows > 1 && twin ? (r % 2 ? .25 : -.25) : 0;
+      html += '<div class="fr" style="--x:' + x + '">' + list.slice(at, at + c).map((p, j) => '<span style="--i:' + (at + j) + '">' + bigImg(charOf(p.id)) + '</span>').join('') + '</div>';
+      at += c;
+    });
+    return '<div class="fam" style="--per:' + Math.max(...cnt) + ';--rows:' + rows + '">' + html + '</div>';
   }
   function endParade(){ if(!parading) return; const wait = queue; stopShow(); refresh(); queue = wait; if(queue.length && !admin) play(); }
   // 跳過只影響自己這台
@@ -974,7 +1152,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       + '<ul class="list">' + list.map(p => renaming === p.id
         ? '<li class="item edit"><form data-form="rename"><div class="inline"><input id="f-rename" data-draft="rename" maxlength="' + NAME_MAX + '" aria-label="新名字" autocomplete="off"><button class="btn">存</button></div>' + charPick('edit') + '</form></li>'
         : '<li class="item">' + face(p.id) + '<span class="who">' + esc(p.n) + '</span><button class="btn" data-act="rename" data-id="' + esc(p.id) + '">修改</button>' + askBtn('del:' + p.id, '刪除', '確定刪除') + '</li>').join('') + '</ul></section>'
-      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>';
+      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>'
+      + focusPanel();
   }
 
   function adminView(){
@@ -1105,9 +1284,134 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k){ drafts[k] = e.target.value; countLeft(); } });
   addEventListener('hashchange', () => { tab = location.hash.slice(1); stopShow(); render(); });
 
+  // ---------- 專心模式 ----------
+  // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 鵬程萬里, t:換頁的時間, x:白板的字, l:下面要不要排排站}
+  // 主持人換頁（t 變了）就把大家拉回來；只改字不拉。主持人自己不會被拉，要投影時按「我也看」
+  const $focus = document.getElementById('focus');
+  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '鵬程萬里']];
+  let fcPanel = false, fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
+  let fcLeft = store.get('sessionStorage', 'focus-left') || '';
+  const fcData = () => (game && game.focus && game.focus.p) ? game.focus : null;
+  function focusOn(){ const f = fcData(); return !!f && (admin ? fcWatch : String(f.t) !== fcLeft); }
+  // 別的主持人改了白板：自己沒在打字的話，框裡跟著換
+  function fcSync(){ const f = fcData(), a = document.activeElement; if(f && !(a && a.id === 'f-focus')) drafts.focus = f.x || ''; }
+  const fcInert = v => document.querySelectorAll('.mast,.tabs,main,#pop').forEach(e => { e.inert = v; });
+
+  function focusPanel(){
+    const f = fcData();
+    if(!fcPanel && !f) return '<p class="fc-entry"><button class="link" data-act="fcPanel" aria-label="專心模式">(｀・ω・´)</button></p>';
+    const line = f ? !!f.l : fcLine;
+    return '<section class="fc-panel"><div class="head"><h2>專心模式</h2><span class="soft small">' + (f ? '大家在看：' + (FC_PAGES.find(x => x[0] === f.p) || ['', '開著'])[1] : '沒開') + '</span></div>'
+      + '<div class="acts fc-pages">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
+      + '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
+      + '<label class="check"><input type="checkbox" id="f-line"' + (line ? ' checked' : '') + '>下面排排站</label>'
+      + '<div class="acts">' + (f ? '<button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束</button>' : '<button class="link" data-act="fcPanel">收起來</button>') + '</div></section>';
+  }
+
+  function focusHtml(f){
+    let page;
+    if(f.p === 'banner') page = '<div class="fc-page fc-banner"><div class="st-rays" aria-hidden="true"></div><span class="l s">第二屆</span><span class="l b"><b class="k">洪</b>圖大展</span><span class="l b">前途無<b class="k">梁</b></span><span class="l m">運動會</span></div>';
+    else if(f.p === 'grad'){
+      const cc = ['accent', 'crt-r', 'crt-b', 'crt-c', 'ink', 'paper'];
+      const conf = Array.from({length: 46}, (_, i) => '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--cc:var(--color-' + cc[i % cc.length] + ');--d:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;--w:-' + (Math.random() * 4).toFixed(2) + 's;--r:' + Math.round(360 + Math.random() * 720) + 'deg"></i>').join('');
+      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="鵬程萬里！">' + [...'鵬程萬里！'].map((c, i) => '<b style="--i:' + i + ';--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c', 'crt-r'][i] + ')">' + c + '</b>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
+    }
+    else page = '<div class="fc-page fc-board"><div class="fc-text"><span></span></div><div class="fc-line" aria-hidden="true" hidden></div></div>';
+    return BARS + page + BARS;
+  }
+  // 白板的字：最長那一行越短字越大，塞不下就一直縮
+  function fitText(){
+    const box = $focus.querySelector('.fc-text'), el = box && box.firstChild;
+    if(!el) return;
+    const longest = Math.max(1, ...el.textContent.split('\n').map(t => [...t].length));
+    let size = Math.min(innerHeight * .28, Math.max(innerWidth * .16, box.clientWidth * .92 / longest));
+    el.style.fontSize = size + 'px';
+    while(size > 14 && el.offsetHeight > box.clientHeight){ size *= .9; el.style.fontSize = size + 'px'; }
+  }
+  function renderFocus(){
+    const f = fcData();
+    if(!f) fcWatch = false;
+    if(!focusOn()){
+      if(!$focus.hidden){ $focus.hidden = true; $focus.innerHTML = ''; fcShown = ''; fcLineKey = ''; fcAsk = false; fcInert(false); autoParade(); }
+      return;
+    }
+    const key = f.p + ':' + f.t;
+    if(key !== fcShown){
+      fcShown = key; fcLineKey = ''; fcAsk = false;
+      $focus.innerHTML = focusHtml(f); $focus.hidden = false;
+      if(!admin || !document.activeElement || document.activeElement.id !== 'f-focus') $focus.focus({preventScroll: true});   // 主持人正在打字就不搶
+      stopShow();
+      fcSound = f.p;
+      if(window.introDone) playFocusSound();
+    }
+    fcInert(true);
+    if(f.p === 'board'){
+      const box = $focus.querySelector('.fc-text'), text = f.x || '';
+      if(box.firstChild.textContent !== text){ box.firstChild.textContent = text; box.classList.toggle('empty', !text.trim()); }
+      const line = $focus.querySelector('.fc-line'), lk = f.l ? players().map(p => charOf(p.id)).join(',') : '';
+      if(lk !== fcLineKey){
+        fcLineKey = lk; line.hidden = !f.l;
+        line.innerHTML = f.l ? players().map((p, i) => '<span style="--i:' + i + '">' + bigImg(charOf(p.id)) + '</span>').join('') : '';
+      }
+      fitText();
+    }
+  }
+  function playFocusSound(){ if(!fcSound) return; Sfx.play(fcSound === 'grad' ? 'grad' : fcSound === 'banner' ? 'quote' : 'send'); fcSound = ''; }
+  document.addEventListener('intro-done', () => { renderFocus(); playFocusSound(); });
+  addEventListener('resize', () => { if(!$focus.hidden) fitText(); });
+
+  // 點一下問要不要離開
+  function fcAskShow(v){
+    fcAsk = v;
+    const old = $focus.querySelector('.fc-ask');
+    if(old) old.remove();
+    if(!v) $focus.focus({preventScroll: true});
+    if(v){
+      $focus.insertAdjacentHTML('beforeend', '<div class="fc-ask" role="alertdialog" aria-label="要離開嗎"><p>要離開嗎？</p><div class="acts"><button class="btn" data-fc="stay">留下</button><button class="btn go" data-fc="leave">離開</button></div></div>');
+      $focus.querySelector('[data-fc="stay"]').focus();
+    }
+  }
+  function fcLeave(){
+    const f = fcData();
+    if(admin) fcWatch = false;
+    else if(f){ fcLeft = String(f.t); store.set('sessionStorage', 'focus-left', fcLeft); }
+    renderFocus(); render();
+  }
+  $focus.addEventListener('click', e => {
+    const b = e.target.closest('[data-fc]');
+    if(b){ if(b.dataset.fc === 'leave') fcLeave(); else fcAskShow(false); return; }
+    if(!e.target.closest('.fc-ask')) fcAskShow(!fcAsk);
+  });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && !$focus.hidden){ e.stopImmediatePropagation(); fcAskShow(!fcAsk); } }, true);
+
+  // 主持人面板的操作
+  Object.assign(act, {
+    fcPanel(){ fcPanel = !fcPanel; },
+    fcGo(d){
+      const f = fcData();
+      return write({focus: {p: d.id, t: Date.now(), x: (drafts.focus !== undefined ? drafts.focus : f && f.x) || '', l: f ? !!f.l : fcLine}});
+    },
+    fcWatch(){ fcWatch = true; renderFocus(); },
+    fcEnd(){ fcWatch = false; return write({focus: null}, '已結束'); }
+  });
+  WRITES.push('fcGo', 'fcEnd');
+  // 只改白板的字或排排站；別的主持人剛好按了結束，就不寫（不然會留下一筆沒有頁面的資料）
+  const fcPatch = v => save(() => runTransaction(ref(db, 'game/focus'), cur => cur && cur.p ? Object.assign(cur, v) : undefined));
+  // 白板邊打邊同步（錯字也看得到），停手 0.2 秒才送，免得一個字送一次
+  $app.addEventListener('input', e => {
+    if(e.target.id !== 'f-focus') return;
+    clearTimeout(fcTimer);
+    fcTimer = setTimeout(() => { if(fcData()) fcPatch({x: drafts.focus || ''}); }, 200);
+  });
+  $app.addEventListener('change', e => {
+    if(e.target.id !== 'f-line') return;
+    fcLine = e.target.checked;
+    if(fcData()) fcPatch({l: fcLine});
+  });
+
   render();
   onValue(ref(db, '.info/connected'), s => { online = s.val() === true; if(online) everOnline = true; refresh(); });
-  onValue(ref(db, 'game'), s => { game = s.val() || {}; window.gameReady = true; loadErr = false; preload(); track(); trackNames(); refresh(); autoParade(); }, e => { console.error('read error', e); loadErr = true; window.gameReady = true; render(); });
+  onValue(ref(db, 'game'), s => { game = s.val() || {}; window.gameReady = true; loadErr = false; fcSync(); preload(); track(); trackNames(); refresh(); autoParade(); renderFocus(); }, e => { console.error('read error', e); loadErr = true; window.gameReady = true; render(); });
 </script>
 </body>
 </html>
