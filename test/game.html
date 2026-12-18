@@ -66,10 +66,8 @@ svg{ display:block; flex:none; }
 
 /* 進場：先選要不要聲音（.go 之後才開演），播完自己退場；播的時候點一下可以跳過 */
 .intro{ position:fixed; inset:0; z-index:var(--z-intro); display:flex; flex-direction:column; justify-content:space-between; overflow:clip; background:var(--color-paper); color:var(--color-ink); }
-.intro.go{ cursor:pointer; animation:intro-flip 1ms linear 1500ms forwards,intro-out 380ms cubic-bezier(.7,0,.84,0) 2700ms forwards; }
-.intro .bars{ height:24px; flex:none; }
-.intro p{ font-family:var(--font-head); font-weight:900; font-size:min(23vw,36vh); line-height:1.1; text-align:center; }
-.intro:not(.go) p{ display:none; }
+.intro.go{ cursor:pointer; animation:intro-out 380ms cubic-bezier(.7,0,.84,0) 10.4s forwards; }
+.intro .bars{ position:relative; z-index:1; height:24px; flex:none; }
 .intro.go .gate{ position:absolute; inset:0; justify-content:center; }
 .intro.go .gate button{ visibility:hidden; }
 /* 弟站在按鈕後面左右晃，按下去跳一下再往下退場 */
@@ -78,15 +76,34 @@ svg{ display:block; flex:none; }
 .intro.go .gate-di{ animation:di-leave 520ms ease-in forwards; }
 @keyframes di-sway{ 0%,100%{ transform:translateX(-14px) rotate(-5deg); } 50%{ transform:translateX(14px) rotate(5deg); } }
 @keyframes di-leave{ 0%{ transform:none; } 35%{ transform:translateY(-48px) scale(1.04); } 100%{ transform:translateY(110vh); } }
-.intro.go p{ animation:intro-hit 320ms linear 1500ms; }
 .gate{ display:flex; flex-direction:column; align-items:center; gap:var(--space-lg); padding:var(--space-lg); }
 .gate .btn{ min-height:72px; padding-inline:var(--space-lg); font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .gate .soft{ text-align:center; }
-.intro p span{ display:block; white-space:nowrap; }
-.intro b{ display:inline-block; font-weight:inherit; animation:intro-pop 300ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(150ms + var(--i) * 170ms); }
+/* 開幕五幕：每幕在 --a 秒出現、演 --d 秒；字一個一個在 --a + --t + 第幾個 × --s 秒砸下來 */
+.show{ display:none; }
+.intro.go .show{ display:block; position:absolute; inset:0; }
+.sc{ --t:0s; --s:.06s; position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:var(--space-lg); font-family:var(--font-head); font-weight:900; line-height:1.15; text-align:center; background:var(--bg,var(--color-paper)); color:var(--fg,var(--color-ink)); visibility:hidden; animation:sc-on var(--d) linear var(--a); }
+.sc .l{ display:block; white-space:nowrap; }
+.sc .w{ display:inline-block; font-weight:inherit; animation:intro-pop 300ms cubic-bezier(.2,1.4,.4,1) calc(var(--a) + var(--t) + var(--i,0) * var(--s)) both; }
+.sc em{ font-style:normal; color:var(--color-accent); }
+.sc1{ font-size:min(13vw,9vh); }
+.sc2{ --bg:var(--color-shade); }
+.sc2 .hit{ position:relative; display:grid; place-items:center; animation:intro-hit 320ms linear calc(var(--a) + .62s); }
+.sc2 .big{ font-size:min(62vw,50vh); line-height:1; }
+.stamp{ position:absolute; width:min(88vw,66vh); height:auto; color:var(--color-crt-r); filter:drop-shadow(0 6px 0 var(--color-shade)); animation:stamp 260ms cubic-bezier(.5,0,.6,1.4) calc(var(--a) + .45s) both; }
+.sc3{ --bg:var(--color-accent); --fg:var(--color-accent-ink); gap:1vh; }
+.sc3 .s{ font-size:min(10vw,7vh); }
+.sc3 .b{ font-size:min(22vw,17vh); }
+.sc3 .m{ font-size:min(12.4vw,9vh); }
+.sc4{ --fg:var(--color-accent-ink); font-size:min(64vw,52vh); line-height:1; }
+.sc4 i{ font-style:normal; font-size:.5em; }
+.sc5{ --bg:var(--color-accent); --fg:var(--color-accent-ink); font-size:min(23vw,36vh); line-height:1.1; }
+.sc5 .hit{ animation:intro-hit 320ms linear calc(var(--a) + 1s); }
+.show .skip{ position:absolute; z-index:2; right:var(--space-md); top:calc(32px + env(safe-area-inset-top)); padding:2px var(--space-xs); border-radius:var(--radius); background:var(--color-shade); color:var(--color-ink); font-size:var(--text-sm); font-weight:700; }
+@keyframes sc-on{ from,to{ visibility:visible; } }
+@keyframes stamp{ from{ opacity:0; transform:scale(2.6) rotate(-24deg); } 70%{ opacity:1; transform:scale(.94) rotate(3deg); } to{ opacity:1; transform:none; } }
 .no-intro .intro{ display:none; }
 @keyframes intro-pop{ from{ opacity:0; transform:scale(3.2) rotate(-12deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
-@keyframes intro-flip{ to{ background:var(--color-accent); color:var(--color-accent-ink); } }
 @keyframes intro-hit{ 0%{ transform:scale(1.14); } 30%{ transform:translate(-8px,5px) rotate(-2deg); } 60%{ transform:translate(6px,-4px) rotate(1deg); } 100%{ transform:none; } }
 @keyframes intro-out{ to{ transform:translateY(-100%); visibility:hidden; } }
 
@@ -348,7 +365,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 </style>
 </head>
 <body>
-<div class="intro" id="intro"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gate"><img class="gate-di" id="gateDi" alt=""><button class="btn go" id="goSound"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>開聲音進場</button><button class="link" id="goMute">靜音進場</button></div><p aria-hidden="true"><span><b style="--i:0">就</b><b style="--i:1">看</b><b style="--i:2">你</b></span><span><b style="--i:3">多</b><b style="--i:4">厲</b><b style="--i:5">害</b><b style="--i:6">！</b></span></p><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="intro" id="intro"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gate"><img class="gate-di" id="gateDi" alt=""><button class="btn go" id="goSound"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>開聲音進場</button><button class="link" id="goMute">靜音進場</button></div><div class="show" aria-hidden="true"><div class="sc sc1" style="--a:0.15s;--d:2.65s;--s:.055s"><span class="l"><b class="w" style="--i:0">你</b><b class="w" style="--i:1">們</b><b class="w" style="--i:2">以</b><b class="w" style="--i:3">為</b><b class="w" style="--i:4">今</b><b class="w" style="--i:5">天</b></span><span class="l"><b class="w" style="--i:6">只</b><b class="w" style="--i:7">是</b><b class="w" style="--i:8">來</b><b class="w" style="--i:9">交</b><b class="w" style="--i:10">換</b></span><span class="l"><em><b class="w" style="--i:11">廢</b><b class="w" style="--i:12">物</b></em><b class="w" style="--i:13">的</b><b class="w" style="--i:14">嗎</b><b class="w" style="--i:15">？</b></span></div><div class="sc sc2" style="--a:2.8s;--d:1.6s"><div class="hit"><b class="w big">錯</b><svg class="stamp" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" aria-hidden="true"><path d="M16 16 84 84M84 16 16 84"/></svg></div></div><div class="sc sc3" style="--a:4.4s;--d:2.2s"><span class="l s" style="--t:0s"><b class="w" style="--i:0">第</b><b class="w" style="--i:1">二</b><b class="w" style="--i:2">屆</b></span><span class="l b" style="--t:.3s;--s:.1s"><b class="w" style="--i:0">洪</b><b class="w" style="--i:1">圖</b><b class="w" style="--i:2">大</b><b class="w" style="--i:3">展</b></span><span class="l m" style="--t:.85s;--s:.06s"><b class="w" style="--i:0">前</b><b class="w" style="--i:1">途</b><b class="w" style="--i:2">無</b><b class="w" style="--i:3">梁</b><b class="w" style="--i:4">運</b><b class="w" style="--i:5">動</b><b class="w" style="--i:6">會</b></span></div><div class="sc sc4" style="--a:6.6s;--d:0.45s;--bg:var(--color-accent-2)"><b class="w">正<i>！</i></b></div><div class="sc sc4" style="--a:7.05s;--d:0.45s;--bg:var(--color-crt-c)"><b class="w">式<i>！</i></b></div><div class="sc sc4" style="--a:7.5s;--d:0.45s;--bg:var(--color-accent)"><b class="w">開<i>！</i></b></div><div class="sc sc4" style="--a:7.95s;--d:0.55s;--bg:var(--color-crt-r)"><b class="w">始<i>！</i></b></div><div class="sc sc5" style="--a:8.5s;--d:3s;--t:.15s;--s:.12s"><div class="hit"><span class="l"><b class="w" style="--i:0">就</b><b class="w" style="--i:1">看</b><b class="w" style="--i:2">你</b></span><span class="l"><b class="w" style="--i:3">多</b><b class="w" style="--i:4">厲</b><b class="w" style="--i:5">害</b><b class="w" style="--i:6">！</b></span></div></div><span class="skip">點一下跳過</span></div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <script>document.getElementById('gateDi').src = CHAR_DIR + 'di-hi.webp';</script>
 <header class="mast"><div class="wrap"><h1>就看你多厲害！</h1><button class="sound" id="sound" aria-label="聲音" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="M23 9l-6 6M17 9l6 6"/></svg></button></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁"><div class="wrap" id="tabs"></div></nav>
@@ -452,10 +469,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     }
 
     const sounds = {
+      // 開幕：時間對著 .sc 的 --a（問句 .15、錯 2.8、蓋章 3.43、標題 4.4、正式開始 6.6 起每 .45、收尾 8.5）
       intro(){
-        for(let i = 0; i < 7; i++){ const t = .3 + i * .17, pan = -.45 + i * .15; tom(t, .36 + i * .04, 82 + i * 9, pan); marimba(t, .16 + i * .03, note(i - 3), pan); }
-        gran(1.5, .9, 46); gran(1.515, .35, 70); gong(1.5, .22); crotale(1.75, .12, note(10), .2);
-        gran(1.86, .5, 50); gran(2.04, .7, 50); air(2.6, .42, .12, 'bandpass', 4200, .25);
+        for(let i = 0; i < 16; i++) wood(.15 + i * .055, .2 + (i > 10 && i < 13 ? .12 : 0), 640 + (i % 3) * 70, -.4 + i * .05);
+        [4, 2, -1].forEach((n, i) => marimba(1.15 + i * .15, .3, note(n), .2 - i * .2));
+        swell(1.7, 1.05, .45);
+        gran(2.8, 1, 44); gran(2.815, .5, 66); tom(2.8, .7, 70); air(2.8, .12, .3, 'lowpass', 900);
+        gran(3.43, 1, 40); tom(3.43, .8, 58); air(3.43, .2, .45, 'bandpass', 2400); gong(3.43, .2);
+        gran(4.4, .7, 50); [0, 2, 4, 7, 9].forEach((n, i) => marimba(4.4 + i * .04, .3, note(n), -.4 + i * .2));
+        [0, 1, 2, 3].forEach(i => { tom(4.7 + i * .1, .5, 100 + i * 10, -.3 + i * .2); marimba(4.7 + i * .1, .4, note(5 + i * 2)); });
+        for(let i = 0; i < 7; i++) marimba(5.25 + i * .06, .32, note(7 + i), -.45 + i * .15);
+        gong(5.3, .18); crotale(5.75, .12, note(14), .2);
+        [0, 1, 2, 3].forEach(i => { const t = 6.6 + i * .45; gran(t, .8 + i * .06, 48 + i * 4); gran(t + .015, .4, 72 + i * 6); tom(t, .6, 90 + i * 14, i % 2 ? .3 : -.3); crotale(t, .05 + i * .02, note(8 + i * 2)); });
+        gong(7.95, .25);
+        for(let i = 0; i < 7; i++){ const t = 8.65 + i * .12, pan = -.45 + i * .15; tom(t, .36 + i * .04, 82 + i * 9, pan); marimba(t, .16 + i * .03, note(i - 3), pan); }
+        arrival(9.5, true); air(10.1, .42, .12, 'bandpass', 4200, .25);
       },
       plus(n){ n = Math.min(n || 0, 10); tom(0, .7, 96); marimba(.07, .5, note(n + 2), -.2); marimba(.15, .55, note(n + 4), .2); crotale(.15, .07, note(n + 9)); },
       minus(){ gran(0, .75, 52); [3, 1, -1].forEach((n, i) => marimba(.08 + i * .12, .5 - i * .06, note(n) / 2 * (n < 0 ? .94 : 1), .2 - i * .2)); tom(.46, .6, 74); },
