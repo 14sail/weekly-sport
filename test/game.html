@@ -539,7 +539,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // ---------- 角色 ----------
   // <代號>.webp 是半身、<代號>-full.webp 是全身；弟的情緒圖是 di-*.webp，不給選
-  const CHARS = [['mei', '妹'], ['xiaoa', '小a'], ['tong', '彤'], ['laoda', '老大'], ['erduo', '耳朵'], ['geng', '耿'], ['cai', '菜'], ['jiugui', '酒鬼'], ['huang', '黃'], ['yuanzhang', '園長'], ['ziling', '紫綾']];
+  const CHARS = [['mei', '妹'], ['xiaoa', '小a'], ['tong', '彤'], ['laoda', '老大'], ['erduo', '耳朵'], ['geng', '耿'], ['cai', '菜'], ['jiugui', '酒鬼'], ['huang', '黃'], ['yuanzhang', '園長'], ['ziling', '紫綾'], ['nuxu', '女婿']];
   const charOf = id => { const c = ((game.players || {})[id] || {}).c; return CHARS.some(x => x[0] === c) ? c : 'spare'; };
   const pic = (c, cls, style) => '<span class="face' + (cls || '') + '"' + (style || '') + '><img src="' + CHAR_DIR + c + '.webp" alt="" draggable="false"></span>';
   const face = id => pic(charOf(id));
