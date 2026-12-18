@@ -429,7 +429,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const bufs = {};
     try{
       const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, dir = window.CHAR_DIR.replace('game-chars', 'game-sfx');
-      if(OAC) ['intro', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle'].forEach(n =>
+      if(OAC) ['intro', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'].forEach(n =>
         fetch(dir + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new OAC(1, 1, 44100).decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {}));
     }catch(e){}
     try{ on = localStorage.getItem('game-sound') === '1'; }catch(e){}
@@ -572,6 +572,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       reveal(){ arrival(0, true); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => marimba(.86 + i * .05, .3, note(n), -.4 + i * .13)); crotale(1.22, .12, note(14)); },
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
       send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
+      march(){},   // 沒網路就不墊音樂
       grad(){ [0, 1, 2, 3].forEach(i => { gran(.25 + i * .32, .8, 50 + i * 4); marimba(.25 + i * .32, .45, note(5 + i * 2)); }); arrivalAt(1.53); }
     };
     // 放一段錄音：at 秒後開始、vol 音量、rate 速度（也就是音高）、從樣本的 off 秒開始放
@@ -579,6 +580,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       const src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = bufs[name]; src.playbackRate.value = rate || 1; g.gain.value = vol;
       src.connect(g); g.connect(dry); src.start(now(at), off || 0);
+      return g;
     }
     // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
     const ROLL_PEAK = 3;
@@ -597,6 +599,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
         smp('boom', .32, .45); smp('ding', .32, .75, semi(TUNE[i % TUNE.length]));
         smp('clap', .45, .25 + .45 * Math.min(i, 11) / 11);
         (i % 2 ? [.57, 1.03, 1.46] : [.67, 1.47]).forEach((t, k) => smp('jump', t, .5, semi(k * 2 + (i % 4))));
+      }],
+      // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路小聲墊著，全員到齊時放大，最後自己收掉
+      // n 是幾個人，每人 2.3 秒；全員到齊那頁 4.8 秒
+      march: [['march'], n => {
+        const g = smp('march', 0, .3), t = now(0), all = t + n * 2.3, end = all + 4.8;
+        g.gain.setValueAtTime(.3, all); g.gain.linearRampToValueAtTime(.55, all + .3);
+        g.gain.setValueAtTime(.55, end - 2.2); g.gain.linearRampToValueAtTime(0, end);
       }],
       minus: [['fail'], () => smp('fail', 0, .8)],
       // 名次一格一格走：往上鼓越敲越高、往下越敲越低
@@ -1011,6 +1020,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const run = runId, list = players(), colors = ['accent', 'accent-2', 'crt-c', 'crt-g'];
     parading = true; shownAt = Date.now();
     preload();   // 之前沒載成功的再抓一次
+    Sfx.play('march', list.length);
     for(let i = 0; i < list.length; i++){
       if(i) await ready(charOf(list[i].id) + '-full', 1500); if(run !== runId) return;
       $pop.innerHTML = stageHtml({id: list[i].id, mood: i % 2 ? 'party' : 'hop', lead: cn(i + 1) + '號選手', name: list[i].n, crowd: list.slice(0, i).map(p => p.id)});
