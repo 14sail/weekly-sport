@@ -337,7 +337,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 @media (orientation:portrait){
   .pop.stage.parade:not(.family){ grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr); grid-template-areas:"quote" "text" "char" "crowd"; text-align:center; }
   .parade .st-rays{ left:50%; top:58%; }
-  .parade .st-char{ align-self:stretch; align-items:flex-end; }
+  .parade .st-char{ z-index:1; align-self:stretch; align-items:flex-end; }   /* 人跳起來可以蓋到字，字不蓋人 */
   .parade .st-char img{ height:100%; max-height:none; max-width:100vw; }
   .parade .st-text{ align-self:auto; margin:0; padding:calc(var(--space-lg) + 8px) var(--space-md) var(--space-xs); }
   .parade .pop-name{ font-size:min(calc(66vw / max(var(--len),2)),11vh); }
