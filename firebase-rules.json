@@ -98,7 +98,7 @@
         ".write": true,
         ".validate": "newData.hasChildren(['p', 't'])",
         "p": {
-          ".validate": "newData.isString() && newData.val().matches(/^(board|banner|grad|game)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(board|banner|grad|game|draw)$/)"
         },
         "t": {
           ".validate": "newData.isNumber()"
@@ -114,6 +114,9 @@
         },
         "g": {
           ".validate": "newData.isString() && newData.val().matches(/^(ox|rice|bottle|ball|mime)$/)"
+        },
+        "o": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
         },
         "s": {
           ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
