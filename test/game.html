@@ -378,7 +378,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .focus .st-rays{ left:50%; }
 .focus:focus{ outline:none; }
 .fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) max(var(--space-md),env(safe-area-inset-right)) var(--space-lg) max(var(--space-md),env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
-.fc-page > :not(.st-rays):not(.fc-conf):not(.gi-pts){ position:relative; }
+.fc-page > :not(.st-rays):not(.fc-conf):not(.gi-pts):not(.dr-ready){ position:relative; }
 /* 白板：字照多少自動縮放，下面可以排一排小角色 */
 .fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .fc-text span{ display:block; max-width:100%; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -409,9 +409,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-ask .acts{ justify-content:center; margin-top:0; }
 /* 隨機分隊投影：一個一個先在中間亮相，再滑到自己那一隊（--dx --dy 由 fitDraw 量好） */
 .dr{ justify-content:flex-start; gap:1.6vh; padding:var(--space-md) max(var(--space-md),env(safe-area-inset-right)) var(--space-md) max(var(--space-md),env(safe-area-inset-left)); }
+.dr-ready{ position:absolute; z-index:4; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--font-head); font-weight:900; font-size:min(15vw,14vh); line-height:1.2; color:var(--color-accent-2); text-shadow:5px 5px 0 var(--color-shade); background:var(--color-paper); pointer-events:none; animation:dr-cover 3.2s linear calc(var(--ready) - 3.2s) both; }
+.dr-ready span{ display:block; animation:dr-ready 3.2s ease-in-out calc(var(--ready) - 3.2s) both; }   /* 只有字在晃，底色不動才不會蓋到上下彩條 */
+@keyframes dr-cover{ 0%,92%{ opacity:1; } 100%{ opacity:0; visibility:hidden; } }
+@keyframes dr-ready{ 0%{ opacity:0; transform:scale(.6); } 12%{ opacity:1; transform:scale(1.06); } 20%{ transform:none; } 30%,50%,70%{ transform:scale(1.04) rotate(-1deg); } 40%,60%,80%{ transform:scale(1.04) rotate(1deg); } 90%{ opacity:1; transform:none; } 100%{ opacity:0; transform:scale(1.4); visibility:hidden; } }
 .dr-title{ display:grid; font-size:min(9vw,7vh); line-height:1.15; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
 .dr-title span{ grid-area:1/1; }
-.dr-title .a{ animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) .1s both,dr-out 300ms ease-in var(--end) forwards; }
+.dr-title .a{ animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) var(--ready) both,dr-out 300ms ease-in var(--end) forwards; }
 .dr-title .b{ animation:intro-pop 480ms cubic-bezier(.2,1.4,.4,1) calc(var(--end) + .2s) both; }
 .dr-cols{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-sm); }
 .dr-side{ display:flex; flex-direction:column; gap:1vh; min-height:0; padding:var(--space-sm); border-radius:var(--radius); background:color-mix(in oklab,var(--tc) 38%,var(--color-paper)); }
@@ -541,7 +545,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   .stage .pop-name.one{ font-size:min(calc(42vw / max(var(--fit),2)),25vh); }
 }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; }
-  .intro{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } .dr-p{ opacity:1; } }
+  .intro{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } .dr-p{ opacity:1; } .dr-ready{ display:none; } }
 </style>
 </head>
 <body>
@@ -1676,13 +1680,13 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   });
   WRITES.push('teamAdd', 'team');
   // 隨機分隊投影
-  const DR0 = 1, DRS = 1.2;   // 第一個人出來的時間、每個人間隔（秒）
+  const DR0 = 4, DRS = 1.2, DR_READY = 3.2;   // 先「準備開始隨機分組！」3 秒多，第一個人 4 秒出來，每人間隔 1.2 秒
   const drawIds = f => (f.o || '').split(',').filter(id => (game.players || {})[id] && teamOf(id));
   const drawEl = f => Math.max(0, (sNow() - f.t) / 1000);
   function drawHtml(f){
     const ids = drawIds(f), el = drawEl(f), side = {a: [], b: []}, end = DR0 + ids.length * DRS + .4 - el;
     ids.forEach((id, i) => { side[teamOf(id)].push('<li class="dr-p" style="--d:' + (DR0 + i * DRS - el).toFixed(2) + 's">' + face(id) + '<span>' + esc(nameOf(id)) + '</span></li>'); });
-    return '<div class="fc-page dr" style="--end:' + end.toFixed(2) + 's"><h2 class="dr-title"><span class="a">隨機分隊</span><span class="b">分好了！</span></h2><div class="dr-cols">'
+    return '<div class="fc-page dr" style="--end:' + end.toFixed(2) + 's;--ready:' + (DR_READY - el).toFixed(2) + 's"><p class="dr-ready" aria-hidden="true"><span>準備開始<br>隨機分組！</span></p><h2 class="dr-title"><span class="a">隨機分隊</span><span class="b">分好了！</span></h2><div class="dr-cols">'
       + TEAMS.map(k => '<div class="dr-side done tm-' + k + '"><h3>' + esc(teamName(k)) + '</h3><ol>' + side[k].join('') + '</ol></div>').join('') + '</div></div>';
   }
   function fitDraw(){
@@ -1700,8 +1704,8 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   function drawSounds(){
     const f = fcData(); if(!f || f.p !== 'draw') return;
     const n = drawIds(f).length, past = drawEl(f) * 1000;
-    Array.from({length: n}, (_, i) => [(DR0 + i * DRS) * 1000, 'line']).concat([[(DR0 + n * DRS + .4) * 1000, 'reveal']]).forEach(([ms, snd]) => {
-      if(ms - past > -150) fcTimers.push(setTimeout(() => { if(!fcHold) Sfx.play(snd); }, Math.max(0, ms - past)));
+    [[0, 'suspense', DR_READY], [DR_READY * 1000, 'go']].concat(Array.from({length: n}, (_, i) => [(DR0 + i * DRS) * 1000, 'line'])).concat([[(DR0 + n * DRS + .4) * 1000, 'reveal']]).forEach(([ms, snd, arg]) => {
+      if(ms - past > -150) fcTimers.push(setTimeout(() => { if(!fcHold) Sfx.play(snd, arg); }, Math.max(0, ms - past)));
     });
   }
   // 隨機分隊：這兩組寫死要各自同隊、而且兩組一定分開，其他人真的隨機，兩隊人數補到一樣（單數時多的那隊隨機）
@@ -1722,9 +1726,11 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   Object.assign(sure, {
     shuffle(){
       const {t, missing} = shuffleTeams();
-      // 抽出來的順序整個打亂（綁定的人也混在中間），投影照這個順序一個一個分
-      const order = Object.keys(t);
-      for(let i = order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      // 投影一隊一個輪流分；每隊裡誰先出來是亂的，綁定的人也混在中間
+      const mix = arr => { for(let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+      const q = {a: mix(Object.keys(t).filter(id => t[id] === 'a')), b: mix(Object.keys(t).filter(id => t[id] === 'b'))};
+      const first = Math.random() < .5 ? 'a' : 'b', second = first === 'a' ? 'b' : 'a', order = [];
+      while(q.a.length || q.b.length){ if(q[first].length) order.push(q[first].shift()); if(q[second].length) order.push(q[second].shift()); }
       const f = fcData();
       const paths = Object.fromEntries(Object.entries(t).map(([id, k]) => ['players/' + id + '/t', k]));
       paths.focus = {p: 'draw', t: Date.now(), o: order.join(','), x: (f && f.x) || '', l: f ? !!f.l : fcLine};
