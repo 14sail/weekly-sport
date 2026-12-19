@@ -117,7 +117,7 @@ svg{ display:block; flex:none; }
 /* 分頁 */
 .tabs{ position:sticky; top:0; z-index:var(--z-stick); background:var(--color-paper); border-bottom:1px solid var(--color-rule); }
 .tabs .wrap{ display:flex; gap:var(--space-xs); }
-.tab{ flex:1; min-height:52px; padding:0 var(--space-sm); background:transparent; border:0; border-bottom:4px solid transparent; color:var(--color-ink-2); font-weight:700; cursor:pointer; }
+.tab{ flex:1; min-height:52px; padding:0 4px; white-space:nowrap; background:transparent; border:0; border-bottom:4px solid transparent; color:var(--color-ink-2); font-weight:700; cursor:pointer; }
 .tab[aria-current]{ border-bottom-color:var(--color-accent); color:var(--color-ink); }
 
 main{ padding-block:var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom)); }
