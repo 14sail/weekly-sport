@@ -1933,14 +1933,16 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     let h = '<div class="gm"><h3>' + roundName(r) + '</h3><div class="seg">' + TEAMS.map(k => '<button class="btn tm-' + k + '" data-act="mmTeam" data-key="' + k + '" aria-pressed="' + (tm === k) + '"' + (busyNow ? ' disabled' : '') + '>' + esc(teamName(k)) + '</button>').join('') + '</div>';
     h += '<div class="acts">' + askBtn('mmRoundRedo', '這回合重來', '確定重來') + askBtn('mmReset', '全部刷新', '確定全部刷新') + '</div>';
     if(st === 'idle') h += '<div class="acts"><button class="btn go big-go" data-act="mmStart">開始 ' + clock(mMs(m)) + '</button></div>';
-    if(!busyNow){
+    else if(st === 'end') h += '<div class="mm-host"><p class="t">時間到</p><p class="q">答對 ' + (m.n || 0) + ' 題</p></div><div class="acts">' + ((m.res || {})[r + (tm === 'a' ? 'b' : 'a')] !== undefined   // 兩隊都比完了：下一步是下一回合
+      ? '<button class="btn go" data-act="mmRound" data-d="1">' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button>'
+      : '<button class="btn go" data-act="mmNext">好，換' + esc(teamName(tm === 'a' ? 'b' : 'a')) + '</button>') + askBtn('mmRedo', '這隊重來', '確定重來') + '</div>';
+    else h += '<div class="mm-host"><p class="t" id="mm-host-time">' + (st === 'cd' ? '準備' : clock(mLeft(m))) + '</p><p class="q">' + esc(m.cur || '') + '</p><p>答對 ' + (m.n || 0) + '・Pass ' + (m.p || 0) + '</p></div>'
+      + '<button class="btn go big-go" data-act="mmRight"' + (st === 'run' ? '' : ' disabled') + '>答對・下一題</button><div class="acts"><button class="btn" data-act="mmPass"' + (st === 'run' ? '' : ' disabled') + '>Pass</button>' + askBtn('mmEnd', '提早結束', '確定結束') + '</div>';
+    if(!busyNow){   // 時間選項放在狀態那串 if／else 後面，別插在中間把「時間到」那段接斷
       if(drafts.mlen === undefined) drafts.mlen = '';
       h += '<p class="fc-sub">時間</p><div class="picks len">' + LENS.map(v => '<button class="btn" data-act="mmLen" data-d="' + v + '" aria-pressed="' + (mMs(m) === v * 1000) + '">' + clock(v * 1000) + '</button>').join('') + '</div>'
         + '<form class="inline" data-form="mmLen" style="margin-top:var(--space-xs)"><input id="f-mlen" data-draft="mlen" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="自訂秒數" aria-label="自訂秒數"><button class="btn">設定</button></form>';
     }
-    else if(st === 'end') h += '<div class="mm-host"><p class="t">時間到</p><p class="q">答對 ' + (m.n || 0) + ' 題</p></div><div class="acts"><button class="btn go" data-act="mmNext">好，換' + esc(teamName(tm === 'a' ? 'b' : 'a')) + '</button>' + askBtn('mmRedo', '這隊重來', '確定重來') + '</div>';
-    else h += '<div class="mm-host"><p class="t" id="mm-host-time">' + (st === 'cd' ? '準備' : clock(mLeft(m))) + '</p><p class="q">' + esc(m.cur || '') + '</p><p>答對 ' + (m.n || 0) + '・Pass ' + (m.p || 0) + '</p></div>'
-      + '<button class="btn go big-go" data-act="mmRight"' + (st === 'run' ? '' : ' disabled') + '>答對・下一題</button><div class="acts"><button class="btn" data-act="mmPass"' + (st === 'run' ? '' : ' disabled') + '>Pass</button>' + askBtn('mmEnd', '提早結束', '確定結束') + '</div>';
     return h + mTable(m) + '<div class="acts"><button class="btn" data-act="mmRound" data-d="-1"' + (r <= 1 || busyNow ? ' disabled' : '') + '>上一回合</button><button class="btn" data-act="mmRound" data-d="1"' + (busyNow ? ' disabled' : '') + '>' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button></div>'
       + '<form data-form="mmBank"><label class="fld fc-sub"><span>自己加題目 <span class="soft small">現在共 ' + mBank().length + ' 題</span></span><textarea id="f-bank" data-draft="bank" maxlength="3000" placeholder="用空白或換行隔開"></textarea></label><div class="acts"><button class="btn">存題目</button></div></form></div>';
   }
