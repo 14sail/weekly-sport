@@ -98,7 +98,7 @@
         ".write": true,
         ".validate": "newData.hasChildren(['p', 't'])",
         "p": {
-          ".validate": "newData.isString() && newData.val().matches(/^(board|banner|grad|game|draw)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(board|banner|grad|game|draw|gift)$/)"
         },
         "t": {
           ".validate": "newData.isNumber()"

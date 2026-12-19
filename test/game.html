@@ -428,6 +428,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .dr-p span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @keyframes dr-deal{ 0%{ opacity:0; transform:translate(var(--dx,0px),var(--dy,0px)) scale(.4); } 15%,55%{ opacity:1; transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--dk,2.2)); } 100%{ opacity:1; transform:none; } }
 @keyframes dr-out{ to{ opacity:0; transform:scale(.9); } }
+/* 交換禮物投影：句子排成卡片，揭曉過的寫上是誰送的；字大小由 fitGift 量 */
+.fc-gift{ justify-content:flex-start; gap:1.6vh; padding:var(--space-md) max(var(--space-md),env(safe-area-inset-right)) var(--space-md) max(var(--space-md),env(safe-area-inset-left)); }
+.fc-gift h2{ font-size:min(9vw,7vh); line-height:1.15; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
+.fg-body:not(.fg-list){ flex:1; display:flex; width:100%; }
+.fg-wait{ margin:auto; font-family:var(--font-head); font-weight:900; font-size:min(12vw,12vh); line-height:1.2; }
+.fg-list{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-content:center; gap:1.2vh var(--space-sm); overflow:hidden; }
+@media (orientation:landscape){ .fg-list{ --cols:2; } }
+.fg-list li{ display:flex; gap:.5em; align-items:flex-start; padding:.45em .6em; border-radius:var(--radius); background:var(--color-surface); text-align:left; }
+.fg-list li > b{ flex:none; font-family:var(--font-head); font-weight:900; color:var(--color-accent-2); }
+.fg-list p{ margin:0; overflow-wrap:anywhere; }
+.fg-list .owner{ --face:1.8em; margin-top:.2em; }
 /* 主持人的「遊戲」分頁 */
 /* 投影中：主持人自己的畫面四周圍一圈藍框，提醒大家正在看 */
 body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-toast) + 2); border:6px solid var(--color-crt-b); pointer-events:none; }
@@ -1101,12 +1112,13 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   let wasOpen = null, knownNames = null, revealQ = [], revealing = false, freshId = '';
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
-    const next = giftIds().filter(isNamed), o = opened();
-    if(wasOpen === false && o && tab === 'gift' && !document.hidden && !focusOn()) Sfx.play('open');
+    const next = giftIds().filter(isNamed), o = opened(), f = fcData(), cast = focusOn();
+    if(wasOpen === false && o && !document.hidden && (cast ? f.p === 'gift' && !fcHold : tab === 'gift')) Sfx.play('open');
     wasOpen = o;
-    if(knownNames && opened() && tab === 'gift' && !document.hidden && !focusOn()){
+    // 投影中：主持人自己不跳，大家先切到禮物分頁演揭曉，演完再回投影
+    if(knownNames && opened() && !document.hidden && (cast ? !admin : tab === 'gift')){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
-      if(revealQ.length && !revealing) playReveal();
+      if(revealQ.length && !revealing){ if(cast) holdFocus('gift'); playReveal(); }
     }
     knownNames = next;
   }
@@ -1137,6 +1149,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       freshId = '';
     }
     revealing = false;
+    releaseFocus();
   }
 
   async function play(){
@@ -1157,7 +1170,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     }
     playing = false;
     settle(); paintBoard();
-    releaseFocus();
+    if(!revealing) releaseFocus();
   }
   async function climb(id, run){
     const info = Object.fromEntries(players().map(p => [p.id, {o: p.o, s: stage.s[p.id] || 0}]));
@@ -1500,7 +1513,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 打擊犯罪, t:換頁的時間, x:白板的字, l:下面要不要排排站}
   // 主持人換頁（t 變了）就把大家拉回來；只改字不拉。主持人自己不會被拉，要投影時按「我也看」
   const $focus = document.getElementById('focus');
-  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '打擊犯罪']];
+  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '打擊犯罪'], ['gift', '交換禮物']];
   let fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
   let fcLeft = store.get('sessionStorage', 'focus-left') || '';
   const fcData = () => (game && game.focus && game.focus.p && (game.focus.p !== 'game' || GAME_BY[game.focus.g])) ? game.focus : null;
@@ -1527,6 +1540,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   function focusHtml(f){
     if(f.p === 'game') return BARS + gameHtml(f) + BARS;
     if(f.p === 'draw') return BARS + drawHtml(f) + BARS;
+    if(f.p === 'gift') return BARS + '<div class="fc-page fc-gift"><h2>交換禮物</h2><div class="fg-body"></div></div>' + BARS;
     let page;
     if(f.p === 'banner') page = '<div class="fc-page fc-banner"><div class="st-rays" aria-hidden="true"></div><span class="l s">第二屆</span><span class="l b"><b class="k">洪</b>圖大展</span><span class="l b">前途無<b class="k">梁</b></span><span class="l m">運動會</span></div>';
     else if(f.p === 'grad'){
@@ -1557,7 +1571,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     }
     const key = fcKey(f);
     if(key !== fcShown){
-      fcShown = key; fcLineKey = ''; fcAsk = false; fcHold = false; $focus.classList.remove('hold'); fcClear();
+      fcShown = key; fcLineKey = ''; fgKey = ''; fcAsk = false; fcHold = false; $focus.classList.remove('hold'); fcClear();
       $focus.innerHTML = focusHtml(f); $focus.hidden = false; fcBuiltAt = performance.now(); fitIntro(); fitDraw();
       if(!admin || !document.activeElement || document.activeElement.id !== 'f-focus') $focus.focus({preventScroll: true});   // 主持人正在打字就不搶
       stopShow();
@@ -1567,6 +1581,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     if(fcHold) return;
     fcInert(true);
     if(f.p === 'game') updateTool(f);
+    if(f.p === 'gift') updateGiftFocus();
     if(f.p === 'board'){
       const box = $focus.querySelector('.fc-text'), text = f.x || '';
       if(box.firstChild.textContent !== text){ box.firstChild.textContent = text; box.classList.toggle('empty', !text.trim()); }
@@ -1580,10 +1595,10 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   }
   function playFocusSound(){ if(!fcSound) return; const k = fcSound; fcSound = ''; if(k === 'game') return introSounds(); if(k === 'draw') return drawSounds(); Sfx.play(k === 'grad' ? 'grad' : k === 'banner' ? 'quote' : 'send'); }
   // 投影中有人加減分：先藏起來、切到計分榜演；演完（或被跳過）再拿回來，動畫跟計時都沒停
-  function holdFocus(){
+  function holdFocus(to = 'score'){
     if(fcHold || $focus.hidden) return;
     fcHold = true; $focus.classList.add('hold'); fcInert(false); fcAskShow(false);
-    if(tab !== 'score'){ tab = 'score'; history.replaceState(null, '', '#score'); render(); scrollTo(0, 0); }
+    if(tab !== to){ tab = to; history.replaceState(null, '', '#' + to); render(); scrollTo(0, 0); }
   }
   function releaseFocus(){
     if(!fcHold) return;
@@ -1679,6 +1694,29 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     team: d => write({['players/' + d.id + '/t']: teamOf(d.id) === d.key ? null : d.key})
   });
   WRITES.push('teamAdd', 'team');
+  // 交換禮物投影：還沒公布只寫份數；公布後列句子，揭曉演完的才寫名字
+  let fgKey = '';
+  function updateGiftFocus(){
+    const body = $focus.querySelector('.fg-body'), order = giftIds();
+    if(!body) return;
+    const shown = id => isNamed(id) && !revealQ.includes(id);
+    const key = [opened(), order.length, freshId].concat(order.map(id => (gifts()[id] || '') + (shown(id) ? '|' + nameOf(id) : ''))).join('\n');
+    if(key === fgKey && body.firstChild) return;
+    fgKey = key;
+    body.className = 'fg-body' + (opened() && order.length ? ' fg-list' : '');
+    body.innerHTML = !opened() || !order.length ? '<p class="fg-wait">' + (order.length ? '共 ' + order.length + ' 份' : '等大家寫') + '</p>'
+      : order.map((id, i) => '<li><b>' + (i + 1) + '</b><div><p>' + esc(gifts()[id] || '') + '</p>'
+        + (shown(id) ? '<p class="owner' + (id === freshId ? ' fresh' : '') + '">' + face(id) + '<span>' + esc(nameOf(id)) + '送的</span></p>' : '') + '</div></li>').join('');
+    fitGift();
+  }
+  function fitGift(){
+    const box = $focus.querySelector('.fg-list');
+    if(!box) return;
+    let size = Math.min(innerHeight * .06, innerWidth * .06);
+    box.style.fontSize = size + 'px';
+    while(size > 12 && box.scrollHeight > box.clientHeight + 1){ size *= .92; box.style.fontSize = size + 'px'; }
+  }
+  addEventListener('resize', () => { if($focus.querySelector('.fg-list')) fitGift(); });
   // 隨機分隊投影
   const DR0 = 4, DRS = 1.2, DR_READY = 3.2;   // 先「準備開始隨機分組！」3 秒多，第一個人 4 秒出來，每人間隔 1.2 秒
   const drawIds = f => (f.o || '').split(',').filter(id => (game.players || {})[id] && teamOf(id));
