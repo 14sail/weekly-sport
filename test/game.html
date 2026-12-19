@@ -418,7 +418,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .group.minus .fam img{ animation:m-sad 2700ms ease-in-out 350ms both; }
 /* 遊戲說明：上面線條小動畫，說明一句一句出來，最後停在大大的遊戲名稱與摘要（--end 是說明收掉的時間） */
 .gi{ justify-content:flex-start; gap:2vh; padding-block:var(--space-md); }
-.gi-art{ flex:none; width:min(72vw,40vh); aspect-ratio:200/120; color:var(--color-ink); }
+/* 名稱一直在最上面；小圖先在中間大大地畫，畫完縮到名稱旁邊（位移量由 fitIntro 量好給 --dx --dy --k） */
+.gi-head{ flex:none; display:flex; align-items:center; justify-content:center; gap:var(--space-sm); max-width:100%; }
+.gi{ --aw:min(30vw,22vh); }
+.gi-art{ flex:none; width:var(--aw); aspect-ratio:200/120; color:var(--color-ink); z-index:1; animation:gi-shrink 700ms cubic-bezier(.6,0,.2,1) 2.3s both; }
+@keyframes gi-shrink{ from{ transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--k,1)); } to{ transform:none; } }
 .gi-art svg{ width:100%; height:100%; overflow:visible; fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
 .gi-art .dw{ stroke-dasharray:1 1; stroke-dashoffset:1; animation:gi-draw 700ms ease-out var(--d,0s) both; }   /* 還沒畫之前整條藏起來，不然圓頭會先冒出一個點 */
 .gi-art .hl{ stroke:var(--color-accent-2); }
@@ -440,14 +444,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 @keyframes a-hit{ 0%{ stroke:currentColor; } 55%{ stroke:var(--color-accent); } 85%{ stroke:currentColor; } }
 @keyframes a-wave{ to{ transform:rotate(-50deg); } }
 @keyframes a-wave2{ to{ transform:rotate(55deg); } }
-.gi-lines{ display:flex; flex-direction:column; gap:1.4vh; font-family:var(--font-head); font-weight:900; font-size:min(7.4vw,5.8vh); line-height:1.3; text-align:center; }
-.gi-lines li{ animation:gi-line 520ms cubic-bezier(.2,1.3,.4,1) calc(.6s + var(--i) * 2.4s) both; }
+.gi-lines{ margin-block:auto; display:flex; flex-direction:column; gap:1.4vh; font-family:var(--font-head); font-weight:900; font-size:min(7.4vw,5.8vh); line-height:1.3; text-align:center; }
+.gi-lines li{ animation:gi-line 520ms cubic-bezier(.2,1.3,.4,1) calc(3.1s + var(--i) * 2.4s) both; }
 .gi-lines li:last-child{ color:var(--color-accent-2); }
-.gi-name{ margin-top:auto; font-size:min(calc(88vw / max(var(--fit),2)),16vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) var(--end) both; }
-.gi-art + .gi-lines{ margin-top:auto; }
+.gi-name{ font-size:min(calc((88vw - var(--aw)) / max(var(--fit),2)),14vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) .2s both; }
 /* 分數：每個遊戲畫面都固定在右上角 */
 .fc-page > .gi-pts{ position:absolute; z-index:2; top:var(--space-sm); right:max(var(--space-sm),env(safe-area-inset-right)); max-width:48vw; padding:.25em .6em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-head); font-weight:900; font-size:min(4.4vw,4.2vh); line-height:1.35; text-align:right; white-space:pre-line; }
 .gi .gi-pts{ animation:gi-line 500ms ease-out calc(var(--end) + .6s) both; }
+@media (orientation:landscape){ .gi-name{ font-size:min(calc((52vw - var(--aw)) / max(var(--fit),2)),14vh); } }   /* 右上角有分數牌，名稱別撞到 */
 @media (orientation:portrait){ .gi,.mm{ padding-top:calc(var(--space-md) + min(4.4vw,4.2vh) * 2.7 + 12px); } }
 @keyframes gi-draw{ 0%{ stroke-dashoffset:1; opacity:0; } 1%{ opacity:1; } 100%{ stroke-dashoffset:0; opacity:1; } }
 @keyframes gi-fade{ from{ opacity:0; } }
@@ -1525,7 +1529,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     const key = fcKey(f);
     if(key !== fcShown){
       fcShown = key; fcLineKey = ''; fcAsk = false; fcHold = false; $focus.classList.remove('hold'); fcClear();
-      $focus.innerHTML = focusHtml(f); $focus.hidden = false; fcBuiltAt = performance.now();
+      $focus.innerHTML = focusHtml(f); $focus.hidden = false; fcBuiltAt = performance.now(); fitIntro();
       if(!admin || !document.activeElement || document.activeElement.id !== 'f-focus') $focus.focus({preventScroll: true});   // 主持人正在打字就不搶
       stopShow();
       fcSound = f.p === 'game' ? (f.s && GAME_BY[f.g].tool ? 'send' : 'game') : f.p;
@@ -1701,19 +1705,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比字', '三分鐘內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
   ];
   const GAME_BY = Object.fromEntries(GAMES.map(g => [g.id, g]));
-  const endS = n => .9 + n * 2.4;   // 說明一句一句出完、遊戲名稱砸下來的時間（秒）
+  const endS = n => 3.1 + n * 2.4;   // 說明一句一句出完的時間（秒），之後分數牌才出來
   function introHtml(g){
-    return '<div class="fc-page gi" style="--end:' + endS(g.lines.length) + 's"><div class="gi-art" aria-hidden="true"><svg viewBox="0 0 200 120">' + ART[g.id] + '</svg></div>'
-      + '<ol class="gi-lines">' + g.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol>'
-      + '<h2 class="gi-name" style="--fit:' + fit(g.name) + '">' + esc(g.name) + '</h2>' + ptsHtml(g) + '</div>';
+    return '<div class="fc-page gi" style="--end:' + endS(g.lines.length) + 's"><div class="gi-head"><div class="gi-art" aria-hidden="true"><svg viewBox="0 0 200 120">' + ART[g.id] + '</svg></div>'
+      + '<h2 class="gi-name" style="--fit:' + fit(g.name) + '">' + esc(g.name) + '</h2></div>'
+      + '<ol class="gi-lines">' + g.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol>' + ptsHtml(g) + '</div>';
   }
+  // 量小圖最後的位置，算出一開始要放大、移到畫面中間的量
+  function fitIntro(){
+    const art = $focus.querySelector('.gi-art'), page = art && art.closest('.gi');
+    if(!art) return;
+    art.style.animation = 'none';
+    const a = art.getBoundingClientRect(), p = page.getBoundingClientRect();
+    art.style.animation = '';
+    const k = Math.min(p.width * .72, p.height * .42) / a.width;
+    art.style.setProperty('--k', Math.max(1, k).toFixed(3));
+    art.style.setProperty('--dx', (p.left + p.width / 2 - a.left - a.width / 2).toFixed(1) + 'px');
+    art.style.setProperty('--dy', (p.top + p.height * .5 - a.top - a.height / 2).toFixed(1) + 'px');
+  }
+  addEventListener('resize', () => { if($focus.querySelector('.gi-art')) fitIntro(); });
   const ptsHtml = g => '<p class="gi-pts">' + esc(g.sum) + '</p>';
   let fcTimers = [], fcBuiltAt = 0;
   function introSounds(){
     const g = GAME_BY[(fcData() || {}).g];
     if(!g) return;
     const past = performance.now() - fcBuiltAt;
-    g.lines.map((_, i) => [600 + i * 2400, 'line']).concat([[endS(g.lines.length) * 1000 + 250, 'title']]).forEach(([ms, s]) => {
+    [[200, 'title']].concat(g.lines.map((_, i) => [3100 + i * 2400, 'line'])).forEach(([ms, s]) => {
       if(ms - past > -150) fcTimers.push(setTimeout(() => { if(!fcHold) Sfx.play(s); }, Math.max(0, ms - past)));
     });
   }
