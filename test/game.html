@@ -712,6 +712,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       const src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = bufs[name]; src.playbackRate.value = rate || 1; g.gain.value = vol;
       src.connect(g); g.connect(dry); src.start(now(at), off || 0);
+      g.src = src;
       return g;
     }
     // 真的錄音版。每個先講好要哪幾段錄音，缺一段就整個改用 synth
@@ -737,12 +738,14 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       }],
       // 進場墊底的交響進行曲（Mixkit〈Welcome to The Games〉）：一路墊著當主角，全員到齊時放大，最後自己收掉
             // 圖片沒載完時每個人會多等，所以放大、收尾不先排好，等畫面真的到全員到齊再呼叫 marchEnd
-      march: [['march'], () => { marchG = smp('march', 0, .42); }],
+      // 人多或圖片載得慢時進場會比 42 秒的配樂長，所以循環播，到全員到齊才收掉
+      march: [['march'], () => { marchG = smp('march', 0, .42); marchG.src.loop = true; }],
       marchEnd: [['march'], () => {
         const g = marchG, t = now(0); marchG = null;
         if(!g) return;
         g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.42, t); g.gain.linearRampToValueAtTime(.55, t + .3);
         g.gain.setValueAtTime(.55, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 4.8);
+        try{ g.src.stop(t + 5); }catch(e){}
       }],
       minus: [['fail'], () => smp('fail', 0, .8)],
       // 名次一格一格走：往上鼓越敲越高、往下越敲越低
@@ -780,7 +783,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
         try{ const r = real[name]; if(r && r[0].every(n => bufs[n])) r[1](...args); else synth[name](...args); }catch(e){ console.warn('sfx', e); }
       },
       // 演到一半被切掉時，聲音也收掉
-      stop(){ if(!ctx) return; const old = [bus, dry]; try{ old.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.03)); setTimeout(() => old.forEach(g => g.disconnect()), 300); newBus(); }catch(e){} }
+      stop(){ if(!ctx) return; if(marchG){ try{ marchG.src.stop(); }catch(e){} marchG = null; } const old = [bus, dry]; try{ old.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.03)); setTimeout(() => old.forEach(g => g.disconnect()), 300); newBus(); }catch(e){} }
     };
   })();
 
@@ -1928,6 +1931,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     const m = mime(), st = mState(m), r = mRound(m), tm = mTeam(m), busyNow = st === 'cd' || st === 'run';
     if(drafts.bank === undefined) drafts.bank = m.extra || '';
     let h = '<div class="gm"><h3>' + roundName(r) + '</h3><div class="seg">' + TEAMS.map(k => '<button class="btn tm-' + k + '" data-act="mmTeam" data-key="' + k + '" aria-pressed="' + (tm === k) + '"' + (busyNow ? ' disabled' : '') + '>' + esc(teamName(k)) + '</button>').join('') + '</div>';
+    h += '<div class="acts">' + askBtn('mmRoundRedo', '這回合重來', '確定重來') + askBtn('mmReset', '全部刷新', '確定全部刷新') + '</div>';
     if(st === 'idle') h += '<div class="acts"><button class="btn go big-go" data-act="mmStart">開始 ' + clock(mMs(m)) + '</button></div>';
     if(!busyNow){
       if(drafts.mlen === undefined) drafts.mlen = '';
@@ -1937,7 +1941,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     else if(st === 'end') h += '<div class="mm-host"><p class="t">時間到</p><p class="q">答對 ' + (m.n || 0) + ' 題</p></div><div class="acts"><button class="btn go" data-act="mmNext">好，換' + esc(teamName(tm === 'a' ? 'b' : 'a')) + '</button>' + askBtn('mmRedo', '這隊重來', '確定重來') + '</div>';
     else h += '<div class="mm-host"><p class="t" id="mm-host-time">' + (st === 'cd' ? '準備' : clock(mLeft(m))) + '</p><p class="q">' + esc(m.cur || '') + '</p><p>答對 ' + (m.n || 0) + '・Pass ' + (m.p || 0) + '</p></div>'
       + '<button class="btn go big-go" data-act="mmRight"' + (st === 'run' ? '' : ' disabled') + '>答對・下一題</button><div class="acts"><button class="btn" data-act="mmPass"' + (st === 'run' ? '' : ' disabled') + '>Pass</button>' + askBtn('mmEnd', '提早結束', '確定結束') + '</div>';
-    return h + mTable(m) + '<div class="acts"><button class="btn" data-act="mmRound" data-d="-1"' + (r <= 1 || busyNow ? ' disabled' : '') + '>上一回合</button><button class="btn" data-act="mmRound" data-d="1"' + (busyNow ? ' disabled' : '') + '>' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button>' + askBtn('mmReset', '全部刷新', '確定全部刷新') + '</div>'
+    return h + mTable(m) + '<div class="acts"><button class="btn" data-act="mmRound" data-d="-1"' + (r <= 1 || busyNow ? ' disabled' : '') + '>上一回合</button><button class="btn" data-act="mmRound" data-d="1"' + (busyNow ? ' disabled' : '') + '>' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button></div>'
       + '<form data-form="mmBank"><label class="fld fc-sub"><span>自己加題目 <span class="soft small">現在共 ' + mBank().length + ' 題</span></span><textarea id="f-bank" data-draft="bank" maxlength="3000" placeholder="用空白或換行隔開"></textarea></label><div class="acts"><button class="btn">存題目</button></div></form></div>';
   }
   const HOSTS = {rice: riceHost, bottle: bottleHost, mime: mimeHost};
@@ -1969,6 +1973,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   Object.assign(sure, {
     rcClear(){ ['qa', 'qb', 'ma', 'mb'].forEach(k => { delete drafts['rc' + k]; }); return write({'play/rice': null}, '已清空'); },
     mmEnd: () => mimeTx(m => m.st && !m.en ? {...m, en: sNow()} : undefined),
+    mmRoundRedo: () => mimeTx(m => { const res = {...(m.res || {})}, r = mRound(m); delete res[r + 'a']; delete res[r + 'b']; return {...m, res, st: 0, en: null, tm: 'a'}; }),   // 這回合兩隊的成績都清掉，從第一隊重比
     mmReset: () => mimeTx(m => { const keep = {}; if(m.extra) keep.extra = m.extra; if(m.len) keep.len = m.len; return keep; }),   // 回合、比數、題目順序全部重來；自己加的題目和時間留著
     mmRedo: () => mimeTx(m => { const res = {...(m.res || {})}; delete res[mRound(m) + mTeam(m)]; return {...m, res, st: 0, en: null}; })
   });
