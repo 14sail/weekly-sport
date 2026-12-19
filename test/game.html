@@ -1704,9 +1704,9 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   const GAMES = [
     {id: 'ox', name: 'OOXX', lines: ['兩隊各拿三個圈或叉', '擊掌之後，換下一個人出動', '放上去，或移動自己隊的', '先連成一條線的隊伍獲勝！'], sum: '連線的隊伍每人 +100\n連線的那一位再 +50'},
     {id: 'rice', name: '米有那麼簡單', tool: true, lines: ['幫對手出題：要裝幾克的米', '到四周找能裝米的容器', '憑手感，把米裝到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100'},
-    {id: 'bottle', name: '瓶步青雲', tool: true, lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '每人三次機會'},
+    {id: 'bottle', name: '瓶步青雲', tool: true, lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: ''},
     {id: 'ball', name: '球球你不要過來', lines: ['每隊派出 2 到 3 人', '圍著圈圈坐在椅子上', '把球踢進別人的椅子底下！', '被進洞的人要扣分'], sum: '被進洞的人 −10\n其他人每人 +50'},
-    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '一字、注音提示牌各一次', 'Pass 也只有一次', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
+    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '一字、注音提示牌各一次', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
   ];
   const GAME_BY = Object.fromEntries(GAMES.map(g => [g.id, g]));
   const endS = n => 3.1 + n * 2.4;   // 說明一句一句出完的時間（秒），之後分數牌才出來
@@ -1728,7 +1728,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     art.style.setProperty('--dy', (p.top + p.height * .5 - a.top - a.height / 2).toFixed(1) + 'px');
   }
   addEventListener('resize', () => { if($focus.querySelector('.gi-art')) fitIntro(); });
-  const ptsHtml = g => '<p class="gi-pts">' + esc(g.sum) + '</p>';
+  const ptsHtml = g => g.sum ? '<p class="gi-pts">' + esc(g.sum) + '</p>' : '';
   let fcTimers = [], fcBuiltAt = 0;
   function introSounds(){
     const g = GAME_BY[(fcData() || {}).g];
@@ -1742,7 +1742,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   // 米有那麼簡單：左右各一隊，題目克數先放上去，公布時秤到的數字跑上來，最接近的那邊亮起來
   const rice = () => plays().rice || {};
   const gram = v => Number.isInteger(v) ? v : null;
-  const riceHtml = () => '<div class="fc-page gt rc">' + TEAMS.map(k => '<div class="rc-half tm-' + k + '" data-k="' + k + '"><p class="rc-team"></p><p class="rc-lab">目標</p><p class="rc-num rc-goal"></p><div class="rc-got"></div></div>').join('') + '</div>';
+  const riceHtml = () => '<div class="fc-page gt rc">' + TEAMS.map(k => '<div class="rc-half tm-' + k + '" data-k="' + k + '"><p class="rc-team"></p><p class="rc-lab">目標</p><p class="rc-num rc-goal"></p><div class="rc-got"><p class="rc-lab">秤到</p><p class="rc-num rc-m"></p><p class="rc-diff"></p><p class="rc-badge"></p></div></div>').join('') + '</div>';
   let rcShown = '';
   function updateRice(){
     const r = rice(), page = $focus.querySelector('.rc');
@@ -1751,11 +1751,13 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       const half = page.querySelector('[data-k="' + k + '"]'), q = gram(r['q' + k]);
       half.querySelector('.rc-team').textContent = teamName(k);
       half.querySelector('.rc-goal').innerHTML = q === null ? '？' : q + '<small>克</small>';
+      const mm = gram(r['m' + k]);
+      half.querySelector('.rc-m').innerHTML = mm === null ? '？' : mm + '<small>克</small>';   // 秤到的克數打進來就顯示
     });
     const key = r.open ? [r.qa, r.qb, r.ma, r.mb].join(',') : '';
     if(key === rcShown) return;
     rcShown = key;
-    page.querySelectorAll('.rc-got').forEach(el => { el.innerHTML = ''; });
+    page.querySelectorAll('.rc-diff,.rc-badge').forEach(el => { el.innerHTML = ''; });
     page.querySelectorAll('.rc-half').forEach(el => el.classList.remove('won'));
     if(key) riceReveal(r, page, key);
   }
@@ -1763,14 +1765,14 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     const ok = k => gram(r['q' + k]) !== null && gram(r['m' + k]) !== null;
     const gap = k => ok(k) ? Math.abs(r['m' + k] - r['q' + k]) : Infinity, best = Math.min(gap('a'), gap('b'));
     const half = k => page.querySelector('[data-k="' + k + '"]');
-    TEAMS.forEach(k => { half(k).querySelector('.rc-got').innerHTML = '<p class="rc-lab">秤到</p><p class="rc-num"><span>0</span><small>克</small></p><p class="rc-diff"></p><p class="rc-badge"></p>'; });
-    if(!fcHold) Sfx.play('suspense', 1.8);
-    const t0 = performance.now(), dur = calm.matches ? 1 : 1800;
+    // 差距慢慢算：數字從 0 往上跑，大約 4 秒，配鼓聲滾到最後才揭曉
+    if(!fcHold) Sfx.play('suspense', 4);
+    const t0 = performance.now(), dur = calm.matches ? 1 : 4000;
     await new Promise(done => {
       const step = () => {
         if(rcShown !== my || !page.isConnected) return done();
-        const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        TEAMS.forEach(t => { half(t).querySelector('.rc-num span').textContent = ok(t) ? Math.round(r['m' + t] * e) : '？'; });
+        const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 2);
+        TEAMS.forEach(t => { if(ok(t)) half(t).querySelector('.rc-diff').textContent = '差 ' + Math.round(gap(t) * e) + ' 克'; });
         if(k < 1) requestAnimationFrame(step); else done();
       };
       step();
@@ -1865,15 +1867,19 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     if(!page) return;
     const m = mime(), st = mState(m), r = mRound(m), tm = mTeam(m), res = m.res || {};
     const a = res[r + 'a'], b = res[r + 'b'], both = a !== undefined && b !== undefined;
-    const top = '<span>' + roundName(r) + '</span>' + (st === 'idle' && both ? '' : '<span class="mm-chip tm-' + tm + '">' + esc(teamName(tm)) + '</span>');   // 兩隊都比完就不標輪到誰
+    // 第二隊時間到：先「時間到」停一下，再直接公布這回合誰贏
+    const other = tm === 'a' ? 'b' : 'a', mine = {...res, [r + tm]: m.n || 0};
+    const win = st === 'end' && res[r + other] !== undefined && sNow() - (m.en || m.st + CD_MS + mMs(m)) > 2500;
+    const sayWin = (x, y) => '<p class="mm-say">' + (x === y ? '平手！' : esc(teamName(x > y ? 'a' : 'b')) + ' 贏！') + '</p>';
+    const top = '<span>' + roundName(r) + '</span>' + ((st === 'idle' && both) || win ? '' : '<span class="mm-chip tm-' + tm + '">' + esc(teamName(tm)) + '</span>');   // 兩隊都比完就不標輪到誰
     const $top = page.querySelector('.mm-top');
     if($top.innerHTML !== top) $top.innerHTML = top;
     const digit = st === 'cd' ? Math.ceil((CD_MS - (sNow() - m.st)) / 1000) : 0;
-    const key = st === 'idle' ? 'idle:' + r + tm + JSON.stringify(res) + teamName('a') + teamName('b') : st === 'cd' ? 'cd:' + digit : st === 'run' ? 'run:' + m.cur + ':' + (m.n || 0) : 'end:' + (m.n || 0);
+    const key = win ? 'win:' + r + JSON.stringify(mine) : st === 'idle' ? 'idle:' + r + tm + JSON.stringify(res) + teamName('a') + teamName('b') : st === 'cd' ? 'cd:' + digit : st === 'run' ? 'run:' + m.cur + ':' + (m.n || 0) : 'end:' + (m.n || 0);
     const main = page.querySelector('.mm-main'), was = mmView, prev = mmLast;
     if(key !== mmView){
       mmView = key;
-      main.innerHTML = st === 'idle' ? (both ? '<p class="mm-say">' + (a === b ? '平手！' : esc(teamName(a > b ? 'a' : 'b')) + ' 贏！') + '</p>' : '<p class="mm-say"><span class="mm-chip tm-' + tm + '">' + esc(teamName(tm)) + '</span></p><p class="mm-n">準備好了嗎？</p>') + mTable(m)
+      main.innerHTML = win ? sayWin(mine[r + 'a'], mine[r + 'b']) + mTable({...m, res: mine}) : st === 'idle' ? (both ? sayWin(a, b) : '<p class="mm-say"><span class="mm-chip tm-' + tm + '">' + esc(teamName(tm)) + '</span></p><p class="mm-n">準備好了嗎？</p>') + mTable(m)
         : st === 'cd' ? '<p class="mm-big">' + digit + '</p>'
         : st === 'run' ? '<p class="mm-time"></p><p class="mm-q" style="--fit:' + fit(m.cur || '') + '">' + esc(m.cur || '') + '</p><p class="mm-n">答對 <b>' + (m.n || 0) + '</b></p>'
         : '<p class="mm-say">時間到！</p><p class="mm-n">答對 <b>' + (m.n || 0) + '</b> 題</p>';
@@ -1890,9 +1896,10 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
         if(sec !== prev.sec && sec <= 10 && sec > 0) Sfx.play('tick', sec <= 3);
       }
       else if(st === 'end' && prev.st === 'run') Sfx.play('timeup');
-      else if(st === 'idle' && both && key !== was && prev.st !== 'idle') Sfx.play('reveal');
+      else if(win && !prev.win) Sfx.play('reveal');
+      else if(st === 'idle' && both && key !== was && prev.st !== 'idle' && !prev.win) Sfx.play('reveal');
     }
-    mmLast = {st, n: m.n || 0, p: m.p || 0, sec};
+    mmLast = {st, n: m.n || 0, p: m.p || 0, sec, win};
   }
   const TOOLS = {rice: [riceHtml, updateRice], bottle: [bottleHtml, updateBottle], mime: [mimeHtml, updateMime]};
   function fcClear(){ fcTimers.forEach(clearTimeout); fcTimers = []; rcShown = ''; btWho = null; btSpin = null; mmView = ''; mmLast = null; }
@@ -1930,7 +1937,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     else if(st === 'end') h += '<div class="mm-host"><p class="t">時間到</p><p class="q">答對 ' + (m.n || 0) + ' 題</p></div><div class="acts"><button class="btn go" data-act="mmNext">好，換' + esc(teamName(tm === 'a' ? 'b' : 'a')) + '</button>' + askBtn('mmRedo', '這隊重來', '確定重來') + '</div>';
     else h += '<div class="mm-host"><p class="t" id="mm-host-time">' + (st === 'cd' ? '準備' : clock(mLeft(m))) + '</p><p class="q">' + esc(m.cur || '') + '</p><p>答對 ' + (m.n || 0) + '・Pass ' + (m.p || 0) + '</p></div>'
       + '<button class="btn go big-go" data-act="mmRight"' + (st === 'run' ? '' : ' disabled') + '>答對・下一題</button><div class="acts"><button class="btn" data-act="mmPass"' + (st === 'run' ? '' : ' disabled') + '>Pass</button>' + askBtn('mmEnd', '提早結束', '確定結束') + '</div>';
-    return h + mTable(m) + '<div class="acts"><button class="btn" data-act="mmRound" data-d="-1"' + (r <= 1 || busyNow ? ' disabled' : '') + '>上一回合</button><button class="btn" data-act="mmRound" data-d="1"' + (busyNow ? ' disabled' : '') + '>' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button></div>'
+    return h + mTable(m) + '<div class="acts"><button class="btn" data-act="mmRound" data-d="-1"' + (r <= 1 || busyNow ? ' disabled' : '') + '>上一回合</button><button class="btn" data-act="mmRound" data-d="1"' + (busyNow ? ' disabled' : '') + '>' + (r >= 4 ? '加碼一回合' : '下一回合') + '</button>' + askBtn('mmReset', '全部刷新', '確定全部刷新') + '</div>'
       + '<form data-form="mmBank"><label class="fld fc-sub"><span>自己加題目 <span class="soft small">現在共 ' + mBank().length + ' 題</span></span><textarea id="f-bank" data-draft="bank" maxlength="3000" placeholder="用空白或換行隔開"></textarea></label><div class="acts"><button class="btn">存題目</button></div></form></div>';
   }
   const HOSTS = {rice: riceHost, bottle: bottleHost, mime: mimeHost};
@@ -1962,6 +1969,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   Object.assign(sure, {
     rcClear(){ ['qa', 'qb', 'ma', 'mb'].forEach(k => { delete drafts['rc' + k]; }); return write({'play/rice': null}, '已清空'); },
     mmEnd: () => mimeTx(m => m.st && !m.en ? {...m, en: sNow()} : undefined),
+    mmReset: () => mimeTx(m => { const keep = {}; if(m.extra) keep.extra = m.extra; if(m.len) keep.len = m.len; return keep; }),   // 回合、比數、題目順序全部重來；自己加的題目和時間留著
     mmRedo: () => mimeTx(m => { const res = {...(m.res || {})}; delete res[mRound(m) + mTeam(m)]; return {...m, res, st: 0, en: null}; })
   });
   Object.assign(form, {
