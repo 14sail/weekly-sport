@@ -179,6 +179,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .multi{ padding:var(--space-md); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); }
 .picks{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-xs); margin-top:var(--space-xs); }
 .picks .btn{ --face:32px; justify-content:flex-start; gap:4px; min-height:52px; padding-inline:4px; white-space:normal; overflow-wrap:anywhere; text-align:left; font-size:var(--text-sm); }
+.picks.len .btn{ justify-content:center; text-align:center; font-family:var(--font-figure); font-size:var(--text-md); }
 .picks .btn[aria-pressed=true]{ background:var(--color-accent-2); color:var(--color-accent-ink); border-color:var(--color-accent-2); }
 .seg{ display:flex; gap:var(--space-xs); }
 .seg .btn{ min-width:64px; max-width:34vw; overflow:hidden; text-overflow:ellipsis; }
@@ -450,11 +451,10 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .gi-lines li{ animation:gi-line 520ms cubic-bezier(.2,1.3,.4,1) calc(3.1s + var(--i) * 2.4s) both; }
 .gi-lines li:last-child{ color:var(--color-accent-2); }
 .gi-name{ font-size:min(calc((88vw - var(--aw)) / max(var(--fit),2)),14vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) .2s both; }
-/* 分數：每個遊戲畫面都固定在右上角 */
-.fc-page > .gi-pts{ position:absolute; z-index:2; top:var(--space-sm); right:max(var(--space-sm),env(safe-area-inset-right)); max-width:48vw; padding:.25em .6em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-head); font-weight:900; font-size:min(4.4vw,4.2vh); line-height:1.35; text-align:right; white-space:pre-line; }
+/* 分數：每個遊戲畫面都固定在右下角（秤米開始後不放） */
+.fc-page > .gi-pts{ position:absolute; z-index:2; bottom:var(--space-sm); right:max(var(--space-sm),env(safe-area-inset-right)); max-width:48vw; padding:.25em .6em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-head); font-weight:900; font-size:min(4.4vw,4.2vh); line-height:1.35; text-align:right; white-space:pre-line; }
 .gi .gi-pts{ animation:gi-line 500ms ease-out calc(var(--end) + .6s) both; }
-@media (orientation:landscape){ .gi-name{ font-size:min(calc((52vw - var(--aw)) / max(var(--fit),2)),14vh); } }   /* 右上角有分數牌，名稱別撞到 */
-@media (orientation:portrait){ .gi,.mm{ padding-top:calc(var(--space-md) + min(4.4vw,4.2vh) * 2.7 + 12px); } }
+.gi,.mm{ padding-bottom:calc(var(--space-md) + min(4.4vw,4.2vh) * 2.7 + 12px); }   /* 右下角分數牌的位置先讓出來 */
 @keyframes gi-draw{ 0%{ stroke-dashoffset:1; opacity:0; } 1%{ opacity:1; } 100%{ stroke-dashoffset:0; opacity:1; } }
 @keyframes gi-fade{ from{ opacity:0; } }
 @keyframes gi-line{ from{ opacity:0; transform:translateY(40%) scale(.9); } }
@@ -1493,9 +1493,9 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     return '<section class="fc-panel"><div class="head"><h2>投影</h2><span class="soft small">' + (f ? '大家在看：' + esc(seen) : '沒開') + '</span></div>'
       + (f ? '<div class="acts" style="margin-top:0"><button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束投影</button></div>' : '')
       + '<p class="fc-sub">遊戲</p><div class="acts fc-pages" style="margin-top:var(--space-xs)">' + GAMES.map(x => '<button class="btn" data-act="fcGame" data-id="' + x.id + '" aria-pressed="' + (!!g && g.id === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>'
+      + (g ? '<div class="acts">' + (g.tool && !f.s ? '<button class="btn go" data-act="fcStep" data-d="1">開始</button>' : '') + '<button class="btn" data-act="fcGame" data-id="' + g.id + '">重播說明</button></div>' + (g.tool ? HOSTS[g.id]() : '') : '')
       + '<p class="fc-sub">其他畫面</p><div class="acts fc-pages" style="margin-top:var(--space-xs)">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
-      + (g ? '<div class="acts">' + (g.tool && !f.s ? '<button class="btn go" data-act="fcStep" data-d="1">開始</button>' : '') + '<button class="btn" data-act="fcGame" data-id="' + g.id + '">重播說明</button></div>' + (g.tool ? HOSTS[g.id]() : '')
-        : '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
+      + (g ? '' : '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
           + '<label class="check"><input type="checkbox" id="f-line"' + (line ? ' checked' : '') + '>下面排排站</label>')
       + '</section>';
   }
@@ -1706,7 +1706,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     {id: 'rice', name: '米有那麼簡單', tool: true, lines: ['幫對手出題：要裝幾克的米', '到四周找能裝米的容器', '憑手感，把米裝到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100'},
     {id: 'bottle', name: '瓶步青雲', tool: true, lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '每人三次機會'},
     {id: 'ball', name: '球球你不要過來', lines: ['每隊派出 2 到 3 人', '圍著圈圈坐在椅子上', '把球踢進別人的椅子底下！', '被進洞的人要扣分'], sum: '被進洞的人 −10\n其他人每人 +50'},
-    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比字', '三分鐘內，猜對越多越好', '可以舉提示牌：一字、注音', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
+    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '一字、注音提示牌各一次', 'Pass 也只有一次', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
   ];
   const GAME_BY = Object.fromEntries(GAMES.map(g => [g.id, g]));
   const endS = n => 3.1 + n * 2.4;   // 說明一句一句出完的時間（秒），之後分數牌才出來
@@ -1828,13 +1828,14 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     if(anim && !fcHold) Sfx.play('land');
   }
 
-  // 手忙腳亂：3、2、1 開始，3 分鐘；主持人按「答對・下一題」或「Pass」，題目從題庫隨機出、整場不重複
-  const MIME_MS = 180000, CD_MS = 3000;
+  // 手忙腳亂：3、2、1 開始，預設 3 分鐘（主持人可改）；主持人按「答對・下一題」或「Pass」，題目從題庫隨機出、整場不重複
+  const CD_MS = 3000, LENS = [60, 90, 120, 180, 300];
+  const mMs = m => (m.len || 180) * 1000;   // 一回合幾秒，主持人可以改，預設 3 分鐘
   const BANK = '珍奶 雞排 肉圓 蛋餅 飯糰 油條 豆花 剉冰 芒果 鳳梨 西瓜 香蕉 芭樂 蓮霧 榴槤 荔枝 橘子 檸檬 椰子 葡萄 草莓 蘋果 番茄 玉米 地瓜 茄子 苦瓜 辣椒 洋蔥 豆腐 雞蛋 泡麵 便當 水餃 鍋貼 包子 饅頭 湯圓 粽子 月餅 麻糬 火鍋 烤肉 壽司 拉麵 披薩 漢堡 薯條 熱狗 牛排 炸雞 蛋糕 布丁 冰棒 可樂 咖啡 啤酒 紅酒 奶茶 果汁 牛奶 檳榔 香腸 甘蔗 臭豆腐 鹹酥雞 滷肉飯 爆米花 棉花糖 巧克力 牙刷 牙膏 毛巾 肥皂 梳子 鏡子 拖鞋 雨傘 雨衣 鑰匙 錢包 口罩 眼鏡 手錶 戒指 項鍊 耳環 帽子 圍巾 手套 襪子 皮帶 拉鍊 剪刀 膠帶 電池 蠟燭 掃把 拖把 筷子 湯匙 叉子 吸管 菜刀 鍋子 奶瓶 枕頭 棉被 鬧鐘 水壺 雨鞋 內衣 泳衣 假髮 口紅 香水 面膜 馬桶 沙發 搖椅 樓梯 電梯 安全帽 悠遊卡 高跟鞋 猴子 大象 獅子 老虎 斑馬 河馬 犀牛 袋鼠 熊貓 企鵝 駱駝 狐狸 松鼠 兔子 刺蝟 蝙蝠 浣熊 柴犬 貓咪 倉鼠 水獺 海豚 鯨魚 鯊魚 章魚 螃蟹 龍蝦 水母 海星 海馬 烏龜 鱷魚 蜥蜴 青蛙 老鷹 孔雀 鴕鳥 鸚鵡 蚊子 蟑螂 螞蟻 蝴蝶 蜜蜂 蜘蛛 蝸牛 公雞 母雞 鴨子 天鵝 小豬 乳牛 綿羊 山羊 恐龍 猩猩 樹懶 金魚 無尾熊 長頸鹿 貓頭鷹 螢火蟲 眼鏡蛇 醫生 牙醫 警察 老師 校長 司機 機長 空姐 廚師 農夫 漁夫 工人 郵差 店員 保全 律師 法官 記者 主播 網紅 歌手 演員 導演 畫家 小丑 道士 和尚 新郎 新娘 孕婦 嬰兒 老人 小偷 海盜 忍者 殭屍 公主 王子 國王 皇后 巫婆 天使 惡魔 超人 舞者 媽祖 消防員 魔術師 太空人 吸血鬼 蜘蛛人 美人魚 啦啦隊 聖誕老人 捷運 高鐵 火車 公車 機車 滑板 警車 飛機 纜車 輪船 火箭 飛碟 醫院 學校 超商 夜市 市場 公園 泳池 海邊 溫泉 飯店 廟宇 教堂 墓地 車站 機場 廁所 腳踏車 計程車 救護車 垃圾車 直升機 熱氣球 電影院 動物園 摩天輪 雲霄飛車 籃球 棒球 足球 排球 羽球 網球 桌球 游泳 潛水 衝浪 划船 釣魚 跑步 跳高 跳遠 接力 舉重 拳擊 摔角 射箭 體操 瑜伽 溜冰 滑雪 爬山 露營 唱歌 跳舞 彈琴 吉他 打鼓 麻將 象棋 撲克 骰子 陀螺 扯鈴 跳繩 飛盤 風箏 拔河 相撲 跳水 騎馬 賽車 鬥牛 跳傘 保齡球 躲避球 伏地挺身 高空彈跳 刷牙 洗澡 洗頭 化妝 打呼 放屁 抓癢 撒嬌 吵架 求婚 接吻 擁抱 握手 鞠躬 敬禮 自拍 直播 追劇 購物 殺價 搶劫 開車 停車 塞車 迷路 減肥 失眠 宿醉 暈車 便秘 懷孕 生產 擲筊 拜拜 收驚 算命 拍照 點餐 結帳 排隊 搭訕 告白 分手 偷看 偷吃 打針 吃藥 洗碗 拖地 餵奶 爬樹 遛狗 撐傘 淋雨 抽筋 扭傷 骨折 發燒 咳嗽 蛀牙 近視 打嗝 發呆 跌倒 打掃 踩到屎 挖鼻孔 打噴嚏 打哈欠 敷面膜 打電動 滑手機 夾娃娃 刮刮樂 換尿布 流鼻血 打蚊子 抓蟑螂 吹泡泡 電鍋 冰箱 冷氣 電扇 電視 烤箱 熨斗 檯燈 手機 平板 筆電 鍵盤 滑鼠 耳機 喇叭 相機 插頭 電話 門鈴 洗衣機 吸塵器 微波爐 麥克風 遙控器 電蚊拍 太陽 月亮 星星 彩虹 閃電 打雷 颱風 地震 海嘯 下雨 下雪 冰雹 火山 瀑布 沙漠 森林 玫瑰 荷花 竹子 過年 紅包 鞭炮 舞龍 舞獅 燈籠 龍舟 中秋 聖誕 煙火 雪人 天燈 婚禮 生日 畢業 廟會 仙人掌 龍捲風 電音三太子 鉛筆 圓規 膠水 書包 課本 考卷 黑板 粉筆 罰站 舉手 睡覺 作弊 氣球 皇冠 寶劍 盾牌 弓箭 炸彈 磁鐵 沙漏 撲滿 發票 樂透 泡泡 鈔票 地圖 魔杖 望遠鏡'.split(' ');
   const mime = () => plays().mime || {};
   const mRound = m => m.r || 1, mTeam = m => m.tm === 'b' ? 'b' : 'a';
-  function mState(m){ if(!m.st) return 'idle'; const t = sNow() - m.st; return t < CD_MS ? 'cd' : m.en || t >= CD_MS + MIME_MS ? 'end' : 'run'; }
-  const mLeft = m => Math.max(0, CD_MS + MIME_MS - (sNow() - m.st));
+  function mState(m){ if(!m.st) return 'idle'; const t = sNow() - m.st; return t < CD_MS ? 'cd' : m.en || t >= CD_MS + mMs(m) ? 'end' : 'run'; }
+  const mLeft = m => Math.max(0, CD_MS + mMs(m) - (sNow() - m.st));
   const clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const roundName = r => r <= 4 ? '第' + cn(r) + '回合' : '加碼' + (r > 5 ? cn(r - 4) : '') + '回合';
   const mBank = () => [...new Set(BANK.concat((mime().extra || '').split(/[\s,，、]+/).filter(Boolean)))];
@@ -1895,7 +1896,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   }
   const TOOLS = {rice: [riceHtml, updateRice], bottle: [bottleHtml, updateBottle], mime: [mimeHtml, updateMime]};
   function fcClear(){ fcTimers.forEach(clearTimeout); fcTimers = []; rcShown = ''; btWho = null; btSpin = null; mmView = ''; mmLast = null; }
-  function gameHtml(f){ const g = GAME_BY[f.g]; return f.s && g.tool ? TOOLS[g.id][0]().replace(/<\/div>$/, ptsHtml(g) + '</div>') : introHtml(g); }
+  function gameHtml(f){ const g = GAME_BY[f.g]; return f.s && g.tool ? (g.id === 'rice' ? TOOLS[g.id][0]() : TOOLS[g.id][0]().replace(/<\/div>$/, ptsHtml(g) + '</div>')) : introHtml(g); }
   function updateTool(f){ const g = GAME_BY[f.g]; if(g && f.s && g.tool) TOOLS[g.id][1](); }
 
   // 主持人面板裡各遊戲的控制
@@ -1920,7 +1921,12 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     const m = mime(), st = mState(m), r = mRound(m), tm = mTeam(m), busyNow = st === 'cd' || st === 'run';
     if(drafts.bank === undefined) drafts.bank = m.extra || '';
     let h = '<div class="gm"><h3>' + roundName(r) + '</h3><div class="seg">' + TEAMS.map(k => '<button class="btn tm-' + k + '" data-act="mmTeam" data-key="' + k + '" aria-pressed="' + (tm === k) + '"' + (busyNow ? ' disabled' : '') + '>' + esc(teamName(k)) + '</button>').join('') + '</div>';
-    if(st === 'idle') h += '<div class="acts"><button class="btn go big-go" data-act="mmStart">開始 3 分鐘</button></div>';
+    if(st === 'idle') h += '<div class="acts"><button class="btn go big-go" data-act="mmStart">開始 ' + clock(mMs(m)) + '</button></div>';
+    if(!busyNow){
+      if(drafts.mlen === undefined) drafts.mlen = '';
+      h += '<p class="fc-sub">時間</p><div class="picks len">' + LENS.map(v => '<button class="btn" data-act="mmLen" data-d="' + v + '" aria-pressed="' + (mMs(m) === v * 1000) + '">' + clock(v * 1000) + '</button>').join('') + '</div>'
+        + '<form class="inline" data-form="mmLen" style="margin-top:var(--space-xs)"><input id="f-mlen" data-draft="mlen" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="自訂秒數" aria-label="自訂秒數"><button class="btn">設定</button></form>';
+    }
     else if(st === 'end') h += '<div class="mm-host"><p class="t">時間到</p><p class="q">答對 ' + (m.n || 0) + ' 題</p></div><div class="acts"><button class="btn go" data-act="mmNext">好，換' + esc(teamName(tm === 'a' ? 'b' : 'a')) + '</button>' + askBtn('mmRedo', '這隊重來', '確定重來') + '</div>';
     else h += '<div class="mm-host"><p class="t" id="mm-host-time">' + (st === 'cd' ? '準備' : clock(mLeft(m))) + '</p><p class="q">' + esc(m.cur || '') + '</p><p>答對 ' + (m.n || 0) + '・Pass ' + (m.p || 0) + '</p></div>'
       + '<button class="btn go big-go" data-act="mmRight"' + (st === 'run' ? '' : ' disabled') + '>答對・下一題</button><div class="acts"><button class="btn" data-act="mmPass"' + (st === 'run' ? '' : ' disabled') + '>Pass</button>' + askBtn('mmEnd', '提早結束', '確定結束') + '</div>';
@@ -1948,9 +1954,10 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     mmRight: () => mimeTx(m => mState(m) === 'run' ? {...m, ...nextQ(m), n: (m.n || 0) + 1} : undefined),
     mmPass: () => mimeTx(m => mState(m) === 'run' ? {...m, ...nextQ(m), p: (m.p || 0) + 1} : undefined),
     mmNext: () => mimeTx(m => mState(m) === 'end' ? {...withRes(m), st: 0, en: null, tm: mTeam(m) === 'a' ? 'b' : 'a'} : undefined),
+    mmLen: d => mimeTx(m => ['idle', 'end'].includes(mState(m)) ? {...m, len: Number(d.d)} : undefined),
     mmRound: d => mimeTx(m => ['idle', 'end'].includes(mState(m)) ? {...withRes(m), r: Math.max(1, mRound(m) + Number(d.d)), st: 0, en: null, tm: 'a'} : undefined)
   });
-  WRITES.push('fcGame', 'fcStep', 'rcOpen', 'btWho', 'btSpin', 'mmTeam', 'mmStart', 'mmNext', 'mmRound');
+  WRITES.push('fcGame', 'fcStep', 'rcOpen', 'btWho', 'btSpin', 'mmTeam', 'mmStart', 'mmNext', 'mmRound', 'mmLen');
   FAST.push('mmRight', 'mmPass');
   Object.assign(sure, {
     rcClear(){ ['qa', 'qb', 'ma', 'mb'].forEach(k => { delete drafts['rc' + k]; }); return write({'play/rice': null}, '已清空'); },
@@ -1963,6 +1970,12 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       if(v.length < 2){ toast('至少兩樣'); return false; }
       if(v.join(' ').length > 100){ toast('太長了'); return false; }
       await write({'play/bottle/items': v.join(' ')}, '已存');
+    },
+    async mmLen(){
+      const n = num(drafts.mlen);
+      if(!Number.isInteger(n) || n < 10 || n > 900){ toast('請輸入 10 到 900 秒'); return false; }
+      drafts.mlen = '';
+      await act.mmLen({d: n});
     },
     async mmBank(){ await write({'play/mime/extra': (drafts.bank || '').trim().slice(0, 3000)}, '已存題目'); }
   });
