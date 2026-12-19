@@ -1646,6 +1646,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     const inp = k => { if(drafts['team' + k] === undefined) drafts['team' + k] = teamName(k); return '<label class="fld"><span>' + (k === 'a' ? '第一隊' : '第二隊') + '</span><input id="f-team' + k + '" data-draft="team' + k + '" maxlength="10" autocomplete="off"></label>'; };
     return '<section><div class="head"><h2>分隊</h2><span class="soft small">' + TEAMS.map(k => esc(teamName(k)) + ' ' + members(k).length).join('・') + '</span></div>'
       + '<form data-form="teams"><div class="grid2">' + inp('a') + inp('b') + '</div><div class="acts"><button class="btn">存隊名</button></div></form>'
+      + '<div class="acts">' + askBtn('shuffle', '隨機分隊', '確定重分') + '</div>'
       + '<ul class="list">' + list.map(p => '<li class="item">' + face(p.id) + '<span class="who">' + esc(p.n) + '</span><span class="seg">' + TEAMS.map(k => '<button class="btn tm-' + k + '" data-act="team" data-id="' + esc(p.id) + '" data-key="' + k + '" aria-pressed="' + (p.t === k) + '">' + esc(teamName(k)) + '</button>').join('') + '</span></li>').join('') + '</ul></section>';
   }
   Object.assign(act, {
@@ -1656,6 +1657,27 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     team: d => write({['players/' + d.id + '/t']: teamOf(d.id) === d.key ? null : d.key})
   });
   WRITES.push('teamAdd', 'team');
+  // 隨機分隊：這兩組寫死要各自同隊、而且兩組一定分開，其他人真的隨機，兩隊人數補到一樣（單數時多的那隊隨機）
+  const BOUND = [['林寶', '大耳朵寶', '老大寶'], ['彤彤姊', '菜老闆']];
+  function shuffleTeams(){
+    const list = players(), by = n => list.find(p => p.n.trim() === n), pick = () => Math.random() < .5;
+    const flip = pick(), side = [flip ? 'a' : 'b', flip ? 'b' : 'a'], t = {};
+    const missing = BOUND.flat().filter(n => !by(n));
+    BOUND.forEach((g, i) => g.map(by).filter(Boolean).forEach(p => { t[p.id] = side[i]; }));
+    const rest = list.filter(p => !t[p.id]);
+    for(let i = rest.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    const goal = {a: Math.floor(list.length / 2), b: Math.floor(list.length / 2)};
+    if(list.length % 2) goal[pick() ? 'a' : 'b']++;
+    const cnt = k => Object.values(t).filter(x => x === k).length;
+    rest.forEach(p => { t[p.id] = cnt('a') < goal.a ? 'a' : cnt('b') < goal.b ? 'b' : (cnt('a') <= cnt('b') ? 'a' : 'b'); });
+    return {t, missing};
+  }
+  Object.assign(sure, {
+    shuffle(){
+      const {t, missing} = shuffleTeams();
+      return write(Object.fromEntries(Object.entries(t).map(([id, k]) => ['players/' + id + '/t', k])), missing.length ? '已分隊（找不到：' + missing.join('、') + '）' : '已隨機分隊');
+    }
+  });
   Object.assign(form, {
     async teamCustom(){
       const n = num(drafts.tcustom), ids = members(teamCustom).map(p => p.id);
