@@ -117,7 +117,7 @@ svg{ display:block; flex:none; }
 /* 分頁 */
 .tabs{ position:sticky; top:0; z-index:var(--z-stick); background:var(--color-paper); border-bottom:1px solid var(--color-rule); }
 .tabs .wrap{ display:flex; gap:var(--space-xs); }
-.tab{ flex:1; min-height:52px; padding:0 var(--space-sm); background:transparent; border:0; border-bottom:4px solid transparent; color:var(--color-ink-2); font-weight:700; cursor:pointer; }
+.tab{ flex:1; min-height:52px; padding:0 4px; white-space:nowrap; background:transparent; border:0; border-bottom:4px solid transparent; color:var(--color-ink-2); font-weight:700; cursor:pointer; }
 .tab[aria-current]{ border-bottom-color:var(--color-accent); color:var(--color-ink); }
 
 main{ padding-block:var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom)); }
@@ -378,7 +378,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .focus .st-rays{ left:50%; }
 .focus:focus{ outline:none; }
 .fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) max(var(--space-md),env(safe-area-inset-right)) var(--space-lg) max(var(--space-md),env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
-.fc-page > :not(.st-rays):not(.fc-conf):not(.gi-pts){ position:relative; }
+.fc-page > :not(.st-rays):not(.fc-conf):not(.gi-pts):not(.dr-ready){ position:relative; }
 /* 白板：字照多少自動縮放，下面可以排一排小角色 */
 .fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .fc-text span{ display:block; max-width:100%; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -407,6 +407,38 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-ask{ position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:var(--space-md); width:min(320px,86vw); padding:var(--space-lg); background:var(--color-paper-2); color:var(--color-ink); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); box-shadow:0 10px 0 var(--color-shade); cursor:auto; text-align:center; }
 .fc-ask p{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .fc-ask .acts{ justify-content:center; margin-top:0; }
+/* 隨機分隊投影：一個一個先在中間亮相，再滑到自己那一隊（--dx --dy 由 fitDraw 量好） */
+.dr{ justify-content:flex-start; gap:1.6vh; padding:var(--space-md) max(var(--space-md),env(safe-area-inset-right)) var(--space-md) max(var(--space-md),env(safe-area-inset-left)); }
+.dr-ready{ position:absolute; z-index:4; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--font-head); font-weight:900; font-size:min(15vw,14vh); line-height:1.2; color:var(--color-accent-2); text-shadow:5px 5px 0 var(--color-shade); background:var(--color-paper); pointer-events:none; animation:dr-cover 3.2s linear calc(var(--ready) - 3.2s) both; }
+.dr-ready span{ display:block; animation:dr-ready 3.2s ease-in-out calc(var(--ready) - 3.2s) both; }   /* 只有字在晃，底色不動才不會蓋到上下彩條 */
+@keyframes dr-cover{ 0%,92%{ opacity:1; } 100%{ opacity:0; visibility:hidden; } }
+@keyframes dr-ready{ 0%{ opacity:0; transform:scale(.6); } 12%{ opacity:1; transform:scale(1.06); } 20%{ transform:none; } 30%,50%,70%{ transform:scale(1.04) rotate(-1deg); } 40%,60%,80%{ transform:scale(1.04) rotate(1deg); } 90%{ opacity:1; transform:none; } 100%{ opacity:0; transform:scale(1.4); visibility:hidden; } }
+.dr-title{ display:grid; font-size:min(9vw,7vh); line-height:1.15; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
+.dr-title span{ grid-area:1/1; }
+.dr-title .a{ animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) var(--ready) both,dr-out 300ms ease-in var(--end) forwards; }
+.dr-title .b{ animation:intro-pop 480ms cubic-bezier(.2,1.4,.4,1) calc(var(--end) + .2s) both; }
+.dr-cols{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--space-sm); }
+.dr-side{ display:flex; flex-direction:column; gap:1vh; min-height:0; padding:var(--space-sm); border-radius:var(--radius); background:color-mix(in oklab,var(--tc) 38%,var(--color-paper)); }
+.dr-side h3{ font-family:var(--font-head); font-weight:900; font-size:min(6.4vw,5.4vh); text-align:center; }
+.dr-side.done h3{ animation:dr-pulse 700ms ease-out var(--end) both; }   /* 隊名一開始就在，分完跳一下 */
+@keyframes dr-pulse{ 0%,100%{ transform:none; } 45%{ transform:scale(1.3); } }
+.dr-side ol{ display:grid; grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); gap:.8vh var(--space-sm); align-content:start; }
+@media (orientation:landscape){ .dr-side ol{ --cols:2; } }
+.dr-p{ --face:min(10vw,7.6vh); position:relative; z-index:3; justify-self:start; max-width:100%; display:flex; align-items:center; gap:.35em; min-width:0; font-family:var(--font-head); font-weight:900; font-size:min(4.6vw,4.2vh); line-height:1.2; opacity:0; animation:dr-deal 1.3s cubic-bezier(.3,.7,.3,1) var(--d) both; }
+.dr-p span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@keyframes dr-deal{ 0%{ opacity:0; transform:translate(var(--dx,0px),var(--dy,0px)) scale(.4); } 15%,55%{ opacity:1; transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--dk,2.2)); } 100%{ opacity:1; transform:none; } }
+@keyframes dr-out{ to{ opacity:0; transform:scale(.9); } }
+/* 交換禮物投影：句子排成卡片，揭曉過的寫上是誰送的；字大小由 fitGift 量 */
+.fc-gift{ justify-content:flex-start; gap:1.6vh; padding:var(--space-md) max(var(--space-md),env(safe-area-inset-right)) var(--space-md) max(var(--space-md),env(safe-area-inset-left)); }
+.fc-gift h2{ font-size:min(9vw,7vh); line-height:1.15; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
+.fg-body:not(.fg-list){ flex:1; display:flex; width:100%; }
+.fg-wait{ margin:auto; font-family:var(--font-head); font-weight:900; font-size:min(12vw,12vh); line-height:1.2; }
+.fg-list{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-content:center; gap:1.2vh var(--space-sm); overflow:hidden; }
+@media (orientation:landscape){ .fg-list{ --cols:2; } }
+.fg-list li{ display:flex; gap:.5em; align-items:flex-start; padding:.45em .6em; border-radius:var(--radius); background:var(--color-surface); text-align:left; }
+.fg-list li > b{ flex:none; font-family:var(--font-head); font-weight:900; color:var(--color-accent-2); }
+.fg-list p{ margin:0; overflow-wrap:anywhere; }
+.fg-list .owner{ --face:1.8em; margin-top:.2em; }
 /* 主持人的「遊戲」分頁 */
 /* 投影中：主持人自己的畫面四周圍一圈藍框，提醒大家正在看 */
 body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-toast) + 2); border:6px solid var(--color-crt-b); pointer-events:none; }
@@ -524,7 +556,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   .stage .pop-name.one{ font-size:min(calc(42vw / max(var(--fit),2)),25vh); }
 }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; }
-  .intro{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } }
+  .intro{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } .dr-p{ opacity:1; } .dr-ready{ display:none; } }
 </style>
 </head>
 <body>
@@ -1080,12 +1112,13 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   let wasOpen = null, knownNames = null, revealQ = [], revealing = false, freshId = '';
   const isNamed = id => !!((game.state || {}).names || {})[id];
   function trackNames(){
-    const next = giftIds().filter(isNamed), o = opened();
-    if(wasOpen === false && o && tab === 'gift' && !document.hidden && !focusOn()) Sfx.play('open');
+    const next = giftIds().filter(isNamed), o = opened(), f = fcData(), cast = focusOn();
+    if(wasOpen === false && o && !document.hidden && (cast ? f.p === 'gift' && !fcHold : tab === 'gift')) Sfx.play('open');
     wasOpen = o;
-    if(knownNames && opened() && tab === 'gift' && !document.hidden && !focusOn()){
+    // 投影中：主持人自己不跳，大家先切到禮物分頁演揭曉，演完再回投影
+    if(knownNames && opened() && !document.hidden && (cast ? !admin : tab === 'gift')){
       revealQ.push(...next.filter(id => !knownNames.includes(id) && !revealQ.includes(id)));
-      if(revealQ.length && !revealing) playReveal();
+      if(revealQ.length && !revealing){ if(cast) holdFocus('gift'); playReveal(); }
     }
     knownNames = next;
   }
@@ -1116,6 +1149,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       freshId = '';
     }
     revealing = false;
+    releaseFocus();
   }
 
   async function play(){
@@ -1136,7 +1170,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     }
     playing = false;
     settle(); paintBoard();
-    releaseFocus();
+    if(!revealing) releaseFocus();
   }
   async function climb(id, run){
     const info = Object.fromEntries(players().map(p => [p.id, {o: p.o, s: stage.s[p.id] || 0}]));
@@ -1479,7 +1513,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 打擊犯罪, t:換頁的時間, x:白板的字, l:下面要不要排排站}
   // 主持人換頁（t 變了）就把大家拉回來；只改字不拉。主持人自己不會被拉，要投影時按「我也看」
   const $focus = document.getElementById('focus');
-  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '打擊犯罪']];
+  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '打擊犯罪'], ['gift', '交換禮物']];
   let fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
   let fcLeft = store.get('sessionStorage', 'focus-left') || '';
   const fcData = () => (game && game.focus && game.focus.p && (game.focus.p !== 'game' || GAME_BY[game.focus.g])) ? game.focus : null;
@@ -1492,7 +1526,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
   function focusPanel(){
     const f = fcData();
     const line = f ? !!f.l : fcLine, g = f && f.p === 'game' ? GAME_BY[f.g] : null;
-    const seen = f ? (g ? g.name + (g.tool && !f.s ? '（說明）' : '') : (FC_PAGES.find(x => x[0] === f.p) || ['', '開著'])[1]) : '';
+    const seen = f ? (g ? g.name + (g.tool && !f.s ? '（說明）' : '') : (FC_PAGES.find(x => x[0] === f.p) || ['', f.p === 'draw' ? '隨機分隊' : '開著'])[1]) : '';
     return '<section class="fc-panel"><div class="head"><h2>投影</h2><span class="soft small">' + (f ? '大家在看：' + esc(seen) : '沒開') + '</span></div>'
       + (f ? '<div class="acts" style="margin-top:0"><button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束投影</button></div>' : '')
       + '<p class="fc-sub">遊戲</p><div class="acts fc-pages" style="margin-top:var(--space-xs)">' + GAMES.map(x => '<button class="btn" data-act="fcGame" data-id="' + x.id + '" aria-pressed="' + (!!g && g.id === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>'
@@ -1505,6 +1539,8 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 
   function focusHtml(f){
     if(f.p === 'game') return BARS + gameHtml(f) + BARS;
+    if(f.p === 'draw') return BARS + drawHtml(f) + BARS;
+    if(f.p === 'gift') return BARS + '<div class="fc-page fc-gift"><h2>交換禮物</h2><div class="fg-body"></div></div>' + BARS;
     let page;
     if(f.p === 'banner') page = '<div class="fc-page fc-banner"><div class="st-rays" aria-hidden="true"></div><span class="l s">第二屆</span><span class="l b"><b class="k">洪</b>圖大展</span><span class="l b">前途無<b class="k">梁</b></span><span class="l m">運動會</span></div>';
     else if(f.p === 'grad'){
@@ -1535,8 +1571,8 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     }
     const key = fcKey(f);
     if(key !== fcShown){
-      fcShown = key; fcLineKey = ''; fcAsk = false; fcHold = false; $focus.classList.remove('hold'); fcClear();
-      $focus.innerHTML = focusHtml(f); $focus.hidden = false; fcBuiltAt = performance.now(); fitIntro();
+      fcShown = key; fcLineKey = ''; fgKey = ''; fcAsk = false; fcHold = false; $focus.classList.remove('hold'); fcClear();
+      $focus.innerHTML = focusHtml(f); $focus.hidden = false; fcBuiltAt = performance.now(); fitIntro(); fitDraw();
       if(!admin || !document.activeElement || document.activeElement.id !== 'f-focus') $focus.focus({preventScroll: true});   // 主持人正在打字就不搶
       stopShow();
       fcSound = f.p === 'game' ? (f.s && GAME_BY[f.g].tool ? 'send' : 'game') : f.p;
@@ -1545,6 +1581,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     if(fcHold) return;
     fcInert(true);
     if(f.p === 'game') updateTool(f);
+    if(f.p === 'gift') updateGiftFocus();
     if(f.p === 'board'){
       const box = $focus.querySelector('.fc-text'), text = f.x || '';
       if(box.firstChild.textContent !== text){ box.firstChild.textContent = text; box.classList.toggle('empty', !text.trim()); }
@@ -1556,12 +1593,12 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
       fitText();
     }
   }
-  function playFocusSound(){ if(!fcSound) return; const k = fcSound; fcSound = ''; if(k === 'game') return introSounds(); Sfx.play(k === 'grad' ? 'grad' : k === 'banner' ? 'quote' : 'send'); }
+  function playFocusSound(){ if(!fcSound) return; const k = fcSound; fcSound = ''; if(k === 'game') return introSounds(); if(k === 'draw') return drawSounds(); Sfx.play(k === 'grad' ? 'grad' : k === 'banner' ? 'quote' : 'send'); }
   // 投影中有人加減分：先藏起來、切到計分榜演；演完（或被跳過）再拿回來，動畫跟計時都沒停
-  function holdFocus(){
+  function holdFocus(to = 'score'){
     if(fcHold || $focus.hidden) return;
     fcHold = true; $focus.classList.add('hold'); fcInert(false); fcAskShow(false);
-    if(tab !== 'score'){ tab = 'score'; history.replaceState(null, '', '#score'); render(); scrollTo(0, 0); }
+    if(tab !== to){ tab = to; history.replaceState(null, '', '#' + to); render(); scrollTo(0, 0); }
   }
   function releaseFocus(){
     if(!fcHold) return;
@@ -1646,6 +1683,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     const inp = k => { if(drafts['team' + k] === undefined) drafts['team' + k] = teamName(k); return '<label class="fld"><span>' + (k === 'a' ? '第一隊' : '第二隊') + '</span><input id="f-team' + k + '" data-draft="team' + k + '" maxlength="10" autocomplete="off"></label>'; };
     return '<section><div class="head"><h2>分隊</h2><span class="soft small">' + TEAMS.map(k => esc(teamName(k)) + ' ' + members(k).length).join('・') + '</span></div>'
       + '<form data-form="teams"><div class="grid2">' + inp('a') + inp('b') + '</div><div class="acts"><button class="btn">存隊名</button></div></form>'
+      + '<div class="acts">' + askBtn('shuffle', '隨機分隊', '確定重分') + '</div>'
       + '<ul class="list">' + list.map(p => '<li class="item">' + face(p.id) + '<span class="who">' + esc(p.n) + '</span><span class="seg">' + TEAMS.map(k => '<button class="btn tm-' + k + '" data-act="team" data-id="' + esc(p.id) + '" data-key="' + k + '" aria-pressed="' + (p.t === k) + '">' + esc(teamName(k)) + '</button>').join('') + '</span></li>').join('') + '</ul></section>';
   }
   Object.assign(act, {
@@ -1656,6 +1694,87 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
     team: d => write({['players/' + d.id + '/t']: teamOf(d.id) === d.key ? null : d.key})
   });
   WRITES.push('teamAdd', 'team');
+  // 交換禮物投影：還沒公布只寫份數；公布後列句子，揭曉演完的才寫名字
+  let fgKey = '';
+  function updateGiftFocus(){
+    const body = $focus.querySelector('.fg-body'), order = giftIds();
+    if(!body) return;
+    const shown = id => isNamed(id) && !revealQ.includes(id);
+    const key = [opened(), order.length, freshId].concat(order.map(id => (gifts()[id] || '') + (shown(id) ? '|' + nameOf(id) : ''))).join('\n');
+    if(key === fgKey && body.firstChild) return;
+    fgKey = key;
+    body.className = 'fg-body' + (opened() && order.length ? ' fg-list' : '');
+    body.innerHTML = !opened() || !order.length ? '<p class="fg-wait">' + (order.length ? '共 ' + order.length + ' 份' : '等大家寫') + '</p>'
+      : order.map((id, i) => '<li><b>' + (i + 1) + '</b><div><p>' + esc(gifts()[id] || '') + '</p>'
+        + (shown(id) ? '<p class="owner' + (id === freshId ? ' fresh' : '') + '">' + face(id) + '<span>' + esc(nameOf(id)) + '送的</span></p>' : '') + '</div></li>').join('');
+    fitGift();
+  }
+  function fitGift(){
+    const box = $focus.querySelector('.fg-list');
+    if(!box) return;
+    let size = Math.min(innerHeight * .06, innerWidth * .06);
+    box.style.fontSize = size + 'px';
+    while(size > 12 && box.scrollHeight > box.clientHeight + 1){ size *= .92; box.style.fontSize = size + 'px'; }
+  }
+  addEventListener('resize', () => { if($focus.querySelector('.fg-list')) fitGift(); });
+  // 隨機分隊投影
+  const DR0 = 4, DRS = 1.2, DR_READY = 3.2;   // 先「準備開始隨機分組！」3 秒多，第一個人 4 秒出來，每人間隔 1.2 秒
+  const drawIds = f => (f.o || '').split(',').filter(id => (game.players || {})[id] && teamOf(id));
+  const drawEl = f => Math.max(0, (sNow() - f.t) / 1000);
+  function drawHtml(f){
+    const ids = drawIds(f), el = drawEl(f), side = {a: [], b: []}, end = DR0 + ids.length * DRS + .4 - el;
+    ids.forEach((id, i) => { side[teamOf(id)].push('<li class="dr-p" style="--d:' + (DR0 + i * DRS - el).toFixed(2) + 's">' + face(id) + '<span>' + esc(nameOf(id)) + '</span></li>'); });
+    return '<div class="fc-page dr" style="--end:' + end.toFixed(2) + 's;--ready:' + (DR_READY - el).toFixed(2) + 's"><p class="dr-ready" aria-hidden="true"><span>準備開始<br>隨機分組！</span></p><h2 class="dr-title"><span class="a">隨機分隊</span><span class="b">分好了！</span></h2><div class="dr-cols">'
+      + TEAMS.map(k => '<div class="dr-side done tm-' + k + '"><h3>' + esc(teamName(k)) + '</h3><ol>' + side[k].join('') + '</ol></div>').join('') + '</div></div>';
+  }
+  function fitDraw(){
+    const page = $focus.querySelector('.dr');
+    if(!page) return;
+    const c = page.querySelector('.dr-cols').getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height * .45;
+    page.querySelectorAll('.dr-p').forEach(li => {
+      li.style.animation = 'none'; const r = li.getBoundingClientRect(); li.style.animation = '';
+      li.style.setProperty('--dx', (cx - r.left - r.width / 2).toFixed(1) + 'px');
+      li.style.setProperty('--dy', (cy - r.top - r.height / 2).toFixed(1) + 'px');
+      li.style.setProperty('--dk', Math.max(1.4, Math.min(3, c.width * .6 / r.width)).toFixed(2));   // 中間亮相放大到畫面六成寬
+    });
+  }
+  addEventListener('resize', () => { if($focus.querySelector('.dr')) fitDraw(); });
+  function drawSounds(){
+    const f = fcData(); if(!f || f.p !== 'draw') return;
+    const n = drawIds(f).length, past = drawEl(f) * 1000;
+    [[0, 'suspense', DR_READY], [DR_READY * 1000, 'go']].concat(Array.from({length: n}, (_, i) => [(DR0 + i * DRS) * 1000, 'line'])).concat([[(DR0 + n * DRS + .4) * 1000, 'reveal']]).forEach(([ms, snd, arg]) => {
+      if(ms - past > -150) fcTimers.push(setTimeout(() => { if(!fcHold) Sfx.play(snd, arg); }, Math.max(0, ms - past)));
+    });
+  }
+  // 隨機分隊：這兩組寫死要各自同隊、而且兩組一定分開，其他人真的隨機，兩隊人數補到一樣（單數時多的那隊隨機）
+  const BOUND = [['林寶', '大耳朵寶', '老大寶'], ['彤彤姊', '菜老闆']];
+  function shuffleTeams(){
+    const list = players(), by = n => list.find(p => p.n.trim() === n), pick = () => Math.random() < .5;
+    const flip = pick(), side = [flip ? 'a' : 'b', flip ? 'b' : 'a'], t = {};
+    const missing = BOUND.flat().filter(n => !by(n));
+    BOUND.forEach((g, i) => g.map(by).filter(Boolean).forEach(p => { t[p.id] = side[i]; }));
+    const rest = list.filter(p => !t[p.id]);
+    for(let i = rest.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    const goal = {a: Math.floor(list.length / 2), b: Math.floor(list.length / 2)};
+    if(list.length % 2) goal[pick() ? 'a' : 'b']++;
+    const cnt = k => Object.values(t).filter(x => x === k).length;
+    rest.forEach(p => { t[p.id] = cnt('a') < goal.a ? 'a' : cnt('b') < goal.b ? 'b' : (cnt('a') <= cnt('b') ? 'a' : 'b'); });
+    return {t, missing};
+  }
+  Object.assign(sure, {
+    shuffle(){
+      const {t, missing} = shuffleTeams();
+      // 投影一隊一個輪流分；每隊裡誰先出來是亂的，綁定的人也混在中間
+      const mix = arr => { for(let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+      const q = {a: mix(Object.keys(t).filter(id => t[id] === 'a')), b: mix(Object.keys(t).filter(id => t[id] === 'b'))};
+      const first = Math.random() < .5 ? 'a' : 'b', second = first === 'a' ? 'b' : 'a', order = [];
+      while(q.a.length || q.b.length){ if(q[first].length) order.push(q[first].shift()); if(q[second].length) order.push(q[second].shift()); }
+      const f = fcData();
+      const paths = Object.fromEntries(Object.entries(t).map(([id, k]) => ['players/' + id + '/t', k]));
+      paths.focus = {p: 'draw', t: Date.now(), o: order.join(','), x: (f && f.x) || '', l: f ? !!f.l : fcLine};
+      return write(paths, missing.length ? '已分隊（找不到：' + missing.join('、') + '）' : '已隨機分隊');
+    }
+  });
   Object.assign(form, {
     async teamCustom(){
       const n = num(drafts.tcustom), ids = members(teamCustom).map(p => p.id);
