@@ -377,7 +377,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .focus .st-rays{ left:50%; }
 .focus:focus{ outline:none; }
 .fc-page{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-lg) max(var(--space-md),env(safe-area-inset-right)) var(--space-lg) max(var(--space-md),env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; line-height:1.15; }
-.fc-page > :not(.st-rays):not(.fc-conf){ position:relative; }
+.fc-page > :not(.st-rays):not(.fc-conf):not(.gi-pts){ position:relative; }
 /* 白板：字照多少自動縮放，下面可以排一排小角色 */
 .fc-text{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .fc-text span{ display:block; max-width:100%; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -390,13 +390,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 /* 合照字幅 */
 .fc-banner{ --c:var(--color-accent); background:var(--color-accent); color:var(--color-accent-ink); gap:1vh; }
 .fc-banner .l{ display:block; white-space:nowrap; }
-/* 鵬程萬里 */
+/* 打擊犯罪（原本的鵬程萬里頁） */
 .fc-grad{ --c:var(--color-accent-2); --k:.2; justify-content:flex-start; background:var(--color-accent-2); color:var(--color-accent-ink); padding-bottom:0; }
-.fc-grad h2{ font-size:min(16.5vw,15vh); white-space:nowrap; line-height:1.1; }
+.fc-grad h2{ font-size:min(17vw,11vh); white-space:nowrap; line-height:1.15; }
+.fc-grad h2 .gl{ display:block; }
+.fc-grad h2 .gl:last-child{ font-size:.72em; }   /* 七個字那行縮小才放得下 */
 /* 一個字一個字砸下來，每個字一個顏色、壓深色粗邊；時間跟 Sfx 的 grad 對好（.25 秒起每 .32 秒一個） */
-.fc-grad h2 b{ display:inline-block; color:var(--cc); text-shadow:4px 4px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink),0 3px 0 var(--color-accent-ink); animation:intro-pop 360ms cubic-bezier(.2,1.4,.4,1) calc(.25s + var(--i) * .32s) both; }
+.fc-grad h2 b{ display:inline-block; color:var(--cc); text-shadow:4px 4px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink),0 3px 0 var(--color-accent-ink); animation:intro-pop 360ms cubic-bezier(.2,1.4,.4,1) var(--t) both; }
 .fc-who{ flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:center; width:100%; margin-top:2vh; }
-.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 1.53s both,m-party 1350ms ease-in-out 2.1s 3; }
+.fc-who img{ height:100%; width:auto; max-width:100vw; object-fit:contain; transform-origin:50% 100%; animation:st-up 520ms cubic-bezier(.2,1.4,.4,1) 2.75s both,m-party 1350ms ease-in-out 3.3s 3; }
 .fc-conf{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .fc-conf i{ position:absolute; top:-6vh; left:var(--x); width:10px; height:16px; background:var(--cc); animation:fc-fall var(--d) linear var(--w) infinite; }
 @keyframes fc-fall{ to{ transform:translateY(118vh) rotate(var(--r)); } }
@@ -404,9 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-ask{ position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:var(--space-md); width:min(320px,86vw); padding:var(--space-lg); background:var(--color-paper-2); color:var(--color-ink); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); box-shadow:0 10px 0 var(--color-shade); cursor:auto; text-align:center; }
 .fc-ask p{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .fc-ask .acts{ justify-content:center; margin-top:0; }
-/* 主持人面板：入口是設定頁最底下的顏文字 */
-.fc-entry{ margin-top:var(--space-xl); text-align:right; }
-.fc-entry .link{ color:var(--color-muted); text-decoration:none; font-family:var(--font-body); }
+/* 主持人的「遊戲」分頁 */
 .fc-pages .btn[aria-pressed=true]{ background:var(--color-accent); color:var(--color-accent-ink); border-color:var(--color-ink); }
 .check{ display:flex; align-items:center; gap:var(--space-sm); min-height:44px; margin-top:var(--space-sm); cursor:pointer; }
 .check input{ width:24px; height:24px; accent-color:var(--color-accent); }
@@ -417,10 +417,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .pop.group .pop-d{ position:relative; font-size:min(24vw,19vh); }
 .group.minus .fam img{ animation:m-sad 2700ms ease-in-out 350ms both; }
 /* 遊戲說明：上面線條小動畫，說明一句一句出來，最後停在大大的遊戲名稱與摘要（--end 是說明收掉的時間） */
-.gi{ justify-content:flex-start; gap:2vh; }
-.gi-art{ flex:none; width:min(80vw,50vh); aspect-ratio:200/120; color:var(--color-ink); }
+.gi{ justify-content:flex-start; gap:2vh; padding-block:var(--space-md); }
+.gi-art{ flex:none; width:min(72vw,40vh); aspect-ratio:200/120; color:var(--color-ink); }
 .gi-art svg{ width:100%; height:100%; overflow:visible; fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
-.gi-art .dw{ stroke-dasharray:1 1; stroke-dashoffset:1; animation:gi-draw 700ms ease-out var(--d,0s) forwards; }
+.gi-art .dw{ stroke-dasharray:1 1; stroke-dashoffset:1; animation:gi-draw 700ms ease-out var(--d,0s) both; }   /* 還沒畫之前整條藏起來，不然圓頭會先冒出一個點 */
 .gi-art .hl{ stroke:var(--color-accent-2); }
 .gi-art .hot{ stroke:var(--color-accent); }
 .gi-art .win{ stroke:var(--color-accent-2); stroke-width:7; }
@@ -429,7 +429,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .a-grain{ stroke:var(--color-accent-2); opacity:0; animation:a-fall 900ms linear calc(1.6s + var(--i) * .3s) infinite; }
 .a-bottle{ animation:a-push 3.2s cubic-bezier(.15,.7,.3,1) 1.6s infinite; }
 .a-ball{ fill:var(--color-accent-2); stroke:none; animation:a-kick 3s ease-in-out 1.6s infinite; }
-.gi-art .dw.a-hit{ animation:gi-draw 700ms ease-out var(--d,0s) forwards,a-hit 3s steps(1) 1.6s infinite; }
+.gi-art .dw.a-hit{ animation:gi-draw 700ms ease-out var(--d,0s) both,a-hit 3s steps(1) 1.6s infinite; }
 .a-arm1{ transform-origin:80px 48px; animation:a-wave 500ms ease-in-out 1.4s infinite alternate; }
 .a-arm2{ transform-origin:80px 48px; animation:a-wave2 430ms ease-in-out 1.4s infinite alternate; }
 .gi-art .a-q{ font-size:30px; fill:var(--color-accent-2); transform-origin:160px 32px; animation:gi-fade 400ms ease-out 1.5s both,st-sway 420ms ease-in-out 1.5s infinite alternate; }
@@ -440,25 +440,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 @keyframes a-hit{ 0%{ stroke:currentColor; } 55%{ stroke:var(--color-accent); } 85%{ stroke:currentColor; } }
 @keyframes a-wave{ to{ transform:rotate(-50deg); } }
 @keyframes a-wave2{ to{ transform:rotate(55deg); } }
-.gi-stage{ position:relative; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
-.gi-lines{ display:flex; flex-direction:column; gap:1.4vh; font-family:var(--font-head); font-weight:900; font-size:min(7.4vw,5.8vh); line-height:1.3; text-align:center; animation:gi-out 360ms ease-in var(--end) forwards; }
-.gi-lines li{ animation:gi-line 520ms cubic-bezier(.2,1.3,.4,1) calc(.6s + var(--i) * 1.9s) both; }
+.gi-lines{ display:flex; flex-direction:column; gap:1.4vh; font-family:var(--font-head); font-weight:900; font-size:min(7.4vw,5.8vh); line-height:1.3; text-align:center; }
+.gi-lines li{ animation:gi-line 520ms cubic-bezier(.2,1.3,.4,1) calc(.6s + var(--i) * 2.4s) both; }
 .gi-lines li:last-child{ color:var(--color-accent-2); }
-.gi-end{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; text-align:center; }
-.gi-name{ font-size:min(calc(88vw / max(var(--fit),2)),20vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) calc(var(--end) + .25s) both; }
-.gi-sum{ font-family:var(--font-head); font-weight:900; font-size:min(6vw,5vh); line-height:1.35; white-space:pre-line; animation:gi-line 500ms ease-out calc(var(--end) + .9s) both; }
-@keyframes gi-draw{ to{ stroke-dashoffset:0; } }
+.gi-name{ margin-top:auto; font-size:min(calc(88vw / max(var(--fit),2)),16vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:intro-pop 420ms cubic-bezier(.2,1.4,.4,1) var(--end) both; }
+.gi-art + .gi-lines{ margin-top:auto; }
+/* 分數：每個遊戲畫面都固定在右上角 */
+.fc-page > .gi-pts{ position:absolute; z-index:2; top:var(--space-sm); right:max(var(--space-sm),env(safe-area-inset-right)); max-width:48vw; padding:.25em .6em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-head); font-weight:900; font-size:min(4.4vw,4.2vh); line-height:1.35; text-align:right; white-space:pre-line; }
+.gi .gi-pts{ animation:gi-line 500ms ease-out calc(var(--end) + .6s) both; }
+@media (orientation:portrait){ .gi,.mm{ padding-top:calc(var(--space-md) + min(4.4vw,4.2vh) * 2.7 + 12px); } }
+@keyframes gi-draw{ 0%{ stroke-dashoffset:1; opacity:0; } 1%{ opacity:1; } 100%{ stroke-dashoffset:0; opacity:1; } }
 @keyframes gi-fade{ from{ opacity:0; } }
 @keyframes gi-line{ from{ opacity:0; transform:translateY(40%) scale(.9); } }
-@keyframes gi-out{ to{ opacity:0; transform:scale(.92); visibility:hidden; } }
 /* 秤重：左右各一隊 */
 .fc-page.rc{ flex-direction:row; align-items:stretch; padding:0; }
 .rc-half{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2vh; padding:var(--space-md); text-align:center; background:color-mix(in oklab,var(--tc) 38%,var(--color-paper)); }
 .rc-half.won{ box-shadow:inset 0 0 0 6px var(--color-accent-2); }
 .rc-team{ font-family:var(--font-head); font-weight:900; font-size:min(8vw,8vh); line-height:1.15; overflow-wrap:anywhere; }
 .rc-lab{ font-weight:700; font-size:min(4.4vw,4vh); color:var(--color-ink-2); }
-.rc-num{ font-family:var(--font-figure); font-weight:700; font-size:min(12vw,15vh); line-height:1; font-variant-numeric:tabular-nums; }
-.rc-num small{ font-family:var(--font-head); font-size:.35em; margin-left:.15em; }
+.rc-num{ font-family:var(--font-head); font-weight:900; font-size:min(12vw,15vh); line-height:1; font-variant-numeric:tabular-nums; }
+.rc-num small{ font-size:.35em; margin-left:.15em; }
 .rc-got{ display:flex; flex-direction:column; align-items:center; gap:1vh; }
 .rc-got .rc-num{ color:var(--color-accent-2); }
 .rc-diff{ font-family:var(--font-head); font-weight:900; font-size:min(5.6vw,5.4vh); }
@@ -517,7 +518,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   .stage .pop-name.one{ font-size:min(calc(42vw / max(var(--fit),2)),25vh); }
 }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; }
-  .intro{ display:none; } .gi-lines{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } }
+  .intro{ display:none; } .gi-art .dw{ stroke-dashoffset:0; } }
 </style>
 </head>
 <body>
@@ -536,6 +537,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // ---------- 音效 ----------
   // 全部即時合成，沒有音檔。瀏覽器要使用者點過畫面才准出聲，所以進場先讓人選要不要聲音。
   // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
+  // 專心模式「打擊犯罪」那頁：三行字一個字一個字砸下來，畫面跟音效共用這組時間（秒）
+  window.GRAD = {lines: ['打擊犯罪', '薪水翻倍', '準時下班不受罪'], start: [.25, 1, 1.75], step: .14, end: 2.75};
   window.Sfx = (function(){
     let ctx = null, master = null, bus = null, dry = null, hall = null, noiseBuf = null, on = false;
     // 音效都是真的錄音（Mixkit 免費音效剪好放在 game-sfx/），頁面一開就先載好。
@@ -687,7 +690,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       open(){ for(let i = 0; i < 9; i++) marimba(i * .05, .26 + i * .015, note(i), -.5 + i * .12); gran(.48, .85, 50); gong(.48, .15); crotale(.5, .1, note(10)); },
       send(){ marimba(0, .4, note(4)); marimba(.08, .42, note(7)); crotale(.16, .1, note(10)); },
       march(){}, marchEnd(){},   // 沒網路就不墊音樂
-      grad(){ [0, 1, 2, 3].forEach(i => { gran(.25 + i * .32, .8, 50 + i * 4); marimba(.25 + i * .32, .45, note(5 + i * 2)); }); arrivalAt(1.53); },
+      grad(){ const G = window.GRAD; G.lines.forEach((l, j) => { gran(G.start[j], .8, 50 + j * 4); [...l].forEach((_, k) => marimba(G.start[j] + k * G.step, .35, note(Math.min(k, 6) + j * 2))); }); arrivalAt(G.end); },
       line(){ marimba(0, .4, note(7)); crotale(.02, .05, note(12)); },
       title(){ arrival(0, true); },
       count(){ wood(0, .6, 760); },
@@ -760,7 +763,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       // 拉霸停下來
       land: [['boom', 'ding', 'sparkle'], () => { smp('boom', 0, .6); [0, 4, 7].forEach((n, k) => smp('ding', k * .06, .6, semi(n))); smp('sparkle', 0, .4); }],
       // 鵬、程、萬、里各一記鼓加鈴（越來越高），「！」砸下來時人跳出來、號角加歡呼
-      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { [0, 1, 2, 3].forEach(i => { smp('boom', .25 + i * .32, .85, 1 + i * .06); smp('ding', .25 + i * .32, .7, Math.pow(2, i * 3 / 12)); }); smp('boom', 1.53, 1); smp('fanfare', 1.53, .85); smp('cheer', 1.75, 1); }]
+      grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { const G = window.GRAD; G.lines.forEach((l, j) => { smp('boom', G.start[j], .8, 1 + j * .06); [...l].forEach((_, k) => smp('ding', G.start[j] + k * G.step, .4, semi(Math.min(UP[Math.min(k, UP.length - 1)] + j * 2, 12)))); }); smp('boom', G.end, 1); smp('fanfare', G.end, .85); smp('cheer', G.end + .2, 1); }]
     };
     return {
       get on(){ return on; },
@@ -961,16 +964,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   function draw(keep){
     dirty = false;
-    if(tab === 'setup' && !admin) tab = 'score';
-    if(!['score', 'gift', 'setup'].includes(tab)) tab = 'score';
-    const tabs = [['score', '計分榜'], ['gift', '禮物']].concat(admin ? [['setup', '設定']] : []);
+    if((tab === 'setup' || tab === 'play') && !admin) tab = 'score';
+    if(!['score', 'gift', 'setup', 'play'].includes(tab)) tab = 'score';
+    const tabs = [['score', '計分榜'], ['gift', '禮物']].concat(admin ? [['setup', '設定'], ['play', '遊戲']] : []);
     $tabs.innerHTML = tabs.map(([k, t]) => '<button class="tab" id="t-' + k + '" data-tab="' + k + '"' + (k === tab ? ' aria-current="page"' : '') + '>' + t + '</button>').join('');
 
     if(loadErr){ $app.innerHTML = diNote('aww') + '<h2>連不上</h2><p class="soft">請稍後再試。</p><div class="acts"><button class="btn go" data-act="reload">重試</button></div>'; return; }
     if(!game){ if(window.gameSlow) slowView(); else $app.innerHTML = '<p class="soft">載入中</p>'; return; }
 
     const parts = [everOnline && !online ? '<p class="offline">沒有網路，畫面可能不是最新的</p>' : '']
-      .concat(tab === 'score' ? [scoreView(), '', ''] : tab === 'gift' ? giftView() : [setupView(), '', ''], '<div class="foot">' + adminView() + '</div>');
+      .concat(tab === 'score' ? [scoreView(), '', ''] : tab === 'gift' ? giftView() : tab === 'play' ? [focusPanel(), '', ''] : [setupView(), '', ''], '<div class="foot">' + adminView() + '</div>');
     const old = keep ? $app.querySelectorAll(':scope > .part') : [];
     if(old.length === parts.length){
       const a = document.activeElement, y = a.getBoundingClientRect().top;
@@ -1324,15 +1327,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       + pic(c) + '<span>' + (used.includes(c) ? '已選' : n) + '</span></button>').join('') + '</div></div>';
   }
   function setupView(){
-    const list = players(), top = fcPanel || !!fcData();   // 專心模式開著就放最上面，主持人好按
-    return (top ? focusPanel() : '') + '<section><div class="head"><h2>朋友</h2><span class="soft small">' + list.length + ' 人</span></div>'
+    const list = players();
+    return '<section><div class="head"><h2>朋友</h2><span class="soft small">' + list.length + ' 人</span></div>'
       + '<form data-form="people"><label class="fld"><span>名字</span><input id="f-people" data-draft="people" maxlength="' + NAME_MAX + '" autocomplete="off"></label>' + charPick('add') + '<div class="acts"><button class="btn go">加入</button></div></form>'
       + '<ul class="list">' + list.map(p => renaming === p.id
         ? '<li class="item edit"><form data-form="rename"><div class="inline"><input id="f-rename" data-draft="rename" maxlength="' + NAME_MAX + '" aria-label="新名字" autocomplete="off"><button class="btn">存</button></div>' + charPick('edit') + '</form></li>'
         : '<li class="item">' + face(p.id) + '<span class="who">' + esc(p.n) + '</span><button class="btn" data-act="rename" data-id="' + esc(p.id) + '">修改</button>' + askBtn('del:' + p.id, '刪除', '確定刪除') + '</li>').join('') + '</ul></section>'
       + teamsView(list)
-      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>'
-      + (top ? '' : focusPanel());
+      + '<section><div class="head"><h2>重來</h2></div><div class="acts">' + askBtn('zero', '分數歸零', '確定歸零') + askBtn('reset', '全部清空', '確定清空') + '</div></section>';
   }
 
   function adminView(){
@@ -1464,11 +1466,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   addEventListener('hashchange', () => { tab = location.hash.slice(1); stopShow(); render(); });
 
   // ---------- 專心模式 ----------
-  // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 鵬程萬里, t:換頁的時間, x:白板的字, l:下面要不要排排站}
+  // game/focus = {p:頁面 board 白板／banner 合照字幅／grad 打擊犯罪, t:換頁的時間, x:白板的字, l:下面要不要排排站}
   // 主持人換頁（t 變了）就把大家拉回來；只改字不拉。主持人自己不會被拉，要投影時按「我也看」
   const $focus = document.getElementById('focus');
-  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '鵬程萬里']];
-  let fcPanel = false, fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
+  const FC_PAGES = [['board', '白板'], ['banner', '合照'], ['grad', '打擊犯罪']];
+  let fcWatch = false, fcLine = false, fcShown = '', fcLineKey = '', fcAsk = false, fcSound = '', fcTimer;
   let fcLeft = store.get('sessionStorage', 'focus-left') || '';
   const fcData = () => (game && game.focus && game.focus.p && (game.focus.p !== 'game' || GAME_BY[game.focus.g])) ? game.focus : null;
   const fcKey = f => f.p + ':' + f.t + (f.p === 'game' ? ':' + f.g + ':' + (f.s && GAME_BY[f.g].tool ? 1 : 0) : '');
@@ -1479,16 +1481,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   function focusPanel(){
     const f = fcData();
-    if(!fcPanel && !f) return '<p class="fc-entry"><button class="link" data-act="fcPanel" aria-label="專心模式">(｀・ω・´)</button></p>';
     const line = f ? !!f.l : fcLine, g = f && f.p === 'game' ? GAME_BY[f.g] : null;
     const seen = f ? (g ? g.name + (g.tool && !f.s ? '（說明）' : '') : (FC_PAGES.find(x => x[0] === f.p) || ['', '開著'])[1]) : '';
-    return '<section class="fc-panel"><div class="head"><h2>專心模式</h2><span class="soft small">' + (f ? '大家在看：' + esc(seen) : '沒開') + '</span></div>'
-      + '<div class="acts fc-pages">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
+    return '<section class="fc-panel"><div class="head"><h2>投影</h2><span class="soft small">' + (f ? '大家在看：' + esc(seen) : '沒開') + '</span></div>'
+      + (f ? '<div class="acts" style="margin-top:0"><button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束投影</button></div>' : '')
       + '<p class="fc-sub">遊戲</p><div class="acts fc-pages" style="margin-top:var(--space-xs)">' + GAMES.map(x => '<button class="btn" data-act="fcGame" data-id="' + x.id + '" aria-pressed="' + (!!g && g.id === x.id) + '">' + esc(x.name) + '</button>').join('') + '</div>'
+      + '<p class="fc-sub">其他畫面</p><div class="acts fc-pages" style="margin-top:var(--space-xs)">' + FC_PAGES.map(([k, t]) => '<button class="btn" data-act="fcGo" data-id="' + k + '" aria-pressed="' + (!!f && f.p === k) + '">' + t + '</button>').join('') + '</div>'
       + (g ? '<div class="acts">' + (g.tool && !f.s ? '<button class="btn go" data-act="fcStep" data-d="1">開始</button>' : '') + '<button class="btn" data-act="fcGame" data-id="' + g.id + '">重播說明</button></div>' + (g.tool ? HOSTS[g.id]() : '')
         : '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-focus" data-draft="focus" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>'
           + '<label class="check"><input type="checkbox" id="f-line"' + (line ? ' checked' : '') + '>下面排排站</label>')
-      + '<div class="acts">' + (f ? '<button class="btn" data-act="fcWatch">我也看</button><button class="btn warn" data-act="fcEnd">結束</button>' : '<button class="link" data-act="fcPanel">收起來</button>') + '</div></section>';
+      + '</section>';
   }
 
   function focusHtml(f){
@@ -1498,7 +1500,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     else if(f.p === 'grad'){
       const cc = ['accent', 'crt-r', 'crt-b', 'crt-c', 'ink', 'paper'];
       const conf = Array.from({length: 46}, (_, i) => '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--cc:var(--color-' + cc[i % cc.length] + ');--d:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;--w:-' + (Math.random() * 4).toFixed(2) + 's;--r:' + Math.round(360 + Math.random() * 720) + 'deg"></i>').join('');
-      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="鵬程萬里！">' + [...'鵬程萬里！'].map((c, i) => '<b style="--i:' + i + ';--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c', 'crt-r'][i] + ')">' + c + '</b>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
+      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="' + GRAD.lines.join('，') + '">' + GRAD.lines.map((l, j) => '<span class="gl">' + [...l].map((c, k) => '<b style="--t:' + (GRAD.start[j] + k * GRAD.step).toFixed(2) + 's;--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c'][(j + k) % 4] + ')">' + c + '</b>').join('') + '</span>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
     }
     else page = '<div class="fc-page fc-board"><div class="fc-text"><span></span></div><div class="fc-line" aria-hidden="true" hidden></div></div>';
     return BARS + page + BARS;
@@ -1585,7 +1587,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   // 主持人面板的操作
   Object.assign(act, {
-    fcPanel(){ fcPanel = !fcPanel; },
     fcGo(d){
       const f = fcData();
       return write({focus: {p: d.id, t: Date.now(), x: (drafts.focus !== undefined ? drafts.focus : f && f.x) || '', l: f ? !!f.l : fcLine}});
@@ -1697,21 +1698,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     {id: 'rice', name: '米有那麼簡單', tool: true, lines: ['幫對手出題：要裝幾克的米', '到四周找能裝米的容器', '憑手感，把米裝到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100'},
     {id: 'bottle', name: '瓶步青雲', tool: true, lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '每人三次機會'},
     {id: 'ball', name: '球球你不要過來', lines: ['每隊派出 2 到 3 人', '圍著圈圈坐在椅子上', '把球踢進別人的椅子底下！', '被進洞的人要扣分'], sum: '被進洞的人 −10\n其他人每人 +50'},
-    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，也不能比字', '三分鐘內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
+    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比字', '三分鐘內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
   ];
   const GAME_BY = Object.fromEntries(GAMES.map(g => [g.id, g]));
-  const endS = n => .8 + n * 1.9;   // 說明收掉、遊戲名稱砸下來的時間（秒）
+  const endS = n => .9 + n * 2.4;   // 說明一句一句出完、遊戲名稱砸下來的時間（秒）
   function introHtml(g){
     return '<div class="fc-page gi" style="--end:' + endS(g.lines.length) + 's"><div class="gi-art" aria-hidden="true"><svg viewBox="0 0 200 120">' + ART[g.id] + '</svg></div>'
-      + '<div class="gi-stage"><ol class="gi-lines">' + g.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol>'
-      + '<div class="gi-end"><h2 class="gi-name" style="--fit:' + fit(g.name) + '">' + esc(g.name) + '</h2><p class="gi-sum">' + esc(g.sum) + '</p></div></div></div>';
+      + '<ol class="gi-lines">' + g.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol>'
+      + '<h2 class="gi-name" style="--fit:' + fit(g.name) + '">' + esc(g.name) + '</h2>' + ptsHtml(g) + '</div>';
   }
+  const ptsHtml = g => '<p class="gi-pts">' + esc(g.sum) + '</p>';
   let fcTimers = [], fcBuiltAt = 0;
   function introSounds(){
     const g = GAME_BY[(fcData() || {}).g];
     if(!g) return;
     const past = performance.now() - fcBuiltAt;
-    g.lines.map((_, i) => [600 + i * 1900, 'line']).concat([[endS(g.lines.length) * 1000 + 250, 'title']]).forEach(([ms, s]) => {
+    g.lines.map((_, i) => [600 + i * 2400, 'line']).concat([[endS(g.lines.length) * 1000 + 250, 'title']]).forEach(([ms, s]) => {
       if(ms - past > -150) fcTimers.push(setTimeout(() => { if(!fcHold) Sfx.play(s); }, Math.max(0, ms - past)));
     });
   }
@@ -1872,7 +1874,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   const TOOLS = {rice: [riceHtml, updateRice], bottle: [bottleHtml, updateBottle], mime: [mimeHtml, updateMime]};
   function fcClear(){ fcTimers.forEach(clearTimeout); fcTimers = []; rcShown = ''; btWho = null; btSpin = null; mmView = ''; mmLast = null; }
-  function gameHtml(f){ const g = GAME_BY[f.g]; return f.s && g.tool ? TOOLS[g.id][0]() : introHtml(g); }
+  function gameHtml(f){ const g = GAME_BY[f.g]; return f.s && g.tool ? TOOLS[g.id][0]().replace(/<\/div>$/, ptsHtml(g) + '</div>') : introHtml(g); }
   function updateTool(f){ const g = GAME_BY[f.g]; if(g && f.s && g.tool) TOOLS[g.id][1](); }
 
   // 主持人面板裡各遊戲的控制
@@ -1965,7 +1967,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     if(!admin) return;
     const m = mime(), st = mState(m), el = document.getElementById('mm-host-time');
     if(el && st === 'run') el.textContent = clock(mLeft(m));
-    if(st !== mmHost){ mmHost = st; if(tab === 'setup') refresh(); }
+    if(st !== mmHost){ mmHost = st; if(tab === 'play') refresh(); }
     const key = mRound(m) + mTeam(m);
     if(st === 'end' && (m.res || {})[key] !== (m.n || 0) && !mmSaving && online){
       mmSaving = true;
