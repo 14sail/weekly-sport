@@ -766,7 +766,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
       timeup: [['boom', 'bell'], () => { smp('boom', 0, 1); smp('bell', 0, .8); }],
       // 拉霸停下來
       land: [['boom', 'ding', 'sparkle'], () => { smp('boom', 0, .6); [0, 4, 7].forEach((n, k) => smp('ding', k * .06, .6, semi(n))); smp('sparkle', 0, .4); }],
-      // 鵬、程、萬、里各一記鼓加鈴（越來越高），「！」砸下來時人跳出來、號角加歡呼
+      // 打擊犯罪：每行一記鼓、每個字一聲鈴（最高一個八度），三行出完人跳出來、號角加歡呼
       grad: [['boom', 'ding', 'fanfare', 'cheer'], () => { const G = window.GRAD; G.lines.forEach((l, j) => { smp('boom', G.start[j], .8, 1 + j * .06); [...l].forEach((_, k) => smp('ding', G.start[j] + k * G.step, .4, semi(Math.min(UP[Math.min(k, UP.length - 1)] + j * 2, 12)))); }); smp('boom', G.end, 1); smp('fanfare', G.end, .85); smp('cheer', G.end + .2, 1); }]
     };
     return {
@@ -1253,7 +1253,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 
   function padView(p){
     const b = d => '<button class="btn" data-act="add" data-id="' + esc(p.id) + '" data-d="' + d + '" aria-label="' + esc(p.n) + ' ' + signed(d) + '">' + signed(d) + '</button>';
-    return '<div class="pad">' + b(-1) + b(1) + b(5) + '<button class="btn" data-act="custom" data-id="' + esc(p.id) + '" aria-expanded="' + (customFor === p.id) + '">自訂</button></div>'
+    return '<div class="pad">' + b(-50) + b(50) + b(100) + '<button class="btn" data-act="custom" data-id="' + esc(p.id) + '" aria-expanded="' + (customFor === p.id) + '">自訂</button></div>'
       + (customFor === p.id ? '<form class="inline" data-form="custom"><input id="f-custom" data-draft="custom" type="text" maxlength="4" autocomplete="off" placeholder="例如 10 或 -3" aria-label="' + esc(p.n) + '的分數"><button class="btn">送出</button></form>' : '');
   }
   function logView(){
