@@ -392,9 +392,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-banner .l{ display:block; white-space:nowrap; }
 /* 打擊犯罪（原本的鵬程萬里頁） */
 .fc-grad{ --c:var(--color-accent-2); --k:.2; justify-content:flex-start; background:var(--color-accent-2); color:var(--color-accent-ink); padding-bottom:0; }
-.fc-grad h2{ font-size:min(17vw,11vh); white-space:nowrap; line-height:1.15; }
-.fc-grad h2 .gl{ display:block; }
-.fc-grad h2 .gl:last-child{ font-size:.72em; }   /* 七個字那行縮小才放得下 */
+.fc-grad h2{ font-size:min(calc(94vw / 9.4),16vh); white-space:nowrap; line-height:1.2; }
+.fc-grad h2 .gr{ display:block; }
+.fc-grad h2 .gl + .gl{ margin-left:.4em; }   /* 打擊犯罪、薪水翻倍同一行，中間空一點 */
 /* 一個字一個字砸下來，每個字一個顏色、壓深色粗邊；時間跟 Sfx 的 grad 對好（.25 秒起每 .32 秒一個） */
 .fc-grad h2 b{ display:inline-block; color:var(--cc); text-shadow:4px 4px 0 var(--color-accent-ink),-2px -2px 0 var(--color-accent-ink),2px -2px 0 var(--color-accent-ink),-2px 2px 0 var(--color-accent-ink),0 3px 0 var(--color-accent-ink); animation:intro-pop 360ms cubic-bezier(.2,1.4,.4,1) var(--t) both; }
 .fc-who{ flex:1; min-height:0; display:flex; align-items:flex-end; justify-content:center; width:100%; margin-top:2vh; }
@@ -407,6 +407,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
 .fc-ask p{ font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .fc-ask .acts{ justify-content:center; margin-top:0; }
 /* 主持人的「遊戲」分頁 */
+/* 投影中：主持人自己的畫面四周圍一圈藍框，提醒大家正在看 */
+body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-toast) + 2); border:6px solid var(--color-crt-b); pointer-events:none; }
 .fc-pages .btn[aria-pressed=true]{ background:var(--color-accent); color:var(--color-accent-ink); border-color:var(--color-ink); }
 .check{ display:flex; align-items:center; gap:var(--space-sm); min-height:44px; margin-top:var(--space-sm); cursor:pointer; }
 .check input{ width:24px; height:24px; accent-color:var(--color-accent); }
@@ -542,7 +544,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 全部即時合成，沒有音檔。瀏覽器要使用者點過畫面才准出聲，所以進場先讓人選要不要聲音。
   // 這段獨立於下面的模組：Firebase 載不到時，進場畫面也還關得掉。
   // 專心模式「打擊犯罪」那頁：三行字一個字一個字砸下來，畫面跟音效共用這組時間（秒）
-  window.GRAD = {lines: ['打擊犯罪', '薪水翻倍', '準時下班不受罪'], start: [.25, 1, 1.75], step: .14, end: 2.75};
+  window.GRAD = {lines: ['打擊犯罪', '薪水翻倍', '準時下班不受罪'], rows: [[0, 1], [2]], start: [.25, 1, 1.75], step: .14, end: 2.75};
   window.Sfx = (function(){
     let ctx = null, master = null, bus = null, dry = null, hall = null, noiseBuf = null, on = false;
     // 音效都是真的錄音（Mixkit 免費音效剪好放在 game-sfx/），頁面一開就先載好。
@@ -962,6 +964,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   // 重畫會換掉整塊內容，把鍵盤焦點放回同一顆按鈕
   const keyOf = el => el.id || ['act', 'id', 'd', 'key'].map(k => el.dataset[k] || '').join('|');
   function render(keep){
+    document.body.classList.toggle('casting', admin && !!fcData());
     const a = document.activeElement, key = a && a.tagName === 'BUTTON' && ($app.contains(a) || $tabs.contains(a)) ? keyOf(a) : '';
     draw(keep === true);
     if(key){ const el = [...document.querySelectorAll('#tabs button,#app button')].find(b => keyOf(b) === key); if(el) el.focus({preventScroll: true}); }
@@ -1504,7 +1507,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     else if(f.p === 'grad'){
       const cc = ['accent', 'crt-r', 'crt-b', 'crt-c', 'ink', 'paper'];
       const conf = Array.from({length: 46}, (_, i) => '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--cc:var(--color-' + cc[i % cc.length] + ');--d:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;--w:-' + (Math.random() * 4).toFixed(2) + 's;--r:' + Math.round(360 + Math.random() * 720) + 'deg"></i>').join('');
-      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="' + GRAD.lines.join('，') + '">' + GRAD.lines.map((l, j) => '<span class="gl">' + [...l].map((c, k) => '<b style="--t:' + (GRAD.start[j] + k * GRAD.step).toFixed(2) + 's;--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c'][(j + k) % 4] + ')">' + c + '</b>').join('') + '</span>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
+      page = '<div class="fc-page fc-grad"><div class="st-rays" aria-hidden="true"></div><div class="fc-conf" aria-hidden="true">' + conf + '</div><h2 aria-label="' + GRAD.lines.join('，') + '">' + GRAD.rows.map(row => '<span class="gr">' + row.map(j => '<span class="gl">' + [...GRAD.lines[j]] .map((c, k) => '<b style="--t:' + (GRAD.start[j] + k * GRAD.step).toFixed(2) + 's;--cc:var(--color-' + ['accent', 'crt-r', 'crt-b', 'crt-c'][(j + k) % 4] + ')">' + c + '</b>').join('') + '</span>').join('') + '</span>').join('') + '</h2><div class="fc-who"><img src="' + CHAR_DIR + 'geng-grad-full.webp" alt=""></div></div>';
     }
     else page = '<div class="fc-page fc-board"><div class="fc-text"><span></span></div><div class="fc-line" aria-hidden="true" hidden></div></div>';
     return BARS + page + BARS;
@@ -1520,6 +1523,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
   }
   function renderFocus(){
     const f = fcData();
+    document.body.classList.toggle('casting', admin && !!f);
     if(!f) fcWatch = false;
     if(!focusOn()){
       fcHold = false; $focus.classList.remove('hold');
@@ -1702,7 +1706,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{ outline:3px sol
     {id: 'rice', name: '米有那麼簡單', tool: true, lines: ['幫對手出題：要裝幾克的米', '到四周找能裝米的容器', '憑手感，把米裝到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100'},
     {id: 'bottle', name: '瓶步青雲', tool: true, lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '每人三次機會'},
     {id: 'ball', name: '球球你不要過來', lines: ['每隊派出 2 到 3 人', '圍著圈圈坐在椅子上', '把球踢進別人的椅子底下！', '被進洞的人要扣分'], sum: '被進洞的人 −10\n其他人每人 +50'},
-    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比字', '三分鐘內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
+    {id: 'mime', name: '手忙腳亂', tool: true, lines: ['一個人比，隊友猜', '不能出聲，但可以比字', '三分鐘內，猜對越多越好', '可以舉提示牌：一字、注音', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100'}
   ];
   const GAME_BY = Object.fromEntries(GAMES.map(g => [g.id, g]));
   const endS = n => 3.1 + n * 2.4;   // 說明一句一句出完的時間（秒），之後分數牌才出來
