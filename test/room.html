@@ -53,6 +53,11 @@ svg{ display:block; flex:none; }
 .bars i:nth-child(2){ background:var(--color-accent-2); } .bars i:nth-child(3){ background:var(--color-crt-c); } .bars i:nth-child(4){ background:var(--color-crt-g); } .bars i:nth-child(5){ background:var(--color-accent); } .bars i:nth-child(6){ background:var(--color-crt-b); }
 .sound{ position:relative; z-index:1; flex:none; display:grid; place-items:center; width:48px; height:48px; padding:0; background:transparent; border:0; border-radius:var(--radius); color:var(--color-accent-2); cursor:pointer; }
 .sound.off{ color:var(--color-muted); }
+.mast .invite{ position:relative; z-index:1; flex:none; margin-left:auto; }
+.mast .invite[aria-expanded=true]{ background:var(--color-accent-2); color:var(--color-accent-ink); border-color:var(--color-accent-2); }
+.invite-card .qr-svg{ display:block; width:min(220px,60vw); height:auto; margin:0 auto var(--space-sm); border-radius:4px; }
+.invite-card .url{ overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; text-align:center; }
+.invite-card .acts{ justify-content:center; }
 .sound.off .wave,.sound:not(.off) .mute{ display:none; }
 .tabs{ position:sticky; top:0; z-index:var(--z-stick); background:var(--color-paper); border-bottom:1px solid var(--color-rule); }
 .tabs .wrap{ display:flex; gap:var(--space-xs); }
@@ -116,6 +121,26 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .names .btn{ min-height:64px; white-space:normal; overflow-wrap:anywhere; font-family:var(--font-head); font-weight:900; font-size:var(--text-lg); }
 .names .btn small{ display:block; font-family:var(--font-body); font-size:var(--text-sm); font-weight:700; color:var(--color-muted); }
 
+/* 按停！ */
+.stp-tg{ margin-top:var(--space-md); text-align:center; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.stp-tg b{ font-family:var(--font-figure); color:var(--color-accent-2); }
+.stp-n{ margin:var(--space-sm) 0; text-align:center; font-family:var(--font-figure); font-size:clamp(4rem,26vw,7rem); line-height:1; font-variant-numeric:tabular-nums; min-height:1em; }
+.stp-btn{ width:100%; min-height:min(38vh,220px); margin-top:var(--space-md); font-size:2.75rem; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.stp-res{ margin-top:var(--space-md); }
+.stp-res .item{ gap:var(--space-sm); }
+.stp-res .rk{ flex:none; width:1.75rem; text-align:center; font-weight:700; color:var(--color-muted); }
+.stp-res .first .rk{ display:grid; place-items:center; height:1.75rem; border-radius:50%; background:var(--color-accent-2); color:var(--color-accent-ink); }
+.stp-res .mine{ background:var(--color-paper-3); }
+.stp-res .who{ flex:1; min-width:0; }
+.fc-stp .stp-tg{ margin:0; font-size:min(6vw,7vh); }
+.fc-stp .stp-n{ margin:0; font-size:min(34vw,40vh); }
+.fc-stp .stp-sub{ font-size:min(4vw,5vh); font-weight:700; color:var(--color-ink-2); }
+.fc-stp .stp-box{ width:min(92vw,900px); font-size:min(3.4vw,4.2vh); }
+.fc-stp .stp-res .item{ padding:.4em .6em; }
+.fc-stp .stp-n:empty,.fc-stp .stp-sub:empty{ display:none; }
+.fc-stp .stp-res .who{ text-align:left; }
+.fc-stp .stp-res .who b{ font-size:1.15em; }
+.fc-stp .stp-res .soft.small{ font-size:.75em; }
 /* 記分板 */
 .teams{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:var(--space-sm); margin-bottom:var(--space-lg); }
 .tcard{ display:flex; flex-direction:column; gap:4px; padding:var(--space-sm) var(--space-md); border-radius:var(--radius); background:color-mix(in oklab,var(--tc) 30%,var(--color-paper)); border:var(--bar) solid transparent; text-align:left; }
@@ -132,16 +157,15 @@ button.line{ cursor:pointer; }
 .name{ display:flex; align-items:center; gap:.4em; min-width:0; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); line-height:1.2; overflow-wrap:anywhere; }
 .name .soft{ font-family:var(--font-body); font-size:var(--text-sm); font-weight:700; }
 .score{ font-family:var(--font-figure); font-weight:700; font-size:var(--text-score); line-height:1; color:var(--color-accent-2); font-variant-numeric:tabular-nums; }
-.row.lead{ background:var(--color-accent); color:var(--color-accent-ink); }
-.row.lead .rank,.row.lead .score,.row.lead .name .soft{ color:var(--color-accent-ink); }
-.row.mine:not(.lead){ background:var(--color-paper-3); }
-.row.tm{ background:color-mix(in oklab,var(--tc) 22%,var(--color-paper)); }
-.row.tm.lead{ background:var(--color-accent); }
+/* 個人排名：底色不分隊（隊色只留左邊細條＋形狀），第一名只標名次，分數比隊伍總分小一號 */
+.board .score{ font-size:2rem; }
+.row.tm{ box-shadow:inset 4px 0 0 var(--tc); }
+.row.lead .rank{ display:grid; place-items:center; width:1.6rem; height:1.6rem; border-radius:50%; background:var(--color-accent-2); color:var(--color-accent-ink); }
+.row.mine{ background:var(--color-paper-3); }
+.board-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:var(--space-xs); }
 .pad{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--space-xs); padding:0 var(--space-sm) var(--space-sm); }
 .pad .btn{ padding-inline:0; }
 .pad form{ grid-column:1 / -1; margin:0; }
-.row.lead .btn{ color:var(--color-accent-ink); border-color:var(--color-accent-ink); }
-.row.lead input{ color:var(--color-ink); }
 .tpad{ margin:calc(-1 * var(--space-sm)) 0 var(--space-lg); padding:var(--space-sm) 0 0; }
 .tpad .pad{ padding:0; }
 .undo{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); margin-top:var(--space-lg); }
@@ -307,21 +331,20 @@ body.tv .tv-leave{ cursor:pointer; }
   .btn.go:hover:not(:disabled){ background:var(--color-accent-2); color:var(--color-accent-ink); }
 }
 /* 按下回饋放最後（SPEC 第 3 節） */
-button.btn:active:not(:disabled),button.btn.go:active:not(:disabled),.row.lead button.btn:active:not(:disabled){ background:var(--color-accent-2); color:var(--color-accent-ink); }
+button.btn:active:not(:disabled),button.btn.go:active:not(:disabled){ background:var(--color-accent-2); color:var(--color-accent-ink); }
 button.tab:active,button.link:active{ color:var(--color-accent-2); }
 button.line:active,button.tcard:active{ background:var(--color-paper-3); }
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{ outline:3px solid var(--color-accent-2); outline-offset:2px; }
-.row.lead :focus-visible{ outline-color:var(--color-accent-ink); }
 @media (min-width:700px){
   :root{ --text-title:3.5rem; --text-score:3.25rem; }
   .names{ grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
-@media (max-width:359px){ .picks{ grid-template-columns:repeat(2,minmax(0,1fr)); } .tvbtns{ grid-template-columns:repeat(2,minmax(0,1fr)); } .line .score{ font-size:2rem; } .name{ font-size:var(--text-lg); } }
+@media (max-width:359px){ .picks{ grid-template-columns:repeat(2,minmax(0,1fr)); } .tvbtns{ grid-template-columns:repeat(2,minmax(0,1fr)); } .board .score{ font-size:1.75rem; } .name{ font-size:var(--text-lg); } }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><div style="min-width:0"><h1 id="title">遊戲房間</h1><span class="me" id="me"></span></div><button class="sound off" id="sound" aria-label="聲音" aria-pressed="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="M23 9l-6 6M17 9l6 6"/></svg></button></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<header class="mast"><div class="wrap"><div style="min-width:0"><h1 id="title">遊戲房間</h1><span class="me" id="me"></span></div><button class="btn sm invite" id="invite" aria-expanded="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>邀請</button><button class="sound off" id="sound" aria-label="聲音" aria-pressed="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="M23 9l-6 6M17 9l6 6"/></svg></button></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁" id="nav" hidden><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="app"><p class="soft">連線中</p></main>
 <div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="投影畫面" tabindex="-1" hidden></div>
@@ -354,7 +377,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ================= 工具 =================
   const $ = id => document.getElementById(id);
-  const $app = $('app'), $tabs = $('tabs'), $nav = $('nav'), $toast = $('toast'), $focus = $('focus'), $pop = $('pop'), $title = $('title'), $me = $('me'), $sound = $('sound');
+  const $invite = $('invite'), $app = $('app'), $tabs = $('tabs'), $nav = $('nav'), $toast = $('toast'), $focus = $('focus'), $pop = $('pop'), $title = $('title'), $me = $('me'), $sound = $('sound');
+  let inviteOpen = false;   // 頂端「邀請」打開的玩家入口
   const store = {
     get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
     set(k, v){ try{ v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(e){} }
@@ -567,9 +591,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.title = (info().name || '遊戲房間');
     const me = myPid();
     $me.innerHTML = role() === 'host' ? '主持人' + (me ? '・' + esc(nameOf(me)) : '') : role() === 'player' && me ? esc(nameOf(me)) + (teamOf(me) ? '・' + esc(team(teamOf(me)).n) : '') : '';
+    $invite.hidden = role() !== 'host'; $invite.setAttribute('aria-expanded', inviteOpen);
     $sound.hidden = !(role() === 'host' && !info().tv);
     $sound.classList.toggle('off', !hostSound); $sound.setAttribute('aria-pressed', hostSound);
-    $app.innerHTML = (everOnline && !online ? '<p class="banner">連不上，先不能改</p>' : '') + (room && info().open === false ? '<p class="banner info">這場已經結束了</p>' : '') + view();
+    $app.innerHTML = (everOnline && !online ? '<p class="banner">連不上，先不能改</p>' : '') + (room && info().open === false ? '<p class="banner info">這場已經結束了</p>' : '') + (role() === 'host' && room && (inviteOpen || (tab === 'score' && !players().some(p => p.by && p.id !== myPid()))) ? inviteCard(inviteOpen) : '') + view();
     document.querySelectorAll('#app [data-draft]').forEach(el => { const v = drafts[el.dataset.draft]; if(v !== undefined) el.value = v; });
     if(k){ const el = [...document.querySelectorAll('#tabs button,#app button')].find(b => keyOf(b) === k); if(el) el.focus({preventScroll: true}); }
     document.body.classList.toggle('casting', role() === 'host' && !!fc());
@@ -617,6 +642,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(host && openRow.startsWith('t:') && team(openRow.slice(2))) h += '<div class="tpad">' + padHtml('t', openRow.slice(2), team(openRow.slice(2)).n + ' 整隊') + '</div>';
     }
     const top = list.length > 1 && list[0].s !== list[list.length - 1].s ? list[0].s : null;
+    if(hasTeams()) h += '<div class="board-head"><p class="sub" style="margin:0">個人</p></div>';
     h += '<ol class="board">' + list.map(p => {
       const t = team(p.team), cls = 'row' + (p.s === top ? ' lead' : '') + (p.id === me ? ' mine' : '') + (t ? ' tm tc' + t.o : '');
       const inner = '<span class="rank">' + p.rank + '</span><span class="name">' + (t ? shape(t.o) : '') + esc(p.n) + (t && t.cap === p.id ? ICON.crown : '') + (p.id === me ? '<span class="soft">我</span>' : '') + '</span><span class="score">' + p.s + '</span>';
@@ -706,6 +732,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   // ---------- 設定 ----------
+  // 玩家入口：頂端「邀請」打開；還沒有玩家進來時，計分榜最上面也直接放
+  function inviteCard(closable){
+    const u = playerUrl();
+    const head = '<div class="head"><h2>玩家入口</h2>' + (closable ? '<button class="btn sm" data-act="invite">收起</button>' : '') + '</div>';
+    if(!u) return '<section class="card invite-card" style="margin-bottom:var(--space-lg)">' + head + '<p class="soft small">還讀不到入場碼，等一下再看。</p></section>';
+    return '<section class="card invite-card" style="margin-bottom:var(--space-lg)">' + head + qrSvg(u) + '<p class="small soft url">' + esc(u) + '</p>'
+      + '<div class="acts"><button class="btn sm" data-act="copy">複製連結</button>' + (navigator.share ? '<button class="btn sm" data-act="share">分享</button>' : '') + '</div></section>';
+  }
   function setupView(){
     const i = info(), list = players(), me = myPid(), host = (room.hosts || {})[uid] || {};
     let h = '<section><div class="head"><h2>這場</h2></div>'
@@ -713,7 +747,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<label class="check"><input type="checkbox" data-act-change="gift"' + (i.gift ? ' checked' : '') + '>交換禮物</label>'
       + '<label class="check"><input type="checkbox" data-act-change="play"' + (host.play ? ' checked' : '') + '>我也下場玩</label>';
     if(host.play) h += '<div class="inline"><select data-act-change="myName" aria-label="我是誰"><option value="">選我的名字</option>' + list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === me ? ' selected' : '') + (p.by && p.by !== uid ? ' disabled' : '') + '>' + esc(p.n) + '</option>').join('') + '</select></div>';
-    if(key) h += '<div class="card" style="margin-top:var(--space-md)"><p class="small" style="margin-bottom:var(--space-sm)"><b>玩家入口</b></p><div style="display:flex;gap:var(--space-md);align-items:center;flex-wrap:wrap">' + qrSvg(playerUrl()).replace('class="qr-svg"', 'class="qr-svg" style="width:120px;height:120px;border-radius:4px"') + '<div style="flex:1;min-width:160px"><p class="small soft" style="overflow-wrap:anywhere">' + esc(playerUrl()) + '</p><div class="acts" style="margin-top:var(--space-sm)"><button class="btn sm" data-act="copy">複製連結</button></div></div></div></div>';
+    h += '<div style="margin-top:var(--space-md)">' + inviteCard(false) + '</div>';
     h += '</section>';
 
     h += '<section><div class="head"><h2>名單</h2><span class="soft small">' + list.length + ' 人</span></div>'
@@ -895,6 +929,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     row(d){ openRow = openRow === d.id ? '' : d.id; delete drafts.pad; },
     async score(d){ await addScore(d.key, d.id, Number(d.d)); return false; },
     copy(){ copyText(playerUrl()); return false; },
+    share(){ navigator.share({title: info().name || '遊戲房間', url: playerUrl()}).catch(() => {}); return false; },
+    invite(){ inviteOpen = false; render(); return false; },
     async fcGo(d){
       const f = fc(), x = d.id === 'text' ? (drafts.board !== undefined ? drafts.board : (f && f.x) || '') : '';
       const pull = info().tv ? !!(f && f.pull) || d.id === 'game' && !!(curApp() && curApp().phone) : true;
@@ -1057,6 +1093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(e.target.id === 'f-board'){ clearTimeout(boardTimer); boardTimer = setTimeout(() => { const f = fc(); if(f && f.p === 'text') save(() => runTransaction(ref(db, base() + '/focus'), c => c && c.p === 'text' ? {...c, x: drafts.board || ''} : undefined)); }, 250); }
     if(APP_INPUT[e.target.dataset.app]) APP_INPUT[e.target.dataset.app](e.target);
   });
+  $invite.addEventListener('click', () => { inviteOpen = !inviteOpen; render(); if(inviteOpen) scrollTo(0, 0); });
   $sound.addEventListener('click', async () => { hostSound = !hostSound; store.set('room-sound', hostSound ? '1' : null); if(hostSound){ await Sfx.unlock(); Sfx.play('ding'); } render(); });
   document.addEventListener('click', () => { if(soundOn()) Sfx.unlock(); }, true);
 
@@ -1092,7 +1129,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 手機遊戲 =================
   const APP_ACT = {}, APP_FORM = {}, APP_INPUT = {};
   // 遊戲真的開始（計時、開結果、抽）時，電視若還在放這個遊戲的說明，就自己切到遊戲畫面
-  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin'];
+  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart'];
   const introToGame = () => fc() && fc().p === 'intro' ? write({focus: {...fc(), p: 'game', t: Date.now()}}) : null;
   const teamName = tid => (team(tid) || {}).n || '';
 
@@ -1402,6 +1439,128 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     };
     sure.c4Stop = () => write({'play/c4': null}, '已取消');
+  }
+
+  // ---- 按停！：系統隨機出一個秒數，數字從 0 往上跳，大家在手機上按「停！」，最接近的贏 ----
+  {
+    const st = () => plays().stop || {};
+    const CD = 3000, OVER = 8000;   // 倒數 3 秒；超過目標 8 秒就不能再按
+    const VIS = {on: '一直看得到', '3': '3 秒後消失', off: '看不到'};
+    const sec = ms => (ms / 1000).toFixed(2);
+    const newTarget = () => 4000 + Math.round(Math.random() * 800) * 10;   // 4.00–12.00 秒
+    function stage(s){
+      if(!s.st) return 'idle';
+      if(s.open) return 'open';
+      const t = sNow();
+      if(t < s.st) return 'cd';
+      return t < s.st + s.tg + OVER ? 'run' : 'late';
+    }
+    // 現在要顯示的大數字：倒數 3 2 1，開始後是經過的整數秒；設成看不到就是 ？
+    function bigNum(s){
+      const p = stage(s), t = sNow();
+      if(p === 'cd') return String(Math.ceil((s.st - t) / 1000));
+      if(p !== 'run' && p !== 'late') return '';
+      const el = t - s.st, vis = s.vis || '3';
+      return vis === 'on' || (vis === '3' && el < 3000) ? String(Math.floor(el / 1000)) : '?';
+    }
+    const joinedCount = () => players().filter(p => p.by).length;
+    function results(s){
+      const hit = s.hit || {}, list = Object.values(hit).filter(h => player(h.p)).map(h => ({p: h.p, ms: h.ms, d: Math.abs(h.ms - s.tg)}));
+      list.sort((a, b) => a.d - b.d);
+      let rank = 0, prev = -1; list.forEach((r, i) => { if(r.d !== prev){ rank = i + 1; prev = r.d; } r.rank = rank; });
+      const pressed = new Set(list.map(r => r.p)), miss = players().filter(p => p.by && !pressed.has(p.id));
+      return {list, miss};
+    }
+    const myHit = s => Object.values(s.hit || {}).find(h => h.p === myPid());
+    function resultHtml(s, withScore){
+      const {list, miss} = results(s);
+      if(!list.length) return '<p class="soft" style="margin-top:var(--space-md)">沒有人按。</p>';
+      const pts = [100, 50, 30];
+      return '<ol class="stp-res">' + list.map(r => '<li class="item' + (r.p === myPid() ? ' mine' : '') + (r.rank === 1 ? ' first' : '') + '"><span class="rk">' + r.rank + '</span><span class="who"><b>' + esc(nameOf(r.p)) + '</b><span class="soft small">' + sec(r.ms) + ' 秒・差 ' + sec(r.d) + '</span></span>'
+        + (withScore && r.rank <= 3 ? '<button class="btn sm go" data-act="score" data-key="p" data-id="' + esc(r.p) + '" data-d="' + pts[r.rank - 1] + '">+' + pts[r.rank - 1] + '</button>' : '') + '</li>').join('') + '</ol>'
+        + (miss.length ? '<p class="soft small" style="margin-top:var(--space-sm)">沒按：' + miss.map(p => esc(p.n)).join('、') + '</p>' : '');
+    }
+    APPS.stop = {
+      name: '按停！', phone: true, modes: ['solo'], lines: ['系統隨機出一個秒數', '數字從 0 開始往上跳', '覺得到了就按「停！」', '最接近的人贏'], sum: '第一 +100、第二 +50、第三 +30',
+      host(){
+        const s = st(), p = stage(s);
+        let h = '';
+        if(p === 'idle' || p === 'open'){
+          const tg = drafts.stpTg || newTarget(); drafts.stpTg = tg;
+          const vis = drafts.stpVis || s.vis || '3';
+          if(p === 'open') h += '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>' + resultHtml(s, true);
+          h += '<p class="sub">' + (p === 'open' ? '下一局' : '這一局') + '</p><p class="stp-tg" style="margin-top:0">目標 <b>' + sec(tg) + '</b> 秒</p><div class="acts" style="justify-content:center;margin-top:var(--space-xs)"><button class="btn sm" data-act="stpReroll">換一個秒數</button></div>';
+          h += '<p class="sub">數字</p><div class="seg">' + Object.entries(VIS).map(([k, t]) => '<button class="btn sm" data-act="stpVis" data-d="' + k + '" aria-pressed="' + (vis === k) + '">' + t + '</button>').join('') + '</div>';
+          h += '<div class="acts"><button class="btn go big-go" data-act="stpStart">' + (p === 'open' ? '再一局' : '開始') + '</button></div>';
+          return h;
+        }
+        const n = Object.keys(s.hit || {}).length;
+        h += '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p><p class="stp-n stp-live">' + bigNum(s) + '</p>';
+        h += '<p class="turn" style="margin-top:0"><span class="stp-count">' + n + '</span> / ' + joinedCount() + ' 人按了</p>';
+        if(myPid() && p === 'run' && !myHit(s)) h += '<button class="btn go stp-btn" data-act="stpHit">停！</button>';
+        h += '<div class="acts"><button class="btn go" data-act="stpOpen">揭曉</button>' + askBtn('stpStop', '這局不算', '確定不算') + '</div>';
+        return h;
+      },
+      phone(){
+        const s = st(), p = stage(s), mine = myHit(s);
+        if(p === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">等主持人開始。</p>';
+        let h = '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>';
+        if(p === 'open') return h + resultHtml(s, false);
+        if(mine) return h + '<p class="stp-n">' + sec(mine.ms) + '</p><p class="turn" style="margin-top:0">按了！等揭曉</p>';
+        h += '<p class="stp-n stp-live">' + bigNum(s) + '</p>';
+        if(p === 'late') return h + '<p class="turn" style="margin-top:0">時間過了</p>';
+        return h + '<button class="btn go stp-btn" data-act="stpHit"' + (p === 'run' ? '' : ' disabled') + '>停！</button>';
+      },
+      tv(){ seen = ''; return '<div class="fc-page fc-stp"><p class="stp-tg"></p><p class="stp-n"></p><p class="stp-sub"></p><div class="stp-box"></div></div>'; },
+      update(){
+        const page = $focus.querySelector('.fc-stp'); if(!page) return;
+        const s = st(), p = stage(s), n = Object.keys(s.hit || {}).length, num = bigNum(s);
+        page.querySelector('.stp-tg').innerHTML = p === 'idle' ? '按停！' : '目標 <b>' + sec(s.tg) + '</b> 秒';
+        page.querySelector('.stp-n').textContent = p === 'open' ? '' : p === 'idle' ? '' : num;
+        page.querySelector('.stp-sub').textContent = p === 'idle' ? '等主持人開始' : p === 'open' ? '' : p === 'late' ? '時間到' : p === 'cd' ? '準備' : n + ' / ' + joinedCount() + ' 人按了';
+        const k = p === 'open' ? 'open' + JSON.stringify(s.hit || {}) : '';
+        const box = page.querySelector('.stp-box'); if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = p === 'open' ? resultHtml(s, false) : ''; }
+        // 聲音：倒數每秒一聲、開始鈴聲、看得到數字時每秒一聲、有人按、揭曉
+        const sk = p + '|' + num + '|' + n;
+        if(seen && sk !== seen){
+          const [pp, pn, pc] = seen.split('|');
+          if(p === 'cd' && num !== pn) Sfx.play('tap');
+          else if(p === 'run' && pp === 'cd') Sfx.play('bell');
+          else if(p === 'run' && num !== pn && num !== '？') Sfx.play('tap', .5);
+          if(p === 'run' && String(n) !== pc && pc !== undefined && pp === 'run') Sfx.play('ding', .6);
+          if(p === 'open' && pp !== 'open') Sfx.play('fanfare');
+        }
+        seen = sk;
+      },
+      sound(){}
+    };
+    let seen = '', lastPhase = '';
+    // 每 0.1 秒：電視跟著跳；手機與主持人只換大數字，階段變了才整頁重畫
+    setInterval(() => {
+      if(!room || phase !== 'in') return;
+      const it = curItem(); if(!it || it.app !== 'stop') return;
+      const s = st(), p = stage(s);
+      if(!$focus.hidden && fc() && fc().p === 'game') APPS.stop.update();
+      document.querySelectorAll('#app .stp-live').forEach(el => { const v = bigNum(s); if(el.textContent !== v) el.textContent = v; });
+      if(p !== lastPhase){ lastPhase = p; if(tab === 'game') refresh(); }
+    }, 100);
+    // 按下去那一刻就算時間（不等放開），寫自己那一筆；一人只能按一次（規則也擋）
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-act=stpHit]'); if(!b || b.disabled) return;
+      const s = st(), t = sNow(), pid = myPid();
+      if(stage(s) !== 'run' || !pid || myHit(s)) return;
+      e.preventDefault(); b.disabled = true; b.textContent = '按了！';
+      write({['play/stop/hit/' + uid]: {p: pid, ms: Math.round(t - s.st)}});
+    });
+    APP_ACT.stpHit = () => false;
+    APP_ACT.stpReroll = () => { drafts.stpTg = newTarget(); };
+    APP_ACT.stpVis = d => { drafts.stpVis = d.d; };
+    APP_ACT.stpStart = () => {
+      const tg = drafts.stpTg || newTarget(); delete drafts.stpTg;
+      return write({'play/stop': {tg, vis: drafts.stpVis || st().vis || '3', st: sNow() + CD, t: sNow()}});
+    };
+    APP_ACT.stpOpen = () => write({'play/stop/open': true});
+    sure.stpStop = () => write({'play/stop': null}, '已取消');
   }
 
   // ================= 資料來了 =================
