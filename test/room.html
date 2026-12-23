@@ -149,7 +149,7 @@ button.line{ cursor:pointer; }
 /* 主持人的遊戲 */
 .lineup .item .who b{ font-family:var(--font-head); font-weight:900; font-size:var(--text-lg); }
 .lineup .item.cur{ background:var(--color-paper-3); box-shadow:inset 4px 0 0 var(--color-accent); padding-left:var(--space-sm); }
-.ord{ display:flex; gap:4px; }
+.ord{ display:flex; gap:var(--space-xs); }
 .ord .btn{ min-width:44px; padding:0; }
 .gm{ margin-top:var(--space-md); padding:var(--space-md); border:var(--bar) solid var(--color-accent); border-radius:var(--radius); background:var(--color-paper-2); }
 .gm > h2{ font-size:var(--text-xl); }
@@ -176,6 +176,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .c4 i.last{ outline:3px dashed var(--color-ink); outline-offset:-6px; }
 .c4cols{ display:grid; grid-template-columns:repeat(7,var(--cell)); gap:4px; padding:0 8px; margin-bottom:6px; --cell:min(calc((100vw - 2 * var(--space-md) - 6 * 4px - 16px) / 7),56px); }
 .c4cols .btn{ min-width:0; width:var(--cell); min-height:48px; padding:0; }
+.c4wrap:has(.c4cols .btn:not(:disabled)) .c4 i{ cursor:pointer; }
 .c4wrap{ display:flex; flex-direction:column; align-items:center; margin-top:var(--space-md); }
 .disc{ display:inline-block; width:1em; height:1em; border-radius:50%; vertical-align:-.12em; }
 .disc.s0{ background:var(--c0,var(--color-crt-r)); } .disc.s1{ background:var(--c1,var(--color-accent-2)); }
@@ -325,7 +326,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <main class="wrap" id="app"><p class="soft">連線中</p></main>
 <div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="投影畫面" tabindex="-1" hidden></div>
 <div id="pop" role="status"></div>
-<div class="toast" id="toast" role="alert"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 <script>
 /* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (https://github.com/kazuhikoarase/qrcode-generator) */
@@ -464,7 +465,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ================= 遊戲定義 =================
   const MODES = {solo: '個人各自玩', duel: '人對人', team: '隊對隊', all: '全隊一起'};
-  // 手機遊戲：程式模組。host() 主持人面板、tv() 投影骨架、update(el) 投影跟著資料更新、phone() 玩家手機上的操作（沒有就只看說明）
+  // 三種遊戲：手機遊戲（phone: true，玩家用手機操作）、實體遊戲・附畫面（aid：主持人用的輔助畫面）、實體遊戲（遊戲庫，只有說明）
+  const KIND = {phone: '手機', aid: '附畫面', phys: '實體'};
+  const kindOf = g => g.app ? (APPS[g.app] && APPS[g.app].phone ? 'phone' : 'aid') : 'phys';
+  // 程式模組。host() 主持人面板、tv() 投影骨架、update(el) 投影跟著資料更新、phone() 玩家手機上的操作（沒有就只看說明）
   const APPS = {};
   function itemOf(k){
     if(!k) return null;
@@ -675,17 +679,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     h += '<section><div class="head"><h2>這場的遊戲</h2><button class="btn sm" data-act="picker">' + ICON.plus + '加遊戲</button></div>';
     if(picker) h += pickerHtml();
     if(!line.length && !picker) h += '<p class="soft">還沒排遊戲。</p>';
-    h += '<ol class="lineup">' + line.map((k, i) => { const g = itemOf(k), on = c && c.g === k; return '<li class="item' + (on ? ' cur' : '') + '"><span class="who"><b>' + esc(g.name) + '</b><span class="soft small">' + (g.app ? '手機・' : '') + g.modes.map(m => MODES[m]).join('・') + '</span></span>'
+    h += '<ol class="lineup">' + line.map((k, i) => { const g = itemOf(k), on = c && c.g === k; return '<li class="item' + (on ? ' cur' : '') + '"><span class="who"><b>' + esc(g.name) + '</b><span class="soft small">' + [KIND[kindOf(g)]].concat(g.modes.map(m => MODES[m])).join('・') + '</span></span>'
       + (on ? '<span class="tag on">進行中</span>' : '<button class="btn sm go" data-act="startGame" data-id="' + esc(k) + '">' + ICON.play + '開始</button>')
       + '<span class="ord"><button class="btn" data-act="moveGame" data-d="-1" data-id="' + i + '" aria-label="往前"' + (i ? '' : ' disabled') + '>' + ICON.up + '</button><button class="btn" data-act="dropGame" data-id="' + i + '" aria-label="移除">' + ICON.x + '</button></span></li>'; }).join('') + '</ol></section>';
     return h;
   }
   function pickerHtml(){
     const have = new Set(lineup());
-    const apps = Object.entries(APPS).map(([id, a]) => ['a:' + id, a.name, '手機・' + a.modes.map(m => MODES[m]).join('・')]);
+    const app = phone => Object.entries(APPS).filter(([, a]) => !!a.phone === phone).map(([id, a]) => ['a:' + id, a.name, a.modes.map(m => MODES[m]).concat(a.aid ? ['畫面：' + a.aid] : []).join('・')]);
     const phys = Object.entries(lib).filter(([, g]) => g.kind === 'phys').sort((a, b) => a[1].name.localeCompare(b[1].name, 'zh-Hant')).map(([id, g]) => ['l:' + id, g.name, String(g.modes || 'all').split(',').map(m => MODES[m]).filter(Boolean).join('・')]);
     const row = ([k, n, d]) => '<li class="item"><span class="who"><b>' + esc(n) + '</b><span class="soft small">' + esc(d) + '</span></span>' + (have.has(k) ? '<span class="tag">已加</span>' : '<button class="btn sm" data-act="addGame" data-id="' + esc(k) + '">加入</button>') + '</li>';
-    let h = '<div class="card" style="margin-bottom:var(--space-md)"><p class="sub">手機遊戲</p><ul>' + apps.map(row).join('') + '</ul><p class="sub">實體遊戲</p>' + (phys.length ? '<ul>' + phys.map(row).join('') + '</ul>' : '<p class="soft small">遊戲庫是空的。</p>');
+    let h = '<div class="card" style="margin-bottom:var(--space-md)"><p class="sub">手機遊戲</p><ul>' + app(true).map(row).join('') + '</ul><p class="sub">實體遊戲・附畫面</p><ul>' + app(false).map(row).join('') + '</ul><p class="sub">實體遊戲</p>' + (phys.length ? '<ul>' + phys.map(row).join('') + '</ul>' : '<p class="soft small">遊戲庫是空的。</p>');
     h += newGame ? '<form data-form="newGame" style="margin-top:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-ng" data-draft="ngName" maxlength="20" autocomplete="off"></label><label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea data-draft="ngLines" maxlength="500"></textarea></label><label class="fld"><span>計分標準 <span class="soft small">可空著</span></span><input data-draft="ngSum" maxlength="200" autocomplete="off"></label>'
       + '<p class="sub">對陣方式</p><div class="grid2">' + Object.entries(MODES).map(([m, t]) => '<label class="check"><input type="checkbox" data-ngmode="' + m + '"' + ((drafts.ngModes || 'all').split(',').includes(m) ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>'
       + '<div class="acts"><button class="btn go">新增並加入</button><button type="button" class="btn" data-act="newGame" data-d="0">取消</button></div></form>'
@@ -1003,10 +1007,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     await write({['log/' + newId('log')]: entry});
   }
   async function copyText(text){
+    // 有些瀏覽器（iPhone、LINE 內建）擋剪貼簿：改用選取再複製，失敗要說，不能假裝「已複製」讓人貼到舊的內容
     try{ await navigator.clipboard.writeText(text); toast('已複製'); return; }catch(e){}
-    const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
-    try{ document.execCommand('copy'); toast('已複製'); }catch(e){ toast('複製不了'); }
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
     t.remove();
+    toast(ok ? '已複製' : '複製不了，請長按連結自己複製');
   }
 
   async function handleAct(b){
@@ -1021,6 +1028,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(r !== false) render();
   }
   document.addEventListener('click', e => {
+    const cell = e.target.closest('.c4wrap .c4 i');
+    if(cell){ const i = [...cell.parentNode.children].indexOf(cell) % 7, btn = cell.closest('.c4wrap').querySelector('[data-act=c4Drop][data-d="' + i + '"]:not(:disabled)'); if(btn) btn.click(); return; }
     const t = e.target.closest('[data-tab]');
     if(t && !$focus.contains(t)){ tab = t.dataset.tab; asking = ''; openRow = ''; render(); scrollTo(0, 0); return; }
     const b = e.target.closest('[data-act]');
@@ -1093,7 +1102,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const g = v => Number.isInteger(v) ? v : null;
     let shown = '';
     APPS.rice = {
-      name: '米有那麼簡單', modes: ['team'], lines: ['幫對手出題：指定幾克', '在客廳拿任何東西都可以', '憑手感，湊到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100',
+      name: '米有那麼簡單', aid: '秤重、揭曉', modes: ['team'], lines: ['幫對手出題：指定幾克', '在客廳拿任何東西都可以', '憑手感，湊到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100',
       host(){
         const r = st(), ts = teams();
         if(ts.length < 2) return '<p class="banner info" style="margin-top:var(--space-md)">要先分隊（設定 → 隊伍）。</p>';
@@ -1144,7 +1153,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const items = () => (st().items || 'f g h j k').split(/[\s,，、]+/).filter(Boolean).slice(0, 12);
     let spun = null, who = null, spunAt = 0;
     APPS.bottle = {
-      name: '瓶步青雲', modes: ['solo'], lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '',
+      name: '瓶步青雲', aid: '拉霸抽', modes: ['solo'], lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '',
       host(){
         const b = st();
         if(drafts.items === undefined) drafts.items = items().join(' ');
@@ -1214,7 +1223,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const winText = (m, r) => { const vals = order().map(t => res(m)[r + '_' + t]), top = Math.max(...vals), w = order().filter((t, i) => vals[i] === top); return w.length > 1 ? '平手！' : esc(teamName(w[0])) + ' 贏！'; };
     let view = '', last = null;
     APPS.mime = {
-      name: '手忙腳亂', modes: ['team'], lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100',
+      name: '手忙腳亂', aid: '出題、計時', modes: ['team'], lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100',
       host(){
         if(teams().length < 2) return '<p class="banner info" style="margin-top:var(--space-md)">要先分隊（設定 → 隊伍）。</p>';
         const m = st(), s = state(m), r = rnd(m), t = tm(m), busyNow = s === 'cd' || s === 'run';

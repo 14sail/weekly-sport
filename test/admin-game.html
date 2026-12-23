@@ -116,7 +116,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <header class="mast"><div class="wrap"><h1>遊戲管理</h1></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 <nav class="tabs" aria-label="分頁" id="nav" hidden><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="app"><p class="soft">載入中</p></main>
-<div class="toast" id="toast" role="alert"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="wrap">請開啟 JavaScript。</p></noscript>
 <script>
 /* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (https://github.com/kazuhikoarase/qrcode-generator) */
@@ -220,11 +220,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '<svg class="qr-svg" viewBox="0 0 ' + (n + 8) + ' ' + (n + 8) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
   }
   async function copy(text){
+    // 有些瀏覽器（iPhone、LINE 內建）擋剪貼簿：改用選取再複製，失敗要說，不能假裝「已複製」讓人貼到舊的內容
     try{ await navigator.clipboard.writeText(text); toast('已複製'); return; }catch(e){}
-    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select();
-    try{ document.execCommand('copy'); toast('已複製'); }catch(e){ toast('複製不了，請長按連結'); }
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
     t.remove();
+    toast(ok ? '已複製' : '複製不了，請長按連結自己複製');
   }
   const roomUrl = (r, q) => new URL('room.html', location.href).href.split('#')[0].split('?')[0] + '?r=' + r + q;
   const playerLink = r => keys[r] ? roomUrl(r, '&k=' + keys[r]) : '';
@@ -335,7 +337,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   const MODES = [['solo', '個人各自玩'], ['duel', '人對人'], ['team', '隊對隊'], ['all', '全隊一起']];
-  const APPS = [['米有那麼簡單', '隊對隊・秤重比接近'], ['瓶步青雲', '個人・拉霸抽要推的東西'], ['手忙腳亂', '隊對隊・比手畫腳計時'], ['四子棋', '人對人／隊對隊・手機輪流下']];
+  // 內建的兩種：實體遊戲附輔助畫面、玩家用手機操作的手機遊戲（程式寫在 room.html）
+  const AIDS = [['米有那麼簡單', '隊對隊・畫面：秤重、揭曉'], ['瓶步青雲', '個人・畫面：拉霸抽'], ['手忙腳亂', '隊對隊・畫面：出題、計時']];
+  const PHONES = [['四子棋', '人對人／隊對隊・手機輪流下']];
   const SAMPLES = [
     {name: 'OOXX', kind: 'phys', modes: 'team', lines: '兩隊各拿三個圈或叉\n擊掌之後，換下一個人出動\n放上去，或移動自己隊的\n先連成一條線的隊伍獲勝！', sum: '連線的隊伍每人 +100\n連線的那一位再 +50'},
     {name: '球球你不要過來', kind: 'phys', modes: 'all', lines: '每隊派出 2 到 3 人\n圍著圈圈坐在椅子上\n把球踢進別人的椅子底下！\n被進洞的人要扣分', sum: '被進洞的人 −10\n其他人每人 +50', sizes: '每隊 2–3 人'}
@@ -348,7 +352,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(editing) h += gameForm();
     if(!list.length && !editing) h += '<p class="soft">還沒有遊戲。</p><div class="acts"><button class="btn" data-act="samples">加入上次的遊戲</button></div>';
     h += '<ul>' + list.filter(([id]) => id !== editing).map(([id, g]) => '<li class="item"><span class="who"><b>' + esc(g.name) + '</b><span class="soft small">' + esc([modeText(g.modes), g.sizes].filter(Boolean).join('・') || '沒有說明') + '</span></span><button class="btn sm" data-act="editGame" data-id="' + esc(id) + '">改</button></li>').join('') + '</ul></section>';
-    h += '<section><div class="head"><h2>手機遊戲</h2></div><ul>' + APPS.map(([n, d]) => '<li class="item"><span class="who"><b>' + n + '</b><span class="soft small">' + d + '</span></span></li>').join('') + '</ul></section>';
+    const fixed = (title, list) => '<section><div class="head"><h2>' + title + '</h2><span class="soft small">內建</span></div><ul>' + list.map(([n, d]) => '<li class="item"><span class="who"><b>' + n + '</b><span class="soft small">' + d + '</span></span></li>').join('') + '</ul></section>';
+    h += fixed('實體遊戲・附畫面', AIDS) + fixed('手機遊戲', PHONES);
     return h;
   }
   function gameForm(){
