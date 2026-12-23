@@ -7,6 +7,9 @@
 | `index.html` | 運動排程（成員與密碼的來源） |
 | `trip.html` | 旅程行程（課表） |
 | `split.html` | 團體記帳 |
+| `game.html` | 12/17 聚會遊戲（紀念版，不再改） |
+| `admin-game.html` | 遊戲平台管理入口（開房、主持人連結） |
+| `room.html` | 遊戲房間（主持人／玩家／電視觀賽），見 `SPEC.md` 第 8 節 |
 | `test/*.html` | 各自的測試複本，只有 `firebaseConfig` 不同 |
 
 ## 動手之前
