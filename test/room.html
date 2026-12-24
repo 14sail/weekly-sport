@@ -259,15 +259,24 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 @keyframes pop{ from{ opacity:0; transform:scale(3) rotate(-10deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
 @keyframes fade{ from{ opacity:0; } }
 @keyframes line{ from{ opacity:0; transform:translateY(40%) scale(.9); } }
-/* 分隊 */
-.dr{ justify-content:flex-start; }
-.dr-now{ min-height:1.3em; font-size:min(12vw,13vh); color:var(--color-accent-2); text-shadow:5px 5px 0 var(--color-shade); }
-.dr-now span{ display:inline-block; animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
+/* 分隊：上面全員名單，下面各隊並排；抽籤燈跑完，一個一個點名飛進隊伍 */
+.dr{ justify-content:flex-start; gap:1.6vh; }
+.dr-now{ min-height:1.3em; display:flex; align-items:center; justify-content:center; gap:.4em; flex-wrap:wrap; font-size:min(8vw,9vh); color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
+.dr-now > span{ display:inline-flex; align-items:center; gap:.2em; animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
+.dr-now .dr-to{ color:var(--tc); }
+.dr-pool{ width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:1.2vh 1vw; }
+.dr-chip{ display:inline-flex; align-items:center; gap:.35em; padding:.25em .6em .25em .3em; border-radius:var(--radius); background:var(--color-paper-3); font-family:var(--font-head); font-size:min(3.4vw,3.8vh); white-space:nowrap; transition:transform 160ms ease-out, opacity 220ms ease-out, background-color 160ms; }
+.dr-chip b{ overflow:hidden; text-overflow:ellipsis; max-width:7em; }
+.dr-chip .av{ display:inline-grid; place-items:center; width:1.6em; height:1.6em; border-radius:4px; background:var(--color-paper); color:var(--color-ink-2); font-size:.8em; }
+.dr-pool.enter .dr-chip{ animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 70ms + 200ms); }
+.dr-chip.lit{ box-shadow:0 0 0 4px var(--color-accent-2); transform:scale(1.12); }
+.dr-chip.pick{ transform:scale(1.4); background:var(--color-accent-2); color:var(--color-accent-ink); box-shadow:0 0 0 4px var(--color-accent-2), 0 0 3vh var(--color-accent-2); }
+.dr-chip.gone{ opacity:.2; box-shadow:none; transform:none; }
 .dr-cols{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:1.5vw; }
 .dr-side{ display:flex; flex-direction:column; gap:1vh; min-height:0; padding:1.4vh 1vw; border-radius:var(--radius); background:color-mix(in oklab,var(--tc) 34%,var(--color-paper)); }
 .dr-side h3{ display:flex; align-items:center; justify-content:center; gap:.3em; font-size:min(5vw,5.4vh); }
-.dr-side ol{ display:flex; flex-direction:column; gap:.6vh; font-size:min(4.4vw,4.4vh); }
-.dr-side li{ animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.dr-side ol{ display:flex; flex-wrap:wrap; align-content:flex-start; justify-content:center; gap:.8vh .6vw; }
+.dr-side .dr-chip{ position:relative; font-size:min(3vw,3.4vh); background:var(--color-paper-2); }
 /* 秤重（每隊一欄） */
 .fc-page.rc{ flex-direction:row; align-items:stretch; padding:0; gap:0; }
 .rc-col{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4vh; padding:var(--space-md) 1vw; background:color-mix(in oklab,var(--tc) 34%,var(--color-paper)); }
@@ -715,8 +724,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const have = new Set(lineup());
     const app = phone => Object.entries(APPS).filter(([, a]) => !!a.phone === phone).map(([id, a]) => ['a:' + id, a.name, a.modes.map(m => MODES[m]).concat(a.aid ? ['畫面：' + a.aid] : []).join('・')]);
     const phys = Object.entries(lib).filter(([, g]) => g.kind === 'phys').sort((a, b) => a[1].name.localeCompare(b[1].name, 'zh-Hant')).map(([id, g]) => ['l:' + id, g.name, String(g.modes || 'all').split(',').map(m => MODES[m]).filter(Boolean).join('・')]);
+    const hid = new Set(String(info().hide || '').split(',').filter(Boolean)), shown = l => l.filter(([k]) => !hid.has(k));   // 管理者藏起來的不列
     const row = ([k, n, d]) => '<li class="item"><span class="who"><b>' + esc(n) + '</b><span class="soft small">' + esc(d) + '</span></span>' + (have.has(k) ? '<span class="tag">已加入</span>' : '<button class="btn sm" data-act="addGame" data-id="' + esc(k) + '">' + ICON.plus + '加入</button>') + '</li>';
-    let h = '<div class="card"><p class="sub">手機遊戲</p><ul>' + app(true).map(row).join('') + '</ul><p class="sub">實體遊戲・附畫面</p><ul>' + app(false).map(row).join('') + '</ul><p class="sub">實體遊戲</p>' + (phys.length ? '<ul>' + phys.map(row).join('') + '</ul>' : '<p class="soft small">遊戲庫是空的。</p>');
+    const groups = [['手機遊戲', shown(app(true))], ['實體遊戲・附畫面', shown(app(false))], ['實體遊戲', shown(phys)]].filter(([, l]) => l.length);
+    let h = '<div class="card">' + (groups.length ? groups.map(([t, l]) => '<p class="sub">' + t + '</p><ul>' + l.map(row).join('') + '</ul>').join('') : '<p class="soft small">遊戲庫是空的。</p>');
     h += newGame ? '<form data-form="newGame" style="margin-top:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-ng" data-draft="ngName" maxlength="20" autocomplete="off"></label><label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea data-draft="ngLines" maxlength="500"></textarea></label><label class="fld"><span>計分標準 <span class="soft small">可空著</span></span><input data-draft="ngSum" maxlength="200" autocomplete="off"></label>'
       + '<p class="sub">對陣方式</p><div class="grid2">' + Object.entries(MODES).map(([m, t]) => '<label class="check"><input type="checkbox" data-ngmode="' + m + '"' + ((drafts.ngModes || 'all').split(',').includes(m) ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>'
       + '<div class="acts"><button class="btn go">新增並加入</button><button type="button" class="btn" data-act="newGame" data-d="0">取消</button></div></form>'
@@ -874,17 +885,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     body.innerHTML = '<ol class="fg-list" style="--cols:' + cols + ';--fs:min(' + (cols === 2 ? 3.2 : 5) + 'vw,' + Math.max(2.2, Math.min(5, 60 / Math.ceil(n / cols))).toFixed(1) + 'vh)">' + order.map((id, i) => '<li><b>' + (i + 1) + '</b><p>' + esc(g[id]) + (names[id] ? '<span class="owner">' + esc(nameOf(id)) + ' 送的</span>' : '') + '</p></li>').join('') + '</ol>';
     if(was.startsWith('o:') && was !== k) Sfx.play('sparkle');
   }
-  // 隨機分隊：一個一個亮相，再落到自己那隊
+  // 隨機分隊：先列出全員，抽籤燈亂跑一陣，再一個一個點名、飛進自己那隊（各台照開始時間同步）
+  // 形象還沒選之前，頭像先用名字第一個字
+  const face = id => '<span class="av" aria-hidden="true">' + esc([...nameOf(id)][0] || '?') + '</span>';
   function drawFocus(){
     const d = ((room.show || {}).draw) || {}, order = (d.order || '').split(',').filter(nameOf), to = (d.to || '').split(','), ts = teams();
-    const STEP = 1100, start = d.t || sNow(), until = ms => Math.max(0, ms - (sNow() - start));
-    const cols = ts.map(t => '<div class="dr-side tc' + t.o + '"><h3>' + shape(t.o) + esc(t.n) + '</h3><ol data-t="' + t.id + '"></ol></div>').join('');
-    return {html: '<div class="fc-page dr"><p class="fc-title">隨機分隊</p><p class="dr-now"></p><div class="dr-cols" style="--n:' + ts.length + '">' + cols + '</div></div>', sound(){
+    const start = d.t || sNow(), LIST = 700 + order.length * 70, SPIN = 1800, STEP = 1500, T0 = LIST + SPIN;
+    const chips = order.map((id, i) => '<span class="dr-chip" style="--i:' + i + '" data-p="' + esc(id) + '">' + face(id) + '<b>' + esc(nameOf(id)) + '</b></span>').join('');
+    const cols = ts.map(t => '<div class="dr-side tc' + t.o + '"><h3>' + shape(t.o) + esc(t.n) + '</h3><ol data-t="' + esc(t.id) + '"></ol></div>').join('');
+    return {html: '<div class="fc-page dr"><p class="fc-title">隨機分隊</p><p class="dr-now"></p><div class="dr-pool">' + chips + '</div><div class="dr-cols" style="--n:' + ts.length + '">' + cols + '</div></div>', sound(){
+      const q = sel => $focus.querySelector(sel), el = id => q('.dr-pool .dr-chip[data-p="' + CSS.escape(id) + '"]');
+      const say = h => { const p = q('.dr-now'); if(p) p.innerHTML = h; };
+      const at = (ms, fn) => { const wait = ms - (sNow() - start); later(Math.max(0, wait), () => fn(wait < -300)); };   // 晚進來的直接跳到結果
+      const left = () => [...$focus.querySelectorAll('.dr-pool .dr-chip:not(.gone)')];
+      const lit = c => { $focus.querySelectorAll('.dr-chip.lit').forEach(x => x.classList.remove('lit')); if(c) c.classList.add('lit'); };
+      const any = () => { const l = left(); return l[Math.floor(Math.random() * l.length)]; };
+      const pool = q('.dr-pool'); if(pool && sNow() - start < LIST) pool.classList.add('enter');
+      at(0, late => { if(!late){ say('<span>全員到齊</span>'); Sfx.play('march'); } });
+      at(LIST, late => { if(pool) pool.classList.remove('enter'); if(!late) say('<span>抽籤中…</span>'); });   // 出場動畫收掉，點名放大與變淡才看得到
+      for(let k = 0; k < SPIN / 120; k++) at(LIST + k * 120, late => { if(late) return; lit(any()); if(k % 2 === 0) Sfx.play('tap', .4); });
       order.forEach((id, i) => {
-        later(until(i * STEP), () => { const now = $focus.querySelector('.dr-now'); if(now) now.innerHTML = '<span>' + esc(nameOf(id)) + '</span>'; Sfx.play('tap'); });
-        later(until(i * STEP + 700), () => { const ol = $focus.querySelector('.dr-side ol[data-t="' + to[i] + '"]'); if(ol) ol.insertAdjacentHTML('beforeend', '<li>' + esc(nameOf(id)) + '</li>'); });
+        const base = T0 + i * STEP;
+        [0, 150, 320, 520].forEach((o, j) => at(base + o, late => { if(late) return; lit(j === 3 ? el(id) : any()); Sfx.play('tap', .5); }));
+        at(base + 650, late => { if(late) return; const t = team(to[i]), c = el(id); if(c) c.classList.add('pick'); say('<span>' + esc(nameOf(id)) + '</span>' + (t ? '<span class="dr-to tc' + t.o + '">' + shape(t.o) + esc(t.n) + '</span>' : '')); Sfx.play('ding'); });
+        at(base + 1150, late => fly(id, to[i], late));
       });
-      later(until(order.length * STEP + 200), () => { const now = $focus.querySelector('.dr-now'); if(now) now.innerHTML = '<span>分好了！</span>'; Sfx.play('fanfare'); });
+      at(T0 + order.length * STEP + 200, late => { lit(null); say('<span>分好了！</span>'); if(!late) Sfx.play('fanfare'); });
+      function fly(id, tid, late){
+        const c = el(id), ol = q('.dr-side ol[data-t="' + CSS.escape(tid) + '"]'); if(!c || !ol) return;
+        const li = document.createElement('li'); li.className = 'dr-chip'; li.innerHTML = c.innerHTML;
+        const a = c.getBoundingClientRect(); c.classList.remove('lit', 'pick'); c.classList.add('gone');
+        ol.appendChild(li);
+        if(late || calm.matches) return;
+        const b = li.getBoundingClientRect();
+        li.style.zIndex = 5; li.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width).toFixed(3) + ')';
+        li.getBoundingClientRect();
+        li.style.transition = 'transform 520ms cubic-bezier(.3,1.3,.5,1)'; li.style.transform = '';
+        Sfx.play('whoosh', .6);
+        setTimeout(() => { li.style.zIndex = ''; li.style.transition = ''; }, 650);
+      }
     }};
   }
   $focus.addEventListener('click', e => {
