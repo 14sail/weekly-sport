@@ -287,10 +287,17 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .gi-name{ font-size:min(calc(88vw / max(var(--fit),2)),15vh); color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) .2s both; }
 .gi-mode{ font-size:min(5vw,4.6vh); color:var(--color-ink-2); animation:fade 400ms ease-out .6s both; }
 .gi-lines{ margin-block:auto; display:flex; flex-direction:column; gap:1.6vh; font-size:min(7vw,6vh); line-height:1.3; }
-.gi-lines li{ animation:line 520ms cubic-bezier(.2,1.3,.4,1) calc(1.4s + var(--i) * 2s) both; }
+.gi-lines li{ display:flex; align-items:center; gap:.5em; text-align:left; animation:line 560ms cubic-bezier(.2,1.4,.4,1) calc(1.4s + var(--i) * 2s) both, now 2s ease-out calc(1.4s + var(--i) * 2s) both; }
+.gi-lines li:last-child{ animation:line 560ms cubic-bezier(.2,1.4,.4,1) calc(1.4s + var(--i) * 2s) both, last 1.2s ease-in-out calc(1.4s + var(--i) * 2s) both; }
+.gi-lines li b{ flex:none; display:grid; place-items:center; width:1.5em; height:1.5em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-figure); font-size:.75em; animation:spin 500ms cubic-bezier(.2,1.4,.4,1) calc(1.5s + var(--i) * 2s) both; }
+.gi-bar{ position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--color-accent-2); transform-origin:left; animation:bar calc(var(--end) - 1.4s) linear 1.4s both; }
+@keyframes now{ 0%,60%{ color:var(--color-accent-2); } to{ color:var(--color-ink); } }
+@keyframes last{ from{ color:var(--color-ink); } 50%{ color:var(--color-accent-2); text-shadow:0 0 .4em var(--color-accent-2); } to{ color:var(--color-accent-2); } }
+@keyframes spin{ from{ transform:rotate(-180deg) scale(0); } }
+@keyframes bar{ from{ transform:scaleX(0); } }
 @keyframes pop{ from{ opacity:0; transform:scale(3) rotate(-10deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
 @keyframes fade{ from{ opacity:0; } }
-@keyframes line{ from{ opacity:0; transform:translateY(40%) scale(.9); } }
+@keyframes line{ from{ opacity:0; transform:translateX(-30%) scale(.9); } }
 /* 分隊：上面全員名單，下面各隊並排；抽籤燈跑完，一個一個點名飛進隊伍 */
 .dr{ justify-content:flex-start; gap:1.6vh; }
 .dr-now{ min-height:1.3em; display:flex; align-items:center; justify-content:center; gap:.4em; flex-wrap:wrap; font-size:min(8vw,9vh); color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); }
@@ -774,7 +781,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const it = curItem();
     if(!it) return '<h2>還沒開始</h2><p class="soft" style="margin-top:var(--space-sm)">等主持人開遊戲。</p>';
     const app = curApp();
-    return '<h2 style="font-size:var(--text-xl)">' + esc(it.name) + '</h2><p class="soft small" style="margin-top:4px">' + MODES[curMode()] + (it.sizes ? '・' + esc(it.sizes) : '') + '</p>'
+    return '<h2 style="font-size:var(--text-xl)">' + esc(it.name) + '</h2>' + (it.sizes ? '<p class="soft small" style="margin-top:4px">' + esc(it.sizes) + '</p>' : '')
       + (app && app.phone ? app.phone() : '')
       + (it.lines.length ? '<ol style="margin-top:var(--space-md)">' + it.lines.map(l => '<li class="item">' + esc(l) + '</li>').join('') + '</ol>' : '');
   }
@@ -798,7 +805,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const app = curApp(), mode = curMode();
       h += '<section class="gm"><div class="head" style="margin-bottom:var(--space-sm)"><h2>' + esc(it.name) + '</h2>' + askBtn('endGame', '結束', '確定結束', '', 'sm') + '</div>';
       if(it.modes.length > 1) h += '<div class="seg">' + it.modes.map(m => '<button class="btn sm" data-act="setMode" data-id="' + m + '" aria-pressed="' + (m === mode) + '">' + MODES[m] + '</button>').join('') + '</div>';
-      else h += '<p class="soft small">' + MODES[mode] + '</p>';
       h += app ? app.host(mode) : '';
       h += '<p class="sub">計分</p>' + quickScore(mode);
       h += '</section>';
@@ -963,8 +969,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!it) return {html: '<div class="fc-page"><p class="fc-big">等一下</p></div>'};
     if(f.p === 'intro'){
       const end = 1.4 + it.lines.length * 2 + .4;
-      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2><p class="gi-mode">' + MODES[curMode()] + (it.sizes ? '・' + esc(it.sizes) : '') + '</p>'
-        + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol></div>',
+      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2>' + (it.sizes ? '<p class="gi-mode">' + esc(it.sizes) + '</p>' : '')
+        + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t) + '</span></li>').join('') + '</ol><i class="gi-bar" aria-hidden="true"></i></div>',
         sound(){ Sfx.play('whoosh'); it.lines.forEach((_, i) => later(1400 + i * 2000, () => Sfx.play('tap', .7))); }};
     }
     const app = curApp();
@@ -1580,6 +1586,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             : s === 'run' ? '<p class="mm-time"></p>' + cards(m.d)
             : cards(m.d) + (m.ans ? '<p class="c24-ans" style="--fit:' + fit((solve(m.d)[0] || '') + ' = 24') + '">' + esc(solve(m.d)[0] || '') + ' = 24</p>' : '<p class="mm-say">時間到！</p>');
         }
+        // 解答一行放不下就縮字：數字字型（Silkscreen）比估的寬，字型晚到或換備用字型時也照實際寬度量
+        const ans = main.querySelector('.c24-ans');
+        if(ans){ let size = parseFloat(getComputedStyle(ans).fontSize); while(size > 14 && ans.scrollWidth > main.clientWidth * .96){ size *= .9; ans.style.fontSize = size + 'px'; } }
         const sec = s === 'run' ? Math.ceil(left(m) / 1000) : 0;
         if(s === 'run'){ const el = main.querySelector('.mm-time'); if(el){ el.textContent = clock(left(m)); el.classList.toggle('hurry', sec <= 10); } }
         if(last){
