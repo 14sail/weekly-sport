@@ -1209,6 +1209,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       openRow = '';
       // 開始只是換成這個遊戲；說明要主持人自己按「播放說明」。電視正在放上一個遊戲的說明或畫面就先退回計分榜
       const f = fc(), w = {'show/cur': {g: d.id, mode: it.modes[0], t: Date.now()}};
+      // 換成另一個遊戲：那個遊戲上一次留下的進度一起清掉（同一個遊戲正在進行就不動）
+      if(it.app && !(cur() && cur().g === d.id)) Object.assign(w, clearPlay(it.app));
       if(f && (f.p === 'intro' || f.p === 'game')) w.focus = {p: 'board', t: Date.now(), x: '', pull: !!f.pull};
       await write(w);
     },
@@ -1249,7 +1251,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async undo(){ const l = logs().slice(-1)[0]; if(l) await write({['log/' + l.id]: null}, '已復原'); },
     async release(d){ await write({['players/' + d.id + '/by']: null, ['players/' + d.id + '/av']: null}, '已放開'); },
     async dropPlayer(d){ const w = {['players/' + d.id]: null, ['gifts/' + d.id]: null}; teams().forEach(t => { if(t.cap === d.id) w['teams/' + t.id + '/cap'] = null; }); await write(w, '已刪除'); },
-    async endGame(){ await write({'show/cur': null, focus: fc() && (fc().p === 'intro' || fc().p === 'game') ? {p: 'board', t: Date.now(), x: '', pull: !!fc().pull} : fc()}); },
+    // 結束：這個遊戲的進度（題目、搶答、棋盤、結果）一起清掉，下次開是全新的；分數不動
+    async endGame(){ const it = curItem(); await write({...(it && it.app ? clearPlay(it.app) : {}), 'show/cur': null, focus: fc() && (fc().p === 'intro' || fc().p === 'game') ? {p: 'board', t: Date.now(), x: '', pull: !!fc().pull} : fc()}); },
     async giftClear(d){ await write({['gifts/' + d.id]: null}, '已清掉'); }
   };
   const change = {
@@ -1390,6 +1393,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 手機遊戲 =================
   const APP_ACT = {}, APP_FORM = {}, APP_INPUT = {};
   // 遊戲真的開始（計時、開結果、抽）時，電視若還在放這個遊戲的說明，就自己切到遊戲畫面
+  // 清掉一個遊戲上一次的進度；主持人自己設的東西（拉霸品項、自訂題目）留著
+  const KEEP_PLAY = {bottle: ['items'], mime: ['extra']};
+  const clearPlay = app => { const keep = KEEP_PLAY[app]; if(!keep) return {['play/' + app]: null}; const w = {}; Object.keys(plays()[app] || {}).filter(k => !keep.includes(k)).forEach(k => { w['play/' + app + '/' + k] = null; }); return w; };
   const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart', 'c24Start', 'dgStart', 'dgQ'];
   // 按了開始：接電視時電視一律切到遊戲畫面（不管原本在計分榜、QR 或說明）；沒電視時只把說明換成遊戲
   const introToGame = () => {
@@ -1971,7 +1977,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     sure.stpStop = () => write({'play/stop': null}, '已取消');
   }
 
-  // ---- 我畫我猜：系統念 24 個要畫的東西（電視只顯示第幾個），念完出 5 題「第幾個畫什麼／○○是第幾個」，
+  // ---- 我畫我猜：系統念 16 個要畫的東西（電視只顯示第幾個），念完出 5 題「第幾個畫什麼／○○是第幾個」，
   //      倒數後手機搶答、輸入答案，系統判對錯；主持人畫面上看不到答案（題目在資料庫裡是打亂過的編號） ----
   {
     const st = () => plays().dg || {};
@@ -1985,7 +1991,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '椅子,桌子,床,門,窗戶|窗,馬桶,牙刷,梳子,鏡子,垃圾桶,掃把|掃帚,水桶,'
       + '足球,籃球,棒球,球拍,啞鈴,獎盃,王冠|皇冠,愛心|心,骷髏|骷髏頭,鬼|幽靈,外星人,機器人,天使,聖誕樹,南瓜,營火|火堆,睡袋,望遠鏡,地圖,船錨|錨,魚竿|釣竿')
       .split(',').map(s => s.split('|'));
-    const N = BANK.length, COUNT = 24, QN = 5, CD = 5000, QREAD = 4000, QCD = 3000;
+    const N = BANK.length, COUNT = 16, QN = 5, CD = 5000, QREAD = 4000, QCD = 3000;
     const GAPS = {1: '1 秒', 2: '2 秒', 3: '3 秒'};
     const cn = n => { const d = '零一二三四五六七八九'; return n < 10 ? d[n] : n === 10 ? '十' : n < 20 ? '十' + d[n - 10] : d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); };
     const seq = s => String(s.seq || '').split(',').filter(Boolean).map(v => (Number(v) - (s.o || 0) + N * 10) % N);
@@ -2049,7 +2055,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return '';
     }
     APPS.dg = {
-      name: '我畫我猜', phone: true, modes: ['solo'], lines: ['準備紙筆，畫 24 格', '系統念一個，大家畫一個', '念完出 5 題，倒數後搶答', '搶到的人輸入答案，系統判對錯'],
+      name: '我畫我猜', phone: true, modes: ['solo'], lines: ['準備紙筆，畫 16 格', '系統念一個，大家畫一個', '念完出 5 題，倒數後搶答', '搶到的人輸入答案，系統判對錯'],
       host(){
         const s = st(), p = stage(s);
         let h = !info().tv && !hostSound ? '<p class="banner info" style="margin-top:var(--space-sm)">沒有電視，由你的手機念題：先打開右上角的聲音</p>' : '';
@@ -2090,7 +2096,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       update(){
         const page = $focus.querySelector('.fc-dg'); if(!page) return;
         const s = st(), p = stage(s), j = s.qi !== undefined && s.qi !== null ? judge(s, s.qi) : null;
-        const top = p === 'idle' ? '我畫我猜' : p === 'cd' ? '準備紙筆，畫 24 格' : p === 'read' ? '第 ' + (curK(s) + 1) + ' / ' + COUNT + ' 個' : p === 'drawn' ? '畫完了！' : p === 'end' ? '全部答案' : qHead(s);
+        const top = p === 'idle' ? '我畫我猜' : p === 'cd' ? '準備紙筆，畫 16 格' : p === 'read' ? '第 ' + (curK(s) + 1) + ' / ' + COUNT + ' 個' : p === 'drawn' ? '畫完了！' : p === 'end' ? '全部答案' : qHead(s);
         let mid = '', midCls = '', sub = '';
         if(p === 'idle') sub = '等主持人開始';
         else if(p === 'cd') { mid = big(s); midCls = 'num'; }
