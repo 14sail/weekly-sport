@@ -113,17 +113,19 @@ input[type=checkbox]{ width:22px; height:22px; min-height:0; margin:0; accent-co
 
 /* 結算 */
 .say{ font-family:var(--font-head); font-weight:900; font-size:var(--text-title); line-height:1.15; text-align:center; }
-.total{ margin-top:var(--space-xs); text-align:center; font-weight:700; font-size:var(--text-lg); }
-.total b{ font-family:var(--font-figure); font-size:3.5rem; line-height:1; color:var(--color-accent-2); margin:0 6px; vertical-align:-6px; }
+.total{ display:flex; align-items:baseline; justify-content:center; gap:10px; margin-top:var(--space-md); font-weight:700; font-size:var(--text-xl); }
+.total b{ font-family:var(--font-figure); font-size:7rem; line-height:.9; color:var(--color-accent-2); }
+.passes{ margin-top:var(--space-xs); text-align:center; font-weight:700; color:var(--color-ink-2); }
 
 /* 畫面（電視／平板）：橫向、大字、平常沒有按鈕 */
 body[data-mode=tv]{ overflow:hidden; }
 .tv{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vh; padding:4vh max(4vw,env(safe-area-inset-right)) 4vh max(4vw,env(safe-area-inset-left)); text-align:center; font-family:var(--font-head); font-weight:900; }
-.tv-wait{ flex-direction:row; gap:6vw; }
+.tv-wait{ flex-direction:row; gap:4vw; }
 .tv-wait .qr-svg{ width:min(44vh,40vw); height:auto; border-radius:6px; }
 .tv-wait .side{ display:flex; flex-direction:column; align-items:flex-start; gap:2vh; text-align:left; }
 .tv-title{ font-size:min(4vw,5vh); color:var(--color-ink-2); }
-.tv-big{ font-size:min(8vw,11vh); line-height:1.1; }
+.tv-big{ font-size:min(6vw,10vh); line-height:1.15; }
+.tv-big span{ display:block; white-space:nowrap; }
 .tv-code{ font-size:min(3.4vw,4.5vh); color:var(--color-ink-2); }
 .tv-code b{ font-family:var(--font-figure); font-size:1.6em; letter-spacing:.15em; color:var(--color-accent-2); margin-left:.3em; }
 .tv-corner{ position:absolute; right:max(3vw,env(safe-area-inset-right)); bottom:3vh; display:flex; align-items:center; gap:2vw; font-size:min(2.4vw,3.2vh); color:var(--color-ink-2); text-align:right; }
@@ -136,19 +138,26 @@ body[data-mode=tv]{ overflow:hidden; }
 .tv-word{ font-size:min(calc(88vw / max(var(--fit),2)),38vh); line-height:1.1; color:var(--color-accent-2); overflow-wrap:anywhere; animation:pop 300ms cubic-bezier(.2,1.4,.4,1) both; }
 .tv-n{ font-size:min(6vw,8vh); }
 .tv-n b{ font-family:var(--font-figure); color:var(--color-accent-2); font-size:1.3em; margin-left:.2em; }
-.tv-foot{ position:fixed; left:max(var(--space-md),env(safe-area-inset-left)); bottom:max(var(--space-md),env(safe-area-inset-bottom)); display:flex; gap:var(--space-xs); }
+.tv-foot{ position:fixed; z-index:var(--z-stick); left:max(var(--space-md),env(safe-area-inset-left)); bottom:max(var(--space-md),env(safe-area-inset-bottom)); display:flex; gap:var(--space-xs); opacity:0; pointer-events:none; transition:opacity 200ms ease-out; }
+.tv-foot .btn{ background:var(--color-paper-2); }
+body.awake .tv-foot,.tv-foot:focus-within{ opacity:1; }
+body.awake.armed .tv-foot,.tv-foot:focus-within{ pointer-events:auto; }
+body[data-mode=tv]:not(.awake){ cursor:none; }
 .tv-gate{ position:fixed; inset:0; z-index:calc(var(--z-toast) + 6); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-lg); padding:var(--space-lg); background:var(--color-paper); text-align:center; cursor:pointer; font-family:var(--font-head); font-weight:900; font-size:var(--text-title); }
 .tv-gate svg{ color:var(--color-accent-2); }
+.tv-wait > *{ min-width:0; }
+@media (orientation:landscape) and (max-aspect-ratio:17/10){ .tv-wait .qr-svg{ width:min(44vh,34vw); } .tv-big{ font-size:min(5vw,9vh); } .tv-mascot{ height:min(50vh,24vw); } }
 @media (orientation:portrait){ .tv-wait{ flex-direction:column; } .tv-wait .side{ align-items:center; text-align:center; } .tv-wait .qr-svg{ width:min(60vw,40vh); } }
 
 /* 吉祥物：只用林寶（game-chars/jiugui 全身與半身） */
 .hero{ display:block; height:min(260px,34vh); width:auto; margin:0 auto var(--space-lg); animation:bob 2.4s ease-in-out infinite; }
 .half{ display:block; width:120px; height:120px; margin:0 auto var(--space-sm); border-radius:50%; background:var(--color-paper-2); }
 .tv .half{ width:min(26vh,22vw); height:min(26vh,22vw); }
-.tv-end .say{ font-size:min(12vw,16vh); }
-.tv-end .total{ font-size:min(5vw,7vh); }
-.tv-end .total b{ font-size:2em; }
-.tv-end .half{ width:min(26vh,22vw); height:min(26vh,22vw); }
+.tv-end .say{ font-size:min(7vw,10vh); }
+.tv-end .total{ gap:2vw; margin-top:0; font-size:min(5vw,8vh); }
+.tv-end .total b{ font-size:min(34vh,26vw); }
+.tv-end .passes{ font-size:min(3.4vw,5vh); }
+.tv-end .half{ width:min(20vh,16vw); height:min(20vh,16vw); }
 .tv-mascot{ height:min(78vh,52vw); width:auto; animation:bob 2.4s ease-in-out infinite; }
 @media (orientation:portrait){ .tv-mascot{ display:none; } }
 @keyframes bob{ 50%{ transform:translateY(-6px); } }
@@ -427,7 +436,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(e.target.id === 'join'){ const c = clean($('code').value); if(c.length !== 4){ joinErr = '代碼是 4 碼'; render(); return; } ctlJoin(c, false); }
   });
   document.addEventListener('input', e => { if(e.target.id === 'code'){ const v = clean(e.target.value); if(v !== e.target.value) e.target.value = v; } });
-  document.addEventListener('keydown', e => { if(e.key === 'Escape' && mode === 'tv' && phaseOf(g) !== 'idle') showFoot(); });
   document.addEventListener('touchstart', function(){}, {passive: true});
 
   // ================= 畫面組裝 =================
@@ -470,7 +478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         + '<div class="hits"><button class="btn pass" data-act="hit" data-v="0">' + big('x', 32) + 'Pass</button><button class="btn go" data-act="hit" data-v="1">' + big('check', 36) + '答對</button></div>'
         + '<div class="minor"><button class="btn sm" data-act="undo"' + (can ? '' : ' disabled') + '>' + ICON.undo + '上一題</button><button class="btn sm' + (asking === 'end' ? ' warn' : '') + '" data-act="end">' + (asking === 'end' ? '確定結束？' : '提早結束') + '</button></div></div>';
     }
-    if(ph === 'end') return mast('比手畫腳') + '<main class="wrap">' + endBody() + '<div class="acts" style="margin-top:var(--space-xl)"><button class="btn go big-go" data-act="again">再一局</button></div></main>';
+    if(ph === 'end') return mast('比手畫腳', '', '<button class="btn sm" data-act="home">離開</button>') + '<main class="wrap">' + endBody() + '<div class="acts" style="margin-top:var(--space-xl)"><button class="btn go big-go" data-act="again">再一局</button></div></main>';
     const tvOn = cnt('tv') > 0;
     return mast('比手畫腳', '', '<button class="btn sm" data-act="home">離開</button>') + '<main class="wrap ctl-idle">' + offBanner()
       + '<div class="link-card"><span class="code" aria-label="代碼">' + esc(code) + '</span><span><i class="dot' + (tvOn ? ' on' : '') + '"></i>' + (tvOn ? '畫面已連上' : '沒有畫面') + '</span></div>'
@@ -479,25 +487,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<button class="btn full bank-btn" data-act="bank"><span style="display:inline-flex;gap:8px;align-items:center">' + ICON.list + '題庫</span><span class="soft">' + pool().length + ' 題 ' + '</span></button></main>';
   }
   function endBody(){
-    return mascotHalf() + '<p class="say">' + (g.en ? '結束' : '時間到') + '</p><p class="total">答對<b>' + (g.n || 0) + '</b>題<span class="soft">・Pass ' + (g.p || 0) + '</span></p>';
+    return mascotHalf() + '<p class="say">' + (g.en ? '結束' : '時間到') + '</p><p class="total"><span>答對</span><b>' + (g.n || 0) + '</b><span>題</span></p><p class="passes">Pass ' + (g.p || 0) + ' 題</p>';
   }
   function tvView(){
     if(err) return '<div class="tv"><p class="tv-big">' + esc(err) + '</p><div class="acts"><button class="btn go" data-act="retryTv">再試一次</button><button class="btn" data-act="home">回首頁</button></div></div>';
     if(!loaded || !alive()) return '<div class="tv"><p class="tv-sub">連線中</p></div>';
-    const ph = phaseOf(g), foot = '<div class="tv-foot"><button class="btn sm" data-act="newCode">換代碼</button><button class="btn sm" data-act="home">離開</button></div>';
-    if(ph === 'cd') return '<div class="tv"><p class="tv-cd">' + digit(g) + '</p></div>';
-    if(ph === 'run') return '<div class="tv">' + offBanner() + '<p class="tv-time js-time">' + clock(left(g)) + '</p><p class="tv-word" style="--fit:' + fit(g.cur || '') + '">' + esc(g.cur || '') + '</p><p class="tv-n">答對<b>' + (g.n || 0) + '</b></p></div>';
-    if(ph === 'end') return '<div class="tv tv-end">' + endBody() + '</div>';
-    if(cnt('c') === 0) return '<div class="tv tv-wait">' + qrSvg(linkFor(code)) + '<div class="side"><p class="tv-title">比手畫腳</p><p class="tv-big">用手機掃描<br>當按鈕</p><p class="tv-code">代碼<b>' + esc(code) + '</b></p></div>' + mascotFull('tv-mascot') + '</div>' + foot;
+    const ph = phaseOf(g), foot = '<div class="tv-foot">' + (ph === 'idle' ? '<button class="btn sm" data-act="newCode">換代碼</button>' : '') + '<button class="btn sm" data-act="home">離開</button></div>';
+    if(ph === 'cd') return '<div class="tv"><p class="tv-cd">' + digit(g) + '</p></div>' + foot;
+    if(ph === 'run') return '<div class="tv">' + offBanner() + '<p class="tv-time js-time">' + clock(left(g)) + '</p><p class="tv-word" style="--fit:' + fit(g.cur || '') + '">' + esc(g.cur || '') + '</p><p class="tv-n">答對<b>' + (g.n || 0) + '</b></p></div>' + foot;
+    if(ph === 'end') return '<div class="tv tv-end">' + endBody() + '</div>' + foot;
+    if(cnt('c') === 0) return '<div class="tv tv-wait">' + qrSvg(linkFor(code)) + '<div class="side"><p class="tv-title">比手畫腳</p><p class="tv-big"><span>用手機掃描</span><span>當按鈕</span></p><p class="tv-code">代碼<b>' + esc(code) + '</b></p></div>' + mascotFull('tv-mascot') + '</div>' + foot;
     return '<div class="tv">' + mascotHalf() + '<p class="tv-ready">準備好了嗎？</p><p class="tv-sub">按鈕已連上</p><div class="tv-corner"><span>再加一支按鈕<br>代碼 ' + esc(code) + '</span>' + qrSvg(linkFor(code)) + '</div></div>' + foot;
   }
-  let footTimer;
-  function showFoot(){
-    if(document.querySelector('.tv-foot')) return;
-    const f = document.createElement('div'); f.className = 'tv-foot';
-    f.innerHTML = '<button class="btn sm" data-act="home">離開</button>';
-    document.body.appendChild(f); clearTimeout(footTimer); footTimer = setTimeout(() => f.remove(), 4000);
+  let awakeTimer, armTimer;
+  function wakeUp(){
+    if(mode !== 'tv') return;
+    const b = document.body;
+    if(!b.classList.contains('awake')){ b.classList.add('awake'); clearTimeout(armTimer); armTimer = setTimeout(() => b.classList.add('armed'), 300); }
+    clearTimeout(awakeTimer); awakeTimer = setTimeout(() => b.classList.remove('awake', 'armed'), 4000);
   }
+  ['pointermove', 'pointerdown', 'keydown'].forEach(t => document.addEventListener(t, wakeUp, {passive: true}));
 
   function key(){
     if(mode === '') return 'land';
