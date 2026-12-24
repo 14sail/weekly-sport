@@ -293,7 +293,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const list = Object.entries(rooms).sort((a, b) => ((b[1].info || {}).date || '').localeCompare((a[1].info || {}).date || '') || a[0].localeCompare(b[0]));
     let h = '<section><div class="head"><h2>房間</h2>' + (showNew ? '' : '<button class="btn go sm" data-act="newRoom">' + ICON.plus + '開新房間</button>') + '</div>';
     if(showNew) h += '<form class="card" data-form="newRoom" style="margin-bottom:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-rname" data-draft="rname" maxlength="30" placeholder="例如：尾牙" autocomplete="off"></label>'
-      + '<label class="fld"><span>日期</span><input id="f-rdate" type="date" data-draft="rdate"></label>'
       + '<div class="acts"><button class="btn go">開房間</button><button type="button" class="btn" data-act="cancelNew">取消</button></div></form>';
     if(!list.length && !showNew) h += '<p class="soft">還沒有房間。</p>';
     h += list.map(([code, r]) => {
@@ -331,7 +330,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       : (inv.length ? '' : '<p class="soft">還沒有主持人。</p>');
     h += '</section>';
 
-    h += '<section><div class="head"><h2>房間</h2></div><form class="card" data-form="renameRoom"><label class="fld"><span>名稱</span><input id="f-ename" data-draft="ename" maxlength="30" autocomplete="off"></label><label class="fld"><span>日期</span><input id="f-edate" type="date" data-draft="edate"></label><div class="acts"><button class="btn">存</button></div></form>'
+    h += '<section><div class="head"><h2>房間</h2></div><form class="card" data-form="renameRoom"><label class="fld"><span>名稱</span><input id="f-ename" data-draft="ename" maxlength="30" autocomplete="off"></label><div class="acts"><button class="btn">存</button></div></form>'
       + '<div class="acts">' + (info.open ? askBtn('closeRoom', '關閉房間', '確定關閉？大家只能看') : '<button class="btn" data-act="openRoom">重新開放</button>') + askBtn('dropRoom', '刪除房間', '確定刪除？分數也會不見') + '</div></section>';
     return h;
   }
@@ -368,12 +367,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   // ================= 操作 =================
-  function startEditRoom(code){ const i = (rooms[code] || {}).info || {}; drafts.ename = i.name || ''; drafts.edate = i.date || today(); }
+  function startEditRoom(code){ const i = (rooms[code] || {}).info || {}; drafts.ename = i.name || ''; }
   const act = {
     reload(){ location.reload(); },
     async logout(){ await signOut(auth); },
     pick(d){ sel = d.id; asking = ''; if(sel) startEditRoom(sel); scrollTo(0, 0); },
-    newRoom(){ showNew = true; drafts.rname = ''; drafts.rdate = today(); setTimeout(() => { const el = document.getElementById('f-rname'); if(el) el.focus(); }); },
+    newRoom(){ showNew = true; drafts.rname = ''; setTimeout(() => { const el = document.getElementById('f-rname'); if(el) el.focus(); }); },
     cancelNew(){ showNew = false; },
     copy(d, el){ copy(el.dataset.url); return false; },
     async share(d, el){ try{ await navigator.share({url: el.dataset.url}); }catch(e){} return false; },
@@ -408,17 +407,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(err){ toast(err); return false; }
     },
     async newRoom(){
-      const name = (drafts.rname || '').trim(), date = drafts.rdate || today();
+      const name = (drafts.rname || '').trim(), date = today();   // 開房日自動記，只拿來排序與顯示
       if(!name){ toast('先取名字'); return false; }
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('日期不對'); return false; }
       let code; do code = rand(6, ROOM_ABC); while(rooms[code]);
       if(await write({['rooms/' + code + '/info']: {name, date, open: true, tv: false, gift: false}, ['roomKeys/' + code]: rand(10, KEY_ABC)}, '開好了')){ showNew = false; sel = code; startEditRoom(code); }
     },
     async renameRoom(){
-      const name = (drafts.ename || '').trim(), date = drafts.edate || '';
+      const name = (drafts.ename || '').trim();
       if(!name){ toast('名稱不能空著'); return false; }
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('日期不對'); return false; }
-      await write({['rooms/' + sel + '/info/name']: name, ['rooms/' + sel + '/info/date']: date}, '已存');
+      await write({['rooms/' + sel + '/info/name']: name}, '已存');
     },
     async saveGame(f){
       const name = (drafts.gname || '').trim();

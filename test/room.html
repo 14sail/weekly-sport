@@ -442,7 +442,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let R = (P.get('r') || store.get('room-last') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const K = P.get('k') || '', H = P.get('h') || '';
   let uid = '', phase = 'boot', room = null, key = '', lib = {}, online = true, everOnline = false, offset = 0;
-  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', picker = false, newGame = false, preview = false;
+  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', newGame = false, preview = false;
   let leftFocus = store.get('room-left') || '';
   const sNow = () => Date.now() + offset;
 
@@ -702,24 +702,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       h += '</section>';
     }
 
-    h += '<section><div class="head"><h2>這場的遊戲</h2><button class="btn sm" data-act="picker">' + ICON.plus + '加遊戲</button></div>';
-    if(picker) h += pickerHtml();
-    if(!line.length && !picker) h += '<p class="soft">還沒排遊戲。</p>';
+    // 上面是這場要玩的，下面是遊戲庫（按「加入」才排進這場）
+    h += '<section><div class="head"><h2>這場的遊戲</h2>' + (line.length ? '<span class="soft small">' + line.length + ' 個</span>' : '') + '</div>';
+    if(!line.length) h += '<p class="soft">還沒加遊戲，從遊戲庫按「加入」。</p>';
     h += '<ol class="lineup">' + line.map((k, i) => { const g = itemOf(k), on = c && c.g === k; return '<li class="item' + (on ? ' cur' : '') + '"><span class="who"><b>' + esc(g.name) + '</b><span class="soft small">' + [KIND[kindOf(g)]].concat(g.modes.map(m => MODES[m])).join('・') + '</span></span>'
       + (on ? '<span class="tag on">進行中</span>' : '<button class="btn sm go" data-act="startGame" data-id="' + esc(k) + '">' + ICON.play + '開始</button>')
       + '<span class="ord"><button class="btn" data-act="moveGame" data-d="-1" data-id="' + i + '" aria-label="往前"' + (i ? '' : ' disabled') + '>' + ICON.up + '</button><button class="btn" data-act="dropGame" data-id="' + i + '" aria-label="移除">' + ICON.x + '</button></span></li>'; }).join('') + '</ol></section>';
+    h += '<section><div class="head"><h2>遊戲庫</h2></div>' + pickerHtml() + '</section>';
     return h;
   }
   function pickerHtml(){
     const have = new Set(lineup());
     const app = phone => Object.entries(APPS).filter(([, a]) => !!a.phone === phone).map(([id, a]) => ['a:' + id, a.name, a.modes.map(m => MODES[m]).concat(a.aid ? ['畫面：' + a.aid] : []).join('・')]);
     const phys = Object.entries(lib).filter(([, g]) => g.kind === 'phys').sort((a, b) => a[1].name.localeCompare(b[1].name, 'zh-Hant')).map(([id, g]) => ['l:' + id, g.name, String(g.modes || 'all').split(',').map(m => MODES[m]).filter(Boolean).join('・')]);
-    const row = ([k, n, d]) => '<li class="item"><span class="who"><b>' + esc(n) + '</b><span class="soft small">' + esc(d) + '</span></span>' + (have.has(k) ? '<span class="tag">已加</span>' : '<button class="btn sm" data-act="addGame" data-id="' + esc(k) + '">加入</button>') + '</li>';
-    let h = '<div class="card" style="margin-bottom:var(--space-md)"><p class="sub">手機遊戲</p><ul>' + app(true).map(row).join('') + '</ul><p class="sub">實體遊戲・附畫面</p><ul>' + app(false).map(row).join('') + '</ul><p class="sub">實體遊戲</p>' + (phys.length ? '<ul>' + phys.map(row).join('') + '</ul>' : '<p class="soft small">遊戲庫是空的。</p>');
+    const row = ([k, n, d]) => '<li class="item"><span class="who"><b>' + esc(n) + '</b><span class="soft small">' + esc(d) + '</span></span>' + (have.has(k) ? '<span class="tag">已加入</span>' : '<button class="btn sm" data-act="addGame" data-id="' + esc(k) + '">' + ICON.plus + '加入</button>') + '</li>';
+    let h = '<div class="card"><p class="sub">手機遊戲</p><ul>' + app(true).map(row).join('') + '</ul><p class="sub">實體遊戲・附畫面</p><ul>' + app(false).map(row).join('') + '</ul><p class="sub">實體遊戲</p>' + (phys.length ? '<ul>' + phys.map(row).join('') + '</ul>' : '<p class="soft small">遊戲庫是空的。</p>');
     h += newGame ? '<form data-form="newGame" style="margin-top:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-ng" data-draft="ngName" maxlength="20" autocomplete="off"></label><label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea data-draft="ngLines" maxlength="500"></textarea></label><label class="fld"><span>計分標準 <span class="soft small">可空著</span></span><input data-draft="ngSum" maxlength="200" autocomplete="off"></label>'
       + '<p class="sub">對陣方式</p><div class="grid2">' + Object.entries(MODES).map(([m, t]) => '<label class="check"><input type="checkbox" data-ngmode="' + m + '"' + ((drafts.ngModes || 'all').split(',').includes(m) ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>'
       + '<div class="acts"><button class="btn go">新增並加入</button><button type="button" class="btn" data-act="newGame" data-d="0">取消</button></div></form>'
-      : '<div class="acts"><button class="btn" data-act="newGame" data-d="1">' + ICON.plus + '新增實體遊戲</button><button class="btn" data-act="picker">收起</button></div>';
+      : '<div class="acts"><button class="btn" data-act="newGame" data-d="1">' + ICON.plus + '新增實體遊戲</button></div>';
     return h + '</div>';
   }
   // 遊戲進行中的計分：人或隊，看對陣方式
@@ -939,7 +940,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     },
     watch(){ preview = true; renderFocus(); return false; },
     async fcEnd(){ preview = false; await write({focus: null}); },
-    picker(){ picker = !picker; newGame = false; },
     newGame(d){ newGame = d.d === '1'; if(newGame){ drafts.ngName = ''; drafts.ngLines = ''; drafts.ngSum = ''; drafts.ngModes = 'all'; setTimeout(() => { const el = $('f-ng'); if(el) el.focus(); }); } },
     async addGame(d){ const l = lineup(); if(l.includes(d.id)) return; await write({lineup: Object.fromEntries(l.concat(d.id).map((k, i) => [i, k]))}); },
     async moveGame(d){ const l = lineup(), i = Number(d.id), j = i + Number(d.d); if(j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; await write({lineup: Object.fromEntries(l.map((k, n) => [n, k]))}); },

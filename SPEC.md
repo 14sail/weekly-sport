@@ -430,7 +430,7 @@ roomKeys/<房號>: <入場碼 10 碼>          管理者與該房主持人讀得
 hostInvites/<房號>/<邀請碼 16 碼>        { t, used? }  只有管理者讀得到
 library/<遊戲id>                         { name, kind: phys|app, app?, lines?, sum?, sizes?, modes, opts?, room? }
 rooms/<房號 6 碼>/
-  info     { name, date, open, tv, gift }   open 只有管理者改；tv、gift 主持人改
+  info     { name, date, open, tv, gift }   date 是開房日（系統自動記，不用填）；open 只有管理者改；tv、gift 主持人改
   joined/<uid>: <入場碼>
   hosts/<uid> { token, t, play }
   players/<pid> { n, o, team?, by? }
