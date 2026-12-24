@@ -311,12 +311,38 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .fb-list .sc{ font-family:var(--font-figure); color:var(--color-accent-2); }
 /* 遊戲說明：一句一句出來 */
 .gi{ justify-content:flex-start; gap:3vh; }
+/* 遊戲小動畫：線條＋圓點，跟著配色（電視配色也會換）；系統設定減少動態時直接顯示完整的圖 */
+.art{ display:block; flex:none; width:auto; overflow:visible; fill:none; stroke:var(--color-ink); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.art *{ transform-box:view-box; }
+.art .a2{ stroke:var(--color-accent-2); } .art .ac{ stroke:var(--color-crt-c); } .art .aa{ stroke:var(--color-accent); }
+.art .f2{ fill:var(--color-accent-2); stroke:none; } .art .fc{ fill:var(--color-crt-c); stroke:none; } .art .fa{ fill:var(--color-accent); stroke:none; } .art .fi{ fill:var(--color-ink); stroke:none; }
+.art .dot{ stroke-dasharray:.1 9; }
+.art .ln{ stroke-dasharray:var(--l,300); animation:art-draw 1.4s ease-out both; animation-delay:calc(var(--d,0) * 200ms); }
+.art .bob{ animation:art-bob 900ms ease-in-out infinite alternate; animation-delay:calc(var(--d,0) * -300ms); }
+.art .blink{ animation:art-blink 1.2s steps(2,jump-none) infinite; animation-delay:calc(var(--d,0) * 200ms); }
+.art .spin{ transform-origin:var(--o); animation:art-spin 2.4s linear infinite; }
+.art .tilt{ transform-origin:60px 34px; animation:art-tilt 1.8s ease-in-out infinite alternate; }
+.art .drop{ animation:art-drop 2.2s cubic-bezier(.5,0,.75,1) infinite; animation-delay:calc(var(--d,0) * 350ms); }
+.art .slide{ animation:art-slide 2.6s cubic-bezier(.3,.8,.4,1) infinite; }
+.art .wave{ transform-origin:var(--o); animation:art-wave 500ms ease-in-out infinite alternate; animation-delay:calc(var(--d,0) * -250ms); }
+@keyframes art-draw{ from{ stroke-dashoffset:var(--l,300); } }
+@keyframes art-bob{ to{ transform:translateY(-6px); } }
+@keyframes art-blink{ 50%{ opacity:.2; } }
+@keyframes art-spin{ to{ transform:rotate(360deg); } }
+@keyframes art-tilt{ from{ transform:rotate(-9deg); } to{ transform:rotate(9deg); } }
+@keyframes art-drop{ 0%{ transform:translateY(-44px); opacity:0; } 15%{ opacity:1; } 55%{ transform:none; } 62%{ transform:translateY(-5px); } 70%,100%{ transform:none; opacity:1; } }
+@keyframes art-slide{ 0%{ transform:translateX(-28px); } 55%,100%{ transform:translateX(26px); } }
+@keyframes art-wave{ from{ transform:rotate(-28deg); } to{ transform:rotate(22deg); } }
+.gi-head{ display:flex; align-items:center; justify-content:center; gap:2vw; max-width:100%; }
+.gi-head .art{ height:min(24vh,28vw); }
+.game-title{ display:flex; align-items:center; gap:var(--space-sm); }
+.game-title .art{ height:52px; }
 .gi-name{ font-size:min(calc(88vw / max(var(--fit),2)),15vh); color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) .2s both; }
 .gi-mode{ font-size:min(5vw,4.6vh); color:var(--color-ink-2); animation:fade 400ms ease-out .6s both; }
 .gi-lines{ margin-block:auto; display:flex; flex-direction:column; gap:1.6vh; font-size:min(7vw,6vh); line-height:1.3; }
 .gi-lines li{ display:flex; align-items:center; gap:.5em; text-align:left; animation:line 560ms cubic-bezier(.2,1.4,.4,1) calc(1.4s + var(--i) * 2s) both, now 2s ease-out calc(1.4s + var(--i) * 2s) both; }
 .gi-lines li:last-child{ animation:line 560ms cubic-bezier(.2,1.4,.4,1) calc(1.4s + var(--i) * 2s) both, last 1.2s ease-in-out calc(1.4s + var(--i) * 2s) both; }
-.gi-lines li b{ flex:none; display:grid; place-items:center; width:1.5em; height:1.5em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-figure); font-size:.75em; animation:spin 500ms cubic-bezier(.2,1.4,.4,1) calc(1.5s + var(--i) * 2s) both; }
+.gi-lines li b{ flex:none; display:grid; place-items:center; width:1.5em; height:1.5em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-family:var(--font-head); font-weight:900; font-size:.8em; animation:spin 500ms cubic-bezier(.2,1.4,.4,1) calc(1.5s + var(--i) * 2s) both; }
 .gi-bar{ position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--color-accent-2); transform-origin:left; animation:bar calc(var(--end) - 1.4s) linear 1.4s both; }
 @keyframes now{ 0%,60%{ color:var(--color-accent-2); } to{ color:var(--color-ink); } }
 @keyframes last{ from{ color:var(--color-ink); } 50%{ color:var(--color-accent-2); text-shadow:0 0 .4em var(--color-accent-2); } to{ color:var(--color-accent-2); } }
@@ -595,6 +621,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const THEMES = [['', '原本'], ['black', '純黑'], ['bright', '亮白'], ['amber', '暖黃'], ['cyan', '冰青'], ['neon', '霓虹']];
   const MODES = {solo: '個人各自玩', duel: '人對人', team: '隊對隊', all: '全隊一起'};
   // 三種遊戲：手機遊戲（phone: true，玩家用手機操作）、實體遊戲・附畫面（aid：主持人用的輔助畫面）、實體遊戲（遊戲庫，只有說明）
+  // 每個遊戲一張線條小圖（viewBox 120×90），實體遊戲共用一張
+  const ART = {
+    dg: '<rect class="ln" style="--l:260" x="12" y="14" width="66" height="64" rx="5"/><path class="ln a2" style="--l:110;--d:2" d="M29 46a16 16 0 1 0 32 0a16 16 0 1 0-32 0"/><circle class="f2 blink" cx="39" cy="42" r="2.6"/><circle class="f2 blink" style="--d:1" cx="51" cy="42" r="2.6"/><path class="ln a2" style="--l:30;--d:4" d="M38 52q7 6 14 0"/><g class="bob"><path d="M86 70l20-36 9 5-20 36-11 5z"/><path class="ac" d="M101 43l9 5"/></g><circle class="fc blink" cx="94" cy="16" r="3"/><circle class="fa blink" style="--d:3" cx="108" cy="24" r="2.4"/>',
+    c4: '<rect x="18" y="26" width="84" height="56" rx="6"/><path class="dot" d="M39 30v48M60 30v48M81 30v48"/><circle class="fa" cx="29" cy="72" r="7"/><circle class="f2" cx="50" cy="72" r="7"/><circle class="fa" cx="50" cy="55" r="7"/><circle class="f2 drop" cx="71" cy="72" r="7"/><circle class="fa drop" style="--d:3" cx="92" cy="72" r="7"/><path class="a2 bob" d="M71 6v10m-5-5l5 5 5-5"/>',
+    stop: '<circle cx="60" cy="52" r="30"/><path d="M53 14h14M60 14v8M84 28l5-5"/><path class="a2 spin" style="--o:60px 52px" d="M60 52V30"/><circle class="fi" cx="60" cy="52" r="3.5"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return '<circle class="fc blink" style="--d:' + i + '" cx="' + (60 + 22 * Math.sin(a)).toFixed(1) + '" cy="' + (52 - 22 * Math.cos(a)).toFixed(1) + '" r="2"/>'; }).join(''),
+    c24: [0, 1, 2, 3].map(i => '<g class="bob" style="--d:' + i + '"><rect x="' + (8 + i * 27) + '" y="38" width="22" height="30" rx="3"/><circle class="f2" cx="' + (19 + i * 27) + '" cy="53" r="3.2"/></g>').join('') + '<path class="a2 blink" d="M14 18h10M19 13v10"/><path class="ac blink" style="--d:2" d="M43 18h10"/><path class="aa blink" style="--d:4" d="M72 13l8 8M80 13l-8 8"/><path class="a2 blink" style="--d:6" d="M98 18h10"/><circle class="f2 blink" style="--d:6" cx="103" cy="12.5" r="1.8"/><circle class="f2 blink" style="--d:6" cx="103" cy="23.5" r="1.8"/>',
+    rice: '<path d="M60 82V30M42 82h36"/><g class="tilt"><path d="M24 34h72"/><path d="M24 34l-12 20h24zM96 34l-12 20h24z"/></g><circle class="fc drop" cx="21" cy="46" r="2.2"/><circle class="fc drop" style="--d:1" cx="25" cy="46" r="2.2"/><circle class="fc drop" style="--d:2" cx="29" cy="46" r="2.2"/><circle class="f2" cx="60" cy="26" r="4"/>',
+    bottle: '<path class="dot" d="M6 76h108"/><g class="slide"><rect x="50" y="40" width="20" height="34" rx="6"/><path d="M56 40V28h8v12"/><path class="a2" d="M50 56h20"/></g><path class="ac blink" d="M18 48h14M12 58h18"/><circle class="f2 blink" style="--d:3" cx="100" cy="60" r="3"/>',
+    mime: '<circle cx="54" cy="24" r="10"/><path d="M54 34v26M54 60l-11 20M54 60l11 20"/><path class="wave" style="--o:54px 42px" d="M54 42l-20-10"/><path class="wave" style="--o:54px 42px;--d:1" d="M54 42l20-10"/><path class="a2 bob" d="M88 18a6 6 0 1 1 8 6v5"/><circle class="f2 blink" cx="96" cy="36" r="2.4"/><circle class="fc blink" style="--d:2" cx="20" cy="18" r="3"/>',
+    phys: '<circle class="a2 bob" cx="60" cy="40" r="14"/><path class="ac" d="M54 30q6 10 0 20M66 30q-6 10 0 20"/><path class="dot" d="M38 80h44"/>' + [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + (i - 2) * .55; return '<path class="blink" style="--d:' + i + '" d="M' + (60 + 24 * Math.cos(a)).toFixed(1) + ' ' + (40 + 24 * Math.sin(a)).toFixed(1) + 'L' + (60 + 32 * Math.cos(a)).toFixed(1) + ' ' + (40 + 32 * Math.sin(a)).toFixed(1) + '"/>'; }).join('') + '<circle class="fa blink" style="--d:2" cx="20" cy="62" r="3"/><circle class="fc blink" style="--d:4" cx="100" cy="62" r="3"/>'
+  };
+  const artOf = it => '<svg class="art" viewBox="0 0 120 90" aria-hidden="true">' + (ART[it && it.app] || ART.phys) + '</svg>';
   const KIND = {phone: '手機', aid: '附畫面', phys: '實體'};
   const kindOf = g => g.app ? (APPS[g.app] && APPS[g.app].phone ? 'phone' : 'aid') : 'phys';
   // 程式模組。host() 主持人面板、tv() 投影骨架、update(el) 投影跟著資料更新、phone() 玩家手機上的操作（沒有就只看說明）
@@ -809,7 +847,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const it = curItem();
     if(!it) return '<h2>還沒開始</h2><p class="soft" style="margin-top:var(--space-sm)">等主持人開遊戲。</p>';
     const app = curApp();
-    return '<h2 style="font-size:var(--text-xl)">' + esc(it.name) + '</h2>' + (it.sizes ? '<p class="soft small" style="margin-top:4px">' + esc(it.sizes) + '</p>' : '')
+    return '<div class="game-title">' + artOf(it) + '<h2 style="font-size:var(--text-xl)">' + esc(it.name) + '</h2></div>' + (it.sizes ? '<p class="soft small" style="margin-top:4px">' + esc(it.sizes) + '</p>' : '')
       + (app && app.phone ? app.phone() : '')
       + (it.lines.length ? '<ol style="margin-top:var(--space-md)">' + it.lines.map(l => '<li class="item">' + esc(l) + '</li>').join('') + '</ol>' : '');
   }
@@ -998,7 +1036,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!it) return {html: '<div class="fc-page"><p class="fc-big">等一下</p></div>'};
     if(f.p === 'intro'){
       const end = 1.4 + it.lines.length * 2 + .4;
-      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2>' + (it.sizes ? '<p class="gi-mode">' + esc(it.sizes) + '</p>' : '')
+      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><div class="gi-head">' + artOf(it) + '<h2 class="gi-name" style="--fit:' + (fit(it.name) + 2) + '">' + esc(it.name) + '</h2></div>' + (it.sizes ? '<p class="gi-mode">' + esc(it.sizes) + '</p>' : '')
         + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t) + '</span></li>').join('') + '</ol><i class="gi-bar" aria-hidden="true"></i></div>',
         sound(){ Sfx.play('whoosh'); it.lines.forEach((_, i) => later(1400 + i * 2000, () => Sfx.play('tap', .7))); }};
     }
@@ -1981,7 +2019,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       name: '我畫我猜', phone: true, modes: ['solo'], lines: ['準備紙筆，畫 24 格', '系統念一個，大家畫一個', '念完出 5 題，倒數後搶答', '搶到的人輸入答案，系統判對錯'],
       host(){
         const s = st(), p = stage(s);
-        let h = '';
+        let h = !info().tv && !hostSound ? '<p class="banner info" style="margin-top:var(--space-sm)">沒有電視，由你的手機念題：先打開右上角的聲音</p>' : '';
         if(p === 'idle' || p === 'end'){
           const gap = drafts.dgGap || (GAPS[(s.gap || 0) / 1000] ? String(s.gap / 1000) : '2');
           h += '<p class="sub">每個間隔</p><div class="seg">' + Object.entries(GAPS).map(([k, t]) => '<button class="btn sm" data-act="dgGap" data-d="' + k + '" aria-pressed="' + (gap === k) + '">' + t + '</button>').join('') + '</div>';
