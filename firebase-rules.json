@@ -270,6 +270,24 @@
         }
       }
     },
+    "charades": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && $c.matches(/^[A-HJKMNP-Z2-9]{4}$/)",
+        ".validate": "newData.hasChild('t')",
+        "t": { ".validate": "newData.isNumber()" },
+        "len": { ".validate": "newData.isNumber() && newData.val() >= 60 && newData.val() <= 300" },
+        "st": { ".validate": "newData.isNumber()" },
+        "en": { ".validate": "newData.isNumber()" },
+        "n": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
+        "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
+        "cur": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "log": { ".validate": "newData.isString() && newData.val().length <= 6000" },
+        "tv": { "$u": { ".validate": "newData.val() === true" } },
+        "c": { "$u": { ".validate": "newData.val() === true" } },
+        "$other": { ".validate": false }
+      }
+    },
     "game": {
       ".read": true,
       "players": {

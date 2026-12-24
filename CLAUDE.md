@@ -10,6 +10,7 @@
 | `game.html` | 12/17 聚會遊戲（紀念版，不再改） |
 | `admin-game.html` | 遊戲平台管理入口（開房、主持人連結） |
 | `room.html` | 遊戲房間（主持人／玩家／電視觀賽），見 `SPEC.md` 第 8 節 |
+| `charades.html` | 比手畫腳（獨立頁：畫面＋按鈕兩台配對），見 `SPEC.md` 第 9 節 |
 | `test/*.html` | 各自的測試複本，只有 `firebaseConfig` 不同 |
 
 ## 動手之前
