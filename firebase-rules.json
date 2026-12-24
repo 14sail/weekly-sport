@@ -135,7 +135,6 @@
             ".validate": "newData.isBoolean()"
           },
           "gift": {
-            ".write": "auth != null && root.child('rooms/' + $r + '/hosts/' + auth.uid).exists() && root.child('rooms/' + $r + '/info/open').val() === true",
             ".validate": "newData.isBoolean()"
           },
           "hide": {

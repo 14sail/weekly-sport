@@ -336,6 +336,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const phys = Object.entries(lib).filter(([, g]) => g.kind === 'phys').sort((a, b) => a[1].name.localeCompare(b[1].name, 'zh-Hant'));
     const all = PHONES.map(g => 'a:' + g[2]).concat(AIDS.map(g => 'a:' + g[2]), phys.map(([id]) => 'l:' + id));
     const opt = (k, n) => '<label class="check"><input type="checkbox" data-see="' + esc(k) + '"' + (hide.has(k) ? '' : ' checked') + '>' + esc(n) + '</label>';
+    // 交換禮物由管理者決定這間房有沒有（主持人不能改）
+    h += '<section><div class="head"><h2>活動</h2></div><label class="check"><input type="checkbox" data-gift' + (info.gift ? ' checked' : '') + '>交換禮物</label></section>';
     h += '<section><div class="head"><h2>看得到的遊戲</h2><span class="soft small">' + all.filter(k => !hide.has(k)).length + ' / ' + all.length + '</span></div><div class="card">'
       + '<p class="sub">手機遊戲</p>' + PHONES.map(g => opt('a:' + g[2], g[0])).join('')
       + '<p class="sub">實體遊戲・附畫面</p>' + AIDS.map(g => opt('a:' + g[2], g[0])).join('')
@@ -464,6 +466,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(r !== false){ if(document.activeElement) document.activeElement.blur(); render(); }
   });
   $app.addEventListener('input', e => { const k = e.target.dataset.draft; if(k) drafts[k] = e.target.value; });
+  $app.addEventListener('change', async e => {
+    if(e.target.dataset.gift === undefined || !sel) return;
+    await write({['rooms/' + sel + '/info/gift']: e.target.checked}, '已存');
+    render();
+  });
   $app.addEventListener('change', async e => {
     if(e.target.dataset.see === undefined || !sel) return;
     const hide = [...document.querySelectorAll('[data-see]')].filter(x => !x.checked).map(x => x.dataset.see).join(',');

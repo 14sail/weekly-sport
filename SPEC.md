@@ -431,7 +431,7 @@ roomKeys/<房號>: <入場碼 10 碼>          管理者與該房主持人讀得
 hostInvites/<房號>/<邀請碼 16 碼>        { t, used? }  只有管理者讀得到
 library/<遊戲id>                         { name, kind: phys|app, app?, lines?, sum?, sizes?, modes, opts?, room? }
 rooms/<房號 6 碼>/
-  info     { name, date, open, tv, gift, hide }   date 是開房日（系統自動記，不用填）；hide 是管理者對這間房藏起來的遊戲（a:代號、l:遊戲庫 id，逗號分隔，新遊戲預設看得到）；open 只有管理者改；tv、gift 主持人改
+  info     { name, date, open, tv, gift, hide }   date 是開房日（系統自動記，不用填）；hide 是管理者對這間房藏起來的遊戲（a:代號、l:遊戲庫 id，逗號分隔，新遊戲預設看得到）；open、gift（交換禮物）、hide 只有管理者改；tv 主持人改
   joined/<uid>: <入場碼>
   hosts/<uid> { token, t, play }
   players/<pid> { n, o, team?, by?, av? }   av 是像素形象代號（選了名字的那台手機自己寫，放開名字時清掉）

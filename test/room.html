@@ -828,7 +828,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const i = info(), list = players(), me = myPid(), host = (room.hosts || {})[uid] || {};
     let h = '<section><div class="head"><h2>這場</h2></div>'
       + '<label class="check"><input type="checkbox" data-act-change="tv"' + (i.tv ? ' checked' : '') + '>有電視（觀賽畫面）</label>'
-      + '<label class="check"><input type="checkbox" data-act-change="gift"' + (i.gift ? ' checked' : '') + '>交換禮物</label>'
       + '<label class="check"><input type="checkbox" data-act-change="play"' + (host.play ? ' checked' : '') + '>我也下場玩</label>';
     h += '<div style="margin-top:var(--space-md)">' + inviteCard(false) + '</div>';
     h += '</section>';
@@ -1109,7 +1108,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const change = {
     async pull(el){ const f = fc(); if(f) await write({'focus/pull': el.checked}); },
     async tv(el){ await write({'info/tv': el.checked}); },
-    async gift(el){ await write({'info/gift': el.checked}); },
     async play(el){ const w = {['hosts/' + uid + '/play']: el.checked}, me = myPid(); if(!el.checked && me){ w['players/' + me + '/by'] = null; w['players/' + me + '/av'] = null; } if(await write(w) && el.checked){ tab = 'me'; nameOpen = false; avSkip = false; scrollTo(0, 0); } },
     async cap(el){ await write({['teams/' + el.dataset.id + '/cap']: el.value || null}); }
   };
