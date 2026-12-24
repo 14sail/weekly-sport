@@ -121,6 +121,21 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .names .btn{ min-height:64px; white-space:normal; overflow-wrap:anywhere; font-family:var(--font-head); font-weight:900; font-size:var(--text-lg); }
 .names .btn small{ display:block; font-family:var(--font-body); font-size:var(--text-sm); font-weight:700; color:var(--color-muted); }
 
+/* 像素形象：圖是 4 欄 x 7 列、每格 16px，前 4 列是走路 */
+.px{ --px:32px; display:inline-block; flex:none; width:var(--px); height:var(--px); background-repeat:no-repeat; background-size:calc(var(--px) * 4) calc(var(--px) * 7); background-position:0 0; image-rendering:pixelated; vertical-align:middle; }
+.px.walk{ animation:pxwalk 700ms steps(4) infinite; }
+@keyframes pxwalk{ to{ background-position:0 calc(var(--px) * -4); } }
+img.px.lin{ object-fit:cover; image-rendering:auto; border-radius:4px; box-shadow:0 0 0 2px var(--color-accent-2); }
+.avs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:var(--space-sm); margin-top:var(--space-md); }
+.avs .btn{ flex-direction:column; gap:2px; min-height:92px; padding:var(--space-xs); font-size:var(--text-sm); white-space:normal; line-height:1.2; }
+.avs .btn .px{ --px:48px; }
+.avs .btn small{ display:block; font-size:.75rem; color:var(--color-muted); }
+.avs .btn[aria-pressed=true]{ border-color:var(--color-accent-2); box-shadow:0 0 0 2px var(--color-accent-2); }
+.avs .btn.special{ grid-column:span 2; flex-direction:row; gap:var(--space-sm); }
+.avs .btn.special .px{ --px:64px; }
+.mast .me .px{ --px:20px; margin-right:4px; }
+.name .px{ --px:30px; }
+
 /* 按停！ */
 .stp-tg{ margin-top:var(--space-md); text-align:center; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
 .stp-tg b{ font-family:var(--font-figure); color:var(--color-accent-2); }
@@ -267,6 +282,8 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .dr-pool{ width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:1.2vh 1vw; }
 .dr-chip{ display:inline-flex; align-items:center; gap:.35em; padding:.25em .6em .25em .3em; border-radius:var(--radius); background:var(--color-paper-3); font-family:var(--font-head); font-size:min(3.4vw,3.8vh); white-space:nowrap; transition:transform 160ms ease-out, opacity 220ms ease-out, background-color 160ms; }
 .dr-chip b{ overflow:hidden; text-overflow:ellipsis; max-width:7em; }
+.dr-chip .px{ --px:1.6em; }
+.dr-chip.pick .px{ animation:pxwalk 500ms steps(4) infinite; }
 .dr-chip .av{ display:inline-grid; place-items:center; width:1.6em; height:1.6em; border-radius:4px; background:var(--color-paper); color:var(--color-ink-2); font-size:.8em; }
 .dr-pool.enter .dr-chip{ animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 70ms + 200ms); }
 .dr-chip.lit{ box-shadow:0 0 0 4px var(--color-accent-2); transform:scale(1.12); }
@@ -451,7 +468,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let R = (P.get('r') || store.get('room-last') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const K = P.get('k') || '', H = P.get('h') || '';
   let uid = '', phase = 'boot', room = null, key = '', lib = {}, online = true, everOnline = false, offset = 0;
-  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', newGame = false, preview = false;
+  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, newGame = false, preview = false;
   let leftFocus = store.get('room-left') || '';
   const sNow = () => Date.now() + offset;
 
@@ -462,6 +479,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const players = () => Object.entries((room && room.players) || {}).map(([id, p]) => ({id, n: p.n, o: p.o || 0, team: p.team || '', by: p.by || ''})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
   const player = id => players().find(p => p.id === id);
   const nameOf = id => (player(id) || {}).n || '';
+  // 像素形象（Ninja Adventure，CC0，game-chars/px/）；林寶是特別角色，用他自己的圖
+  const CHARS = /\/test\//.test(location.pathname) ? '../game-chars/' : 'game-chars/';
+  const AVS = [['lin', '林寶'], ['GreenNinja', '忍者'], ['NinjaMageOrange', '忍術師'], ['BlueSamurai', '武士'], ['CamouflageRed', '迷彩兵'], ['Cavegirl2', '穴居女孩'], ['DemonRed', '小惡魔'], ['EggBoy', '蛋寶寶'], ['FighterWhite', '格鬥家'], ['GoldKnight', '騎士'], ['LionYellow', '獅子'], ['MonkeyBoxerRed', '猴子拳擊手'], ['OldMan2', '老爺爺'], ['RobotGreen', '機器人'], ['SkeletonDemon', '骷髏'], ['SorcererBlack', '法師'], ['Tengu2', '天狗'], ['Villager', '村民'], ['Boy', '男孩'], ['Eskimo', '愛斯基摩人'], ['Flam', '火焰人'], ['GladiatorBlue', '角鬥士'], ['Greenman', '綠衣人'], ['Hunter', '獵人'], ['Inspector', '偵探'], ['MaskFrog', '青蛙面具'], ['Master', '師父'], ['Monk2', '和尚'], ['Noble', '貴族'], ['Princess', '公主'], ['Spirit', '幽靈'], ['Statue', '石像'], ['Vampire', '吸血鬼'], ['Woman', '女士']];
+  const avPic = (av, walk) => !av || !AVS.some(a => a[0] === av) ? '' : av === 'lin' ? '<img class="px lin" src="' + CHARS + 'jiugui.webp" width="240" height="240" alt="" aria-hidden="true">' : '<span class="px' + (walk ? ' walk' : '') + '" style="background-image:url(' + CHARS + 'px/' + av + '.png)" aria-hidden="true"></span>';
+  const avOf = id => avPic((player(id) || {}).av);
   const myPid = () => (players().find(p => p.by === uid) || {}).id || '';
   const teams = () => Object.entries((room && room.teams) || {}).map(([id, t]) => ({id, n: t.n, o: t.o || 0, cap: t.cap || '', ord: t.ord || ''})).sort((a, b) => a.o - b.o);
   const team = id => teams().find(t => t.id === id);
@@ -599,7 +621,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $title.textContent = info().name || '遊戲房間';
     document.title = (info().name || '遊戲房間');
     const me = myPid();
-    $me.innerHTML = role() === 'host' ? '主持人' + (me ? '・' + esc(nameOf(me)) : '') : role() === 'player' && me ? esc(nameOf(me)) + (teamOf(me) ? '・' + esc(team(teamOf(me)).n) : '') : '';
+    $me.innerHTML = role() === 'host' ? '主持人' + (me ? '・' + esc(nameOf(me)) : '') : role() === 'player' && me ? avOf(me) + esc(nameOf(me)) + (teamOf(me) ? '・' + esc(team(teamOf(me)).n) : '') : '';
     $invite.hidden = role() !== 'host'; $invite.setAttribute('aria-expanded', inviteOpen);
     $sound.hidden = !(role() === 'host' && !info().tv);
     $sound.classList.toggle('off', !hostSound); $sound.setAttribute('aria-pressed', hostSound);
@@ -621,6 +643,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const r = role();
     if(r === 'tv') return '';
     if(r === 'player' && !myPid()) return pickView();
+    if(myPid() && (avOpen || (r === 'player' && !(player(myPid()) || {}).av && !avSkip))) return avView();
     if(tab === 'game') return r === 'host' ? hostGameView() : playerGameView();
     if(tab === 'setup' && r === 'host') return setupView();
     if(tab === 'gift') return giftView();
@@ -636,6 +659,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else h += '<div class="names">' + list.map(p => { const taken = p.by && p.by !== uid; return '<button class="btn" data-act="iam" data-id="' + esc(p.id) + '"' + (taken ? ' disabled' : '') + '>' + '<span>' + esc(p.n) + (taken ? '<small>已有人選</small>' : '') + '</span></button>'; }).join('') + '</div>';
     if(info().tv) h += '<section><div class="head"><h2>這台要接電視？</h2></div><button class="btn full" data-act="beTv">' + ICON.tv + '觀賽（只看不玩）</button></section>';
     return h;
+  }
+
+  // ---------- 選形象 ----------
+  function avView(){
+    const me = myPid(), mine = (player(me) || {}).av || '', by = {};
+    players().forEach(p => { if(p.av && p.id !== me) by[p.av] = p.n; });
+    let h = '<h2>選一個形象</h2><div class="avs">' + AVS.map(([k, n]) => { const taken = by[k]; return '<button class="btn' + (k === 'lin' ? ' special' : '') + '" data-act="setAv" data-id="' + k + '" aria-pressed="' + (k === mine) + '"' + (taken ? ' disabled' : '') + '>' + avPic(k, k === mine) + '<span>' + n + (taken ? '<small>' + esc(taken) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
+    return h + '<div class="acts"><button class="btn' + (mine ? ' go' : '') + '" data-act="avDone">' + (mine ? '好了' : '先不選') + '</button></div>';
   }
 
   // ---------- 計分榜 ----------
@@ -654,7 +685,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(hasTeams()) h += '<div class="board-head"><p class="sub" style="margin:0">個人</p></div>';
     h += '<ol class="board">' + list.map(p => {
       const t = team(p.team), cls = 'row' + (p.s === top ? ' lead' : '') + (p.id === me ? ' mine' : '') + (t ? ' tm tc' + t.o : '');
-      const inner = '<span class="rank">' + p.rank + '</span><span class="name">' + (t ? shape(t.o) : '') + esc(p.n) + (t && t.cap === p.id ? ICON.crown : '') + (p.id === me ? '<span class="soft">我</span>' : '') + '</span><span class="score">' + p.s + '</span>';
+      const inner = '<span class="rank">' + p.rank + '</span><span class="name">' + avOf(p.id) + (t ? shape(t.o) : '') + esc(p.n) + (t && t.cap === p.id ? ICON.crown : '') + (p.id === me ? '<span class="soft">我</span>' : '') + '</span><span class="score">' + p.s + '</span>';
       return '<li class="' + cls + '">' + (host ? '<button class="line" data-act="row" data-id="p:' + esc(p.id) + '" aria-expanded="' + (openRow === 'p:' + p.id) + '">' + inner + '</button>' + (openRow === 'p:' + p.id ? padHtml('p', p.id) : '') : '<div class="line">' + inner + '</div>') + '</li>';
     }).join('') + '</ol>';
     if(host){
@@ -662,7 +693,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(last) h += '<div class="undo"><span class="soft small">上一筆：' + esc(last.k === 't' ? (team(last.to) || {}).n || '' : nameOf(last.to)) + ' ' + signed(last.d) + '</span>' + askBtn('undo', '復原', '確定復原') + '</div>';
     }
     if(!host && me && hasTeams() && teamOf(me)) h += myTeamHtml(me);
-    if(!host && me) h += '<div class="acts" style="justify-content:center;margin-top:var(--space-xl)"><button class="link" data-act="notMe">我不是' + esc(nameOf(me)) + '</button></div>';
+    if(me) h += '<div class="acts" style="justify-content:center;margin-top:var(--space-xl)"><button class="btn sm" data-act="avOpen">' + (avOf(me) || '') + ((player(me) || {}).av ? '換形象' : '選形象') + '</button>' + (host ? '' : '<button class="link" data-act="notMe">我不是' + esc(nameOf(me)) + '</button>') + '</div>';
     return h;
   }
   const PAD = [-10, 10, 50, 100];
@@ -768,7 +799,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<ul style="margin-top:var(--space-md)">' + list.map(p => {
         if(drafts.renaming === p.id) return '<li class="item"><form class="inline" data-form="rename" data-id="' + esc(p.id) + '" style="flex:1;margin:0"><input id="f-rename" data-draft="rename" maxlength="10" aria-label="新名字"><button class="btn go">存</button><button type="button" class="btn" data-act="renameCancel">取消</button></form></li>';
         const tag = p.by ? (p.by === uid ? '<span class="tag">我</span>' : '<span class="tag on">已選</span>') : '';
-        return '<li class="item"><span class="who"><b>' + esc(p.n) + '</b></span>' + tag + (p.by && p.by !== uid ? askBtn('release', '放開', '確定放開', p.id, 'sm') : '') + '<button class="btn sm" data-act="renameStart" data-id="' + esc(p.id) + '">改</button>' + askBtn('dropPlayer', '刪', '確定刪', p.id, 'sm') + '</li>';
+        return '<li class="item"><span class="who"><b class="name" style="font-size:inherit">' + avOf(p.id) + esc(p.n) + '</b></span>' + tag + (p.by && p.by !== uid ? askBtn('release', '放開', '確定放開', p.id, 'sm') : '') + '<button class="btn sm" data-act="renameStart" data-id="' + esc(p.id) + '">改</button>' + askBtn('dropPlayer', '刪', '確定刪', p.id, 'sm') + '</li>';
       }).join('') + '</ul></section>';
 
     const ts = teams();
@@ -886,8 +917,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(was.startsWith('o:') && was !== k) Sfx.play('sparkle');
   }
   // 隨機分隊：先列出全員，抽籤燈亂跑一陣，再一個一個點名、飛進自己那隊（各台照開始時間同步）
-  // 形象還沒選之前，頭像先用名字第一個字
-  const face = id => '<span class="av" aria-hidden="true">' + esc([...nameOf(id)][0] || '?') + '</span>';
+  // 沒選形象的人，頭像用名字第一個字
+  const face = id => avOf(id) || '<span class="av" aria-hidden="true">' + esc([...nameOf(id)][0] || '?') + '</span>';
   function drawFocus(){
     const d = ((room.show || {}).draw) || {}, order = (d.order || '').split(',').filter(nameOf), to = (d.to || '').split(','), ts = teams();
     const start = d.t || sNow(), LIST = 700 + order.length * 70, SPIN = 1800, STEP = 1500, T0 = LIST + SPIN;
@@ -957,14 +988,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 操作 =================
   const act = {
     reload(){ location.reload(); },
+    async setAv(d){ const me = myPid(); if(!me) return; await write({['players/' + me + '/av']: d.id}); },
+    avDone(){ avOpen = false; avSkip = true; },
+    avOpen(){ avOpen = true; scrollTo(0, 0); },
     async iam(d){
       const mine = myPid();
       const w = {['players/' + d.id + '/by']: uid};
-      if(mine && mine !== d.id) w['players/' + mine + '/by'] = null;
+      if(mine && mine !== d.id){ w['players/' + mine + '/by'] = null; w['players/' + mine + '/av'] = null; }
       const ok = await write(w);
       if(ok){ tab = 'score'; scrollTo(0, 0); }
     },
-    async notMe(){ const mine = myPid(); if(mine) await write({['players/' + mine + '/by']: null}); },
+    async notMe(){ const mine = myPid(); if(mine) await write({['players/' + mine + '/by']: null, ['players/' + mine + '/av']: null}); avSkip = false; },   // 形象跟著人走，放開名字就清掉
     beTv(){ store.set('room-tv-' + R, '1'); tvGate(); render(); renderFocus(); },
     row(d){ openRow = openRow === d.id ? '' : d.id; delete drafts.pad; },
     async score(d){ await addScore(d.key, d.id, Number(d.d)); return false; },
@@ -1022,7 +1056,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   };
   const sure = {
     async undo(){ const l = logs().slice(-1)[0]; if(l) await write({['log/' + l.id]: null}, '已復原'); },
-    async release(d){ await write({['players/' + d.id + '/by']: null}, '已放開'); },
+    async release(d){ await write({['players/' + d.id + '/by']: null, ['players/' + d.id + '/av']: null}, '已放開'); },
     async dropPlayer(d){ const w = {['players/' + d.id]: null, ['gifts/' + d.id]: null}; teams().forEach(t => { if(t.cap === d.id) w['teams/' + t.id + '/cap'] = null; }); await write(w, '已刪除'); },
     async endGame(){ await write({'show/cur': null, focus: fc() && (fc().p === 'intro' || fc().p === 'game') ? {p: 'board', t: Date.now(), x: '', pull: !!fc().pull} : fc()}); },
     async giftClear(d){ await write({['gifts/' + d.id]: null}, '已清掉'); }

@@ -420,6 +420,7 @@ h1.list-title（不要包在只裝一顆按鈕的卡片裡）
 - QR 在檔案裡自己畫，不從網路載入。
 - 入場碼外流就在管理入口換一組：新來的要用新 QR，已經進房的不踢。
 - 一個名字只能被一台裝置選（`players/<pid>/by`）；主持人可以放開。
+- 選完名字接著選像素形象：圖在 `game-chars/px/`（Ninja Adventure，CC0，見該資料夾 LICENSE.txt），林寶是特別角色用 `game-chars/jiugui.webp`。別人選過的形象不能再選；可以先不選，之後在計分榜下面「選形象／換形象」。沒有形象的人在分隊動畫用名字第一個字。
 - 主持人可以設「只主持」或「主持＋玩家」；主持＋玩家時自己也佔一個名字。
 
 ### 資料結構
@@ -433,7 +434,7 @@ rooms/<房號 6 碼>/
   info     { name, date, open, tv, gift, hide }   date 是開房日（系統自動記，不用填）；hide 是管理者對這間房藏起來的遊戲（a:代號、l:遊戲庫 id，逗號分隔，新遊戲預設看得到）；open 只有管理者改；tv、gift 主持人改
   joined/<uid>: <入場碼>
   hosts/<uid> { token, t, play }
-  players/<pid> { n, o, team?, by? }
+  players/<pid> { n, o, team?, by?, av? }   av 是像素形象代號（選了名字的那台手機自己寫，放開名字時清掉）
   teams/<tid> { n, o, cap?, ord? }           2–4 隊，o 是 0–3 的顏色／形狀序號；cap 小隊長的 pid（選填）、
                                              ord 出場順序（逗號隔開的 pid，只有小隊長那台寫得進）
   lineup/<i>: <遊戲id>

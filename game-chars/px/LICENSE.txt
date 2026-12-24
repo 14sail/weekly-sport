@@ -1,0 +1,4 @@
+像素人物來自 Ninja Adventure Asset Pack（作者 pixel-boy）
+https://pixel-boy.itch.io/ninja-adventure-asset-pack
+授權：CC0 1.0（公眾領域，可自由使用、修改，不需標示）
+每張圖 64x112：4 欄（面向下、上、左、右）x 7 列，每格 16x16；前 4 列是走路動畫。

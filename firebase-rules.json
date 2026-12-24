@@ -187,6 +187,10 @@
               ".write": "auth != null && root.child('rooms/' + $r + '/joined/' + auth.uid).exists() && root.child('rooms/' + $r + '/info/open').val() === true && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
               ".validate": "newData.isString()"
             },
+            "av": {
+              ".write": "auth != null && root.child('rooms/' + $r + '/info/open').val() === true && root.child('rooms/' + $r + '/players/' + $pid + '/by').val() === auth.uid",
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,20}$/)"
+            },
             "$other": {
               ".validate": false
             }
