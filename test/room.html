@@ -63,6 +63,20 @@ svg{ display:block; flex:none; }
 .tabs .wrap{ display:flex; gap:var(--space-xs); }
 .tab{ flex:1; min-height:52px; padding:0 4px; white-space:nowrap; background:transparent; border:0; border-bottom:4px solid transparent; color:var(--color-ink-2); font-weight:700; cursor:pointer; }
 .tab[aria-current]{ border-bottom-color:var(--color-accent); color:var(--color-ink); }
+.tab.mine{ color:var(--color-accent-2); }
+.tab.mine[aria-current]{ border-bottom-color:var(--color-accent-2); }
+.tab .px{ --px:20px; margin-right:4px; }
+/* 主持人自己也要玩：遊戲分頁最上面的大按鈕 */
+.play-me{ display:flex; align-items:center; gap:var(--space-md); width:100%; min-height:72px; margin-bottom:var(--space-lg); padding:var(--space-sm) var(--space-md); border:0; border-radius:var(--radius); background:var(--color-accent-2); color:var(--color-accent-ink); text-align:left; cursor:pointer; font:inherit; }
+.play-me .px{ --px:48px; }
+.play-me b{ display:block; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
+.play-me .go-ic{ margin-left:auto; flex:none; }
+.play-me:focus-visible{ outline:3px solid var(--color-ink); outline-offset:3px; }
+/* 遊戲庫標題列：點一下展開／收起 */
+.lib-head{ display:flex; align-items:center; gap:var(--space-sm); width:100%; min-height:48px; padding:0; background:transparent; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.lib-head h2{ margin:0; }
+.lib-head .chev{ margin-left:auto; transition:transform 200ms ease-out; }
+.lib-head[aria-expanded=false] .chev{ transform:rotate(180deg); }
 .tab .dot{ display:inline-block; width:8px; height:8px; margin-left:4px; border-radius:50%; background:var(--color-accent); vertical-align:middle; }
 main{ padding-block:var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom)); }
 section + section, #app > * + section{ margin-top:var(--space-xl); }
@@ -472,7 +486,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let R = (P.get('r') || store.get('room-last') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const K = P.get('k') || '', H = P.get('h') || '';
   let uid = '', phase = 'boot', room = null, key = '', lib = {}, online = true, everOnline = false, offset = 0;
-  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, nameOpen = false, newGame = false, preview = false;
+  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, nameOpen = false, libOpen = null, newGame = false, preview = false;
   let leftFocus = store.get('room-left') || '';
   const sNow = () => Date.now() + offset;
 
@@ -611,7 +625,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const hostPlays = () => !!(((room && room.hosts) || {})[uid] || {}).play;
   function tabsFor(){
     const r = role();
-    if(r === 'host') return [['score', '計分榜'], ['game', '遊戲'], ['setup', '設定']].concat(info().gift ? [['gift', '禮物']] : [], hostPlays() ? [['me', '我', !!(curApp() && curApp().phone)]] : []);
+    if(r === 'host') return [['score', '計分榜'], ['game', '遊戲'], ['setup', '設定']].concat(info().gift ? [['gift', '禮物']] : [], hostPlays() ? [['me', (myPid() ? avOf(myPid()) : '') + '我', !!(curApp() && curApp().phone)]] : []);
     if(r === 'player' && myPid()) return [['score', '計分榜'], ['game', '遊戲', !!curItem()]].concat(info().gift ? [['gift', '禮物']] : []);
     return [];
   }
@@ -622,7 +636,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(tabs.length && !tabs.some(t => t[0] === tab)) tab = tabs[0][0];
     $nav.hidden = !tabs.length;
     const a = document.activeElement, k = a && a.tagName === 'BUTTON' && ($app.contains(a) || $tabs.contains(a)) ? keyOf(a) : '';
-    $tabs.innerHTML = tabs.map(([t, label, dot]) => '<button class="tab" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + label + (dot && t !== tab ? '<span class="dot" aria-label="進行中"></span>' : '') + '</button>').join('');
+    $tabs.innerHTML = tabs.map(([t, label, dot]) => '<button class="tab' + (t === 'me' ? ' mine' : '') + '" data-tab="' + t + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + label + (dot && t !== tab ? '<span class="dot" aria-label="進行中"></span>' : '') + '</button>').join('');
     $title.textContent = info().name || '遊戲房間';
     document.title = (info().name || '遊戲房間');
     const me = myPid();
@@ -744,11 +758,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ---------- 主持人的遊戲分頁 ----------
   function hostGameView(){
     const f = fc(), c = cur(), it = curItem(), line = lineup();
-    let h = '<section><div class="head"><h2>' + (info().tv ? '電視顯示' : '投影到手機') + '</h2><span class="soft small">' + (f ? '開著' : '沒開') + '</span></div>';
     const pages = [['board', '計分榜'], ['qr', '入場 QR'], ['text', '白板']].concat(info().gift ? [['gift', '交換禮物']] : []).concat(it ? [['intro', '遊戲說明'], ['game', '遊戲畫面']] : []);
+    const nowName = f ? ((pages.concat([['draw', '隨機分隊'], ['gift', '交換禮物']]).find(p => p[0] === f.p) || [])[1] || '') : '';
+    let h = '';
+    // 主持人也下場：開了手機遊戲（或還沒選名字）時，最上面放一顆很顯眼的「你也要玩」
+    if(hostPlays() && (!myPid() || (curApp() && curApp().phone))) h += '<button class="play-me" data-tab="me">' + (myPid() ? avOf(myPid()) : '') + '<span><b>你也要玩</b><span class="small">' + (myPid() ? esc(it ? it.name : '') + '・到「我」操作' : '先選你的名字') + '</span></span><span class="go-ic">' + ICON.play + '</span></button>';
+    h += '<section><div class="head"><h2>' + (info().tv ? '電視顯示' : '投影到手機') + '</h2><span class="soft small">' + (f ? '正在放：' + nowName : '沒在放') + '</span></div>';
     h += '<div class="tvbtns">' + pages.map(([p, t]) => '<button class="btn" data-act="fcGo" data-id="' + p + '" aria-pressed="' + (!!f && f.p === p) + '">' + t + '</button>').join('') + '</div>';
     if(info().tv) h += '<label class="check" style="margin-top:var(--space-sm)"><input type="checkbox" data-act-change="pull"' + (f && f.pull ? ' checked' : '') + (f ? '' : ' disabled') + '>玩家手機也跟著看</label>';
-    if(f) h += '<div class="acts"><button class="btn" data-act="watch">我也看</button><button class="btn warn" data-act="fcEnd">' + (info().tv ? '回待機' : '結束投影') + '</button></div>';
+    if(f) h += '<div class="acts"><button class="btn" data-act="watch">在我手機看</button><button class="btn warn" data-act="fcEnd">停止投影</button></div>';
     if(f && f.p === 'text') h += '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-board" data-draft="board" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>';
     h += '</section>';
 
@@ -769,9 +787,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     h += '<ol class="lineup">' + line.map((k, i) => { const g = itemOf(k), on = c && c.g === k; return '<li class="item' + (on ? ' cur' : '') + '"><span class="who"><b>' + esc(g.name) + '</b><span class="soft small">' + [KIND[kindOf(g)]].concat(g.modes.map(m => MODES[m])).join('・') + '</span></span>'
       + (on ? '<span class="tag on">進行中</span>' : '<button class="btn sm go" data-act="startGame" data-id="' + esc(k) + '">' + ICON.play + '開始</button>')
       + '<span class="ord"><button class="btn" data-act="moveGame" data-d="-1" data-id="' + i + '" aria-label="往前"' + (i ? '' : ' disabled') + '>' + ICON.up + '</button><button class="btn" data-act="dropGame" data-id="' + i + '" aria-label="移除">' + ICON.x + '</button></span></li>'; }).join('') + '</ol></section>';
-    h += '<section><div class="head"><h2>遊戲庫</h2></div>' + pickerHtml() + '</section>';
+    const libShow = libOpen === null ? !line.length : libOpen;   // 這場還沒排遊戲時預設展開，其他時候收起來
+    h += '<section><button class="lib-head" data-act="libToggle" aria-expanded="' + libShow + '"><h2>遊戲庫</h2><span class="soft small">' + libCount() + ' 個</span><span class="chev">' + ICON.up + '</span></button>' + (libShow ? pickerHtml() : '') + '</section>';
     return h;
   }
+  const libCount = () => { const hid = new Set(String(info().hide || '').split(',').filter(Boolean)); return Object.keys(APPS).filter(id => !hid.has('a:' + id)).length + Object.entries(lib).filter(([id, g]) => g.kind === 'phys' && !hid.has('l:' + id)).length; };
   function pickerHtml(){
     const have = new Set(lineup());
     const app = phone => Object.entries(APPS).filter(([, a]) => !!a.phone === phone).map(([id, a]) => ['a:' + id, a.name, a.modes.map(m => MODES[m]).concat(a.aid ? ['畫面：' + a.aid] : []).join('・')]);
@@ -1013,6 +1033,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     avOpen(){ avOpen = true; scrollTo(0, 0); },
     nameOpen(){ nameOpen = true; scrollTo(0, 0); },
     nameClose(){ nameOpen = false; },
+    libToggle(d, b){ libOpen = b.getAttribute('aria-expanded') !== 'true'; },
     async iam(d){
       const mine = myPid();
       const w = {['players/' + d.id + '/by']: uid};
@@ -1036,7 +1057,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     watch(){ preview = true; renderFocus(); return false; },
     async fcEnd(){ preview = false; await write({focus: null}); },
     newGame(d){ newGame = d.d === '1'; if(newGame){ drafts.ngName = ''; drafts.ngLines = ''; drafts.ngSum = ''; drafts.ngModes = 'all'; setTimeout(() => { const el = $('f-ng'); if(el) el.focus(); }); } },
-    async addGame(d){ const l = lineup(); if(l.includes(d.id)) return; await write({lineup: Object.fromEntries(l.concat(d.id).map((k, i) => [i, k]))}); },
+    async addGame(d){ const l = lineup(); if(l.includes(d.id)) return; if(libOpen === null) libOpen = true;   // 正在挑遊戲，加了第一個也不要突然收起來
+    await write({lineup: Object.fromEntries(l.concat(d.id).map((k, i) => [i, k]))}); },
     async moveGame(d){ const l = lineup(), i = Number(d.id), j = i + Number(d.d); if(j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; await write({lineup: Object.fromEntries(l.map((k, n) => [n, k]))}); },
     async dropGame(d){ const l = lineup(); l.splice(Number(d.id), 1); await write({lineup: l.length ? Object.fromEntries(l.map((k, n) => [n, k])) : null}); },
     async startGame(d){
