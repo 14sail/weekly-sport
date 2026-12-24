@@ -335,6 +335,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 @keyframes art-wave{ from{ transform:rotate(-28deg); } to{ transform:rotate(22deg); } }
 .gi-head{ display:flex; align-items:center; justify-content:center; gap:2vw; max-width:100%; }
 .gi-head .art{ height:min(24vh,28vw); }
+@media (orientation:portrait){ .gi-head{ flex-direction:column; gap:1vh; } .gi-head .art{ height:min(14vh,32vw); } .gi-head .gi-name{ font-size:min(calc(80vw / max(calc(var(--fit) - 2),2)),15vh); } }
 .game-title{ display:flex; align-items:center; gap:var(--space-sm); }
 .game-title .art{ height:52px; }
 .gi-name{ font-size:min(calc(88vw / max(var(--fit),2)),15vh); color:var(--color-accent-2); text-shadow:4px 4px 0 var(--color-shade); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) .2s both; }
@@ -415,6 +416,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .mm-host-table{ margin-top:var(--space-md); }
 /* 四子棋投影 */
 .fc-c4 .c4{ --cell:min(calc((100vw - 80px) / 7),calc((100vh - 270px) / 6)); }
+@supports (height:100dvh){ .fc-c4 .c4{ --cell:min(calc((100vw - 80px) / 7),calc((100dvh - 270px) / 6)); } }
 .fc-c4 .vs{ display:flex; align-items:center; justify-content:center; gap:var(--space-md); flex-wrap:wrap; font-size:min(5vw,5vh); }
 .fc-c4 .vs > span{ display:inline-flex; align-items:center; gap:.3em; padding:.05em .4em; border-radius:var(--radius); }
 .fc-c4 .vs > span.on{ box-shadow:0 0 0 4px var(--color-ink); }
@@ -1036,7 +1038,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!it) return {html: '<div class="fc-page"><p class="fc-big">等一下</p></div>'};
     if(f.p === 'intro'){
       const end = 1.4 + it.lines.length * 2 + .4;
-      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><div class="gi-head">' + artOf(it) + '<h2 class="gi-name" style="--fit:' + (fit(it.name) + 2) + '">' + esc(it.name) + '</h2></div>' + (it.sizes ? '<p class="gi-mode">' + esc(it.sizes) + '</p>' : '')
+      return {html: '<div class="fc-page gi" style="--end:' + end + 's"><div class="gi-head">' + artOf(it) + '<h2 class="gi-name" style="--fit:' + (+fit(it.name) + 2) + '">' + esc(it.name) + '</h2></div>' + (it.sizes ? '<p class="gi-mode">' + esc(it.sizes) + '</p>' : '')
         + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t) + '</span></li>').join('') + '</ol><i class="gi-bar" aria-hidden="true"></i></div>',
         sound(){ Sfx.play('whoosh'); it.lines.forEach((_, i) => later(1400 + i * 2000, () => Sfx.play('tap', .7))); }};
     }
@@ -2044,7 +2046,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       },
       phone(){
         const s = st(), p = stage(s);
-        if(p === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">準備紙筆，在紙上畫 24 格，等主持人開始。</p>';
+        if(p === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">等主持人開始。</p>';
         if(p === 'cd') return '<p class="stp-tg">準備紙筆</p><p class="stp-n dg-live">' + big(s) + '</p>';
         if(p === 'read') return '<p class="stp-tg">畫第 <b class="dg-k">' + (curK(s) + 1) + '</b> 個</p>' + dots(s) + '<p class="soft" style="text-align:center;margin-top:var(--space-sm)">聽電視念，畫在紙上</p>';
         if(p === 'drawn') return '<p class="stp-tg">畫完了！</p><p class="soft" style="text-align:center">等主持人出題</p>';
