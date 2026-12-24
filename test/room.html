@@ -121,6 +121,7 @@ textarea{ display:block; min-height:112px; resize:vertical; line-height:1.5; }
 .picks{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-xs); margin-top:var(--space-xs); }
 .picks .btn{ min-height:52px; padding-inline:4px; white-space:normal; overflow-wrap:anywhere; font-size:var(--text-sm); }
 .grid2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-sm); }
+.grid2 > .fld + .fld{ margin-top:0; }   /* 並排的欄位不要被上下間距往下推 */
 .sub{ margin:var(--space-lg) 0 var(--space-xs); font-weight:700; }
 .sub:first-child{ margin-top:0; }
 
@@ -213,7 +214,7 @@ button.line{ cursor:pointer; }
 .tvbtns .btn{ padding-inline:4px; white-space:normal; }
 .big-host{ margin-block:var(--space-md); padding:var(--space-md); background:var(--color-paper); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); text-align:center; }
 .big-host .q{ font-family:var(--font-head); font-weight:900; font-size:min(14vw,3.5rem); line-height:1.15; color:var(--color-accent-2); overflow-wrap:anywhere; }
-.big-host .t{ font-family:var(--font-figure); font-weight:700; font-size:var(--text-xl); }
+.big-host .t{ font-family:var(--font-figure); font-weight:700; font-size:var(--text-xl); font-variant-numeric:tabular-nums; }
 body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-toast) + 2); border:6px solid var(--color-crt-b); pointer-events:none; }
 
 /* 禮物 */
@@ -348,7 +349,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .c24-cards{ display:flex; justify-content:center; gap:min(3vw,4vh); }
 .c24-cards b{ display:grid; place-items:center; width:min(19vw,28vh); aspect-ratio:3/4; font-family:var(--font-figure); font-weight:700; font-size:min(15vw,22vh); line-height:1; color:var(--color-accent-2); background:var(--color-paper-2); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 120ms); }
 .c24-cards.back b{ color:var(--color-muted); border-color:var(--color-rule); animation:none; }
-.c24-ans{ font-family:var(--font-figure); font-weight:700; font-size:min(8vw,12vh); line-height:1.1; color:var(--color-accent-2); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
+.c24-ans{ font-family:var(--font-figure); font-weight:700; font-size:min(calc(90vw / max(var(--fit),6)),12vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
 .c24-host{ display:flex; justify-content:center; gap:var(--space-sm); font-family:var(--font-figure); font-weight:700; font-size:min(12vw,3rem); color:var(--color-accent-2); }
 .c24-sol{ display:grid; gap:4px; margin-top:var(--space-sm); font-family:var(--font-figure); font-weight:700; font-size:var(--text-lg); }
 .mm-host-table{ margin-top:var(--space-md); }
@@ -1552,11 +1553,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         let h = '<p class="sub">第 ' + (m.r || 1) + ' 題</p>';
         if(s === 'none') h += '<div class="acts"><button class="btn go big-go" data-act="c24New">出題</button></div>';
         else {
-          h += '<div class="big-host"><p class="t" id="c24-host-time">' + (s === 'cd' ? '準備' : s === 'run' ? clock(left(m)) : s === 'end' ? '時間到' : clock(ms(m))) + '</p><p class="c24-host" aria-label="題目 ' + [...m.d].join(' ') + '">' + [...m.d].map(c => '<span>' + c + '</span>').join('') + '</p></div>';
+          h += '<div class="big-host"><p class="t" id="c24-host-time">' + (s === 'cd' ? '準備' : s === 'run' ? clock(left(m)) : s === 'end' ? '時間到' : clock(ms(m))) + '</p><p class="c24-host" role="img" aria-label="題目 ' + [...m.d].join(' ') + '">' + [...m.d].map(c => '<span>' + c + '</span>').join('') + '</p></div>';
           if(s === 'idle') h += '<button class="btn go big-go" data-act="c24Start">開始 ' + clock(ms(m)) + '</button><div class="acts"><button class="btn" data-act="c24New">換一題</button></div>';
           else if(busyNow) h += '<div class="acts">' + askBtn('c24End', '提早結束', '確定結束') + '</div>';
-          else h += '<div class="acts"><button class="btn go" data-act="c24Ans" aria-pressed="' + !!m.ans + '">' + (m.ans ? '收起解答' : '公布解答') + '</button><button class="btn" data-act="c24New">下一題</button></div>';
-          h += '<div class="acts"><button class="btn sm" data-act="c24Peek" aria-pressed="' + peek + '">' + (peek ? '藏起解答' : '看解答') + '</button></div>';
+          else h += '<div class="acts"><button class="btn go" data-act="c24Ans">' + (m.ans ? '收起解答' : '公布解答') + '</button><button class="btn" data-act="c24New">下一題</button></div>';
+          h += '<div class="acts"><button class="btn sm" data-act="c24Peek">' + (peek ? '藏起解答' : '看解答') + '</button></div>';
           if(peek) h += '<ol class="c24-sol">' + sol.slice(0, 3).map(e => '<li>' + esc(e) + ' = 24</li>').join('') + '</ol>';
         }
         if(!busyNow) h += '<p class="sub">時間</p><div class="seg">' + LENS.map(v => '<button class="btn sm" data-act="c24Len" data-d="' + v + '" aria-pressed="' + (ms(m) === v * 1000) + '">' + clock(v * 1000) + '</button>').join('') + '</div>';
@@ -1577,7 +1578,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             : s === 'idle' ? cards('', true) + '<p class="mm-n">準備好了嗎？</p>'
             : s === 'cd' ? '<p class="mm-big">' + digit + '</p>'
             : s === 'run' ? '<p class="mm-time"></p>' + cards(m.d)
-            : cards(m.d) + (m.ans ? '<p class="c24-ans">' + esc(solve(m.d)[0] || '') + ' = 24</p>' : '<p class="mm-say">時間到！</p>');
+            : cards(m.d) + (m.ans ? '<p class="c24-ans" style="--fit:' + fit((solve(m.d)[0] || '') + ' = 24') + '">' + esc(solve(m.d)[0] || '') + ' = 24</p>' : '<p class="mm-say">時間到！</p>');
         }
         const sec = s === 'run' ? Math.ceil(left(m) / 1000) : 0;
         if(s === 'run'){ const el = main.querySelector('.mm-time'); if(el){ el.textContent = clock(left(m)); el.classList.toggle('hurry', sec <= 10); } }
