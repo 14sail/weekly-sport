@@ -410,9 +410,21 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .c24-cards{ display:flex; justify-content:center; gap:min(3vw,4vh); }
 .c24-cards b{ display:grid; place-items:center; width:min(19vw,28vh); aspect-ratio:3/4; font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(15vw,22vh); line-height:1; color:var(--color-accent-2); background:var(--color-paper-2); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 120ms); }
 .c24-cards.back b{ color:var(--color-muted); border-color:var(--color-rule); animation:none; }
-.c24-ans{ font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(calc(90vw / max(var(--fit),6)),12vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
 .c24-host{ display:flex; justify-content:center; gap:var(--space-sm); font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(12vw,3rem); color:var(--color-accent-2); }
-.c24-sol{ display:grid; gap:4px; margin-top:var(--space-sm); font-family:var(--font-figure); font-weight:700; font-size:var(--text-lg); }
+.c24-sol{ display:grid; grid-template-columns:repeat(auto-fill,minmax(10em,1fr)); gap:4px var(--space-md); margin-top:var(--space-xs); font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:var(--text-lg); }
+.c24-buzz{ position:fixed; z-index:calc(var(--z-toast) + 2); top:calc(env(safe-area-inset-top) + 8px); right:max(8px,env(safe-area-inset-right)); min-height:64px; padding-inline:var(--space-lg); font-size:var(--text-xl); box-shadow:0 4px 16px oklch(0% 0 0 / .5); touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+.c24-order{ display:grid; gap:4px; margin-top:var(--space-md); }
+.c24-order li{ display:flex; align-items:center; gap:var(--space-sm); min-height:48px; padding:4px var(--space-sm); border-radius:var(--radius); background:var(--color-paper-2); }
+.c24-order li.mine{ background:var(--color-paper-3); }
+.c24-order .rk{ flex:none; display:grid; place-items:center; width:1.75em; height:1.75em; border-radius:50%; background:var(--color-paper-3); font-weight:700; }
+.c24-order li:first-child .rk{ background:var(--color-accent-2); color:var(--color-accent-ink); }
+.c24-order .av{ flex:none; display:inline-grid; place-items:center; width:32px; height:32px; border-radius:4px; background:var(--color-paper); color:var(--color-ink-2); }
+.c24-order.tv .px{ --px:1.6em; }
+.c24-order.tv .av{ width:1.6em; height:1.6em; font-size:.8em; }
+.c24-order.tv{ grid-template-columns:repeat(auto-fit,minmax(min(26vw,40vh),1fr)); width:100%; margin-top:0; font-size:min(4.4vw,5vh); }
+.c24-order.tv li{ animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
+.c24-all{ display:grid; grid-template-columns:repeat(var(--cols),minmax(0,auto)); justify-content:center; align-content:center; gap:.3em 2em; flex:1; min-height:0; width:100%; overflow:hidden; font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--color-accent-2); }
+.c24-all li{ animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
 .mm-host-table{ margin-top:var(--space-md); }
 /* 四子棋投影 */
 .fc-c4 .c4{ --cell:min(calc((100vw - 80px) / 7),calc((100vh - 270px) / 6)); }
@@ -1579,14 +1591,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }, 200);
   }
 
-  // ---- 就你最會算：系統出四個 0–9 的數字（一定算得出 24），倒數、計時，主持人可看解答、公布解答 ----
+  // ---- 就你最會算：系統出四個 0–9 的數字（一定算得出 24）。倒數 3 秒翻開，沒有時間限制；
+  //      玩家手機右上角「想到了」搶答，照伺服器收到的先後排名；主持人可偷看、公布全部解答 ----
+  //      搶答借用規則裡 play/<遊戲>/buzz/<題>/<uid> 那套（我畫我猜也用）：一題一人一次、伺服器時間、公布後不能再按
   {
-    const CD = 3000, LENS = [30, 60, 90, 120, 180];
+    const CD = 3000;
     const st = () => plays().c24 || {};
-    const ms = m => (m.len || 60) * 1000;
-    function state(m){ if(!/^\d{4}$/.test(m.d || '')) return 'none'; if(!m.st) return 'idle'; const t = sNow() - m.st; return t < CD ? 'cd' : m.en || t >= CD + ms(m) ? 'end' : 'run'; }
-    const left = m => Math.max(0, CD + ms(m) - (sNow() - m.st));
-    const clock = v => { const s = Math.ceil(v / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const qi = m => m.qi || 1;
+    function state(m){ if(!/^\d{4}$/.test(m.d || '')) return 'none'; if(!m.st) return 'idle'; if((m.rv || {})[qi(m)]) return 'open'; return sNow() < m.st + CD ? 'cd' : 'run'; }
     // 解題：分數運算窮舉所有組合。先排整數過程、不用除法、不出負數的解，同一組數字換順序的只留一個
     const solved = {};
     function solve(digits){
@@ -1623,76 +1635,83 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       return '3388';
     }
+    // 這一題按「想到了」的人，照伺服器收到的時間排
+    const buzzes = m => Object.entries(((m.buzz || {})[qi(m)]) || {}).map(([u, b]) => ({u, p: b.p, at: b.at})).filter(b => player(b.p) && typeof b.at === 'number').sort((a, b) => a.at - b.at);
+    const myBuzz = m => buzzes(m).find(b => b.p === myPid());
+    const digitsHtml = d => '<p class="c24-host" role="img" aria-label="題目 ' + [...d].join(' ') + '">' + [...d].map(c => '<span>' + c + '</span>').join('') + '</p>';
     const cards = (d, back) => '<div class="c24-cards' + (back ? ' back' : '') + '">' + [...(back ? '????' : d)].map((c, i) => '<b style="--i:' + i + '">' + c + '</b>').join('') + '</div>';
+    const orderHtml = (m, cls) => { const l = buzzes(m); return l.length ? '<ol class="c24-order ' + (cls || '') + '">' + l.map((b, i) => '<li class="' + (b.p === myPid() ? 'mine' : '') + '"><span class="rk">' + (i + 1) + '</span>' + face(b.p) + '<b>' + esc(nameOf(b.p)) + '</b></li>').join('') + '</ol>' : ''; };
+    const solHtml = d => { const l = solve(d); return '<p class="sub">全部解答・' + l.length + ' 種</p><ol class="c24-sol">' + l.map(e => '<li>' + esc(e) + '</li>').join('') + '</ol>'; };
     let peek = false, view = '', last = null;
     APPS.c24 = {
-      name: '就你最會算', aid: '出題、計時、解答', modes: ['solo', 'team'], lines: ['系統出四個數字', '用加減乘除，算出 24', '每個數字都要用，只能用一次', '可以加括號，不能拼成兩位數', '算出來就搶答！'],
+      name: '就你最會算', phone: true, modes: ['solo', 'team'], lines: ['系統出四個數字', '用加減乘除，算出 24', '每個數字都要用，只能用一次', '可以加括號，不能拼成兩位數', '想到了就按！看誰最快'],
       host(){
-        const m = st(), s = state(m), busyNow = s === 'cd' || s === 'run', sol = s === 'none' ? [] : solve(m.d);
-        let h = '<p class="sub">第 ' + (m.r || 1) + ' 題</p>';
-        if(s === 'none') h += '<div class="acts"><button class="btn go big-go" data-act="c24New">出題</button></div>';
-        else {
-          h += '<div class="big-host"><p class="t" id="c24-host-time">' + (s === 'cd' ? '準備' : s === 'run' ? clock(left(m)) : s === 'end' ? '時間到' : clock(ms(m))) + '</p><p class="c24-host" role="img" aria-label="題目 ' + [...m.d].join(' ') + '">' + [...m.d].map(c => '<span>' + c + '</span>').join('') + '</p></div>';
-          if(s === 'idle') h += '<button class="btn go big-go" data-act="c24Start">開始 ' + clock(ms(m)) + '</button><div class="acts"><button class="btn" data-act="c24New">換一題</button></div>';
-          else if(busyNow) h += '<div class="acts">' + askBtn('c24End', '提早結束', '確定結束') + '</div>';
-          else h += '<div class="acts"><button class="btn go" data-act="c24Ans">' + (m.ans ? '收起解答' : '公布解答') + '</button><button class="btn" data-act="c24New">下一題</button></div>';
-          h += '<div class="acts"><button class="btn sm" data-act="c24Peek">' + (peek ? '藏起解答' : '看解答') + '</button></div>';
-          if(peek) h += '<ol class="c24-sol">' + sol.slice(0, 3).map(e => '<li>' + esc(e) + ' = 24</li>').join('') + '</ol>';
-        }
-        if(!busyNow) h += '<p class="sub">時間</p><div class="seg">' + LENS.map(v => '<button class="btn sm" data-act="c24Len" data-d="' + v + '" aria-pressed="' + (ms(m) === v * 1000) + '">' + clock(v * 1000) + '</button>').join('') + '</div>';
+        const m = st(), s = state(m);
+        let h = '<p class="sub">第 ' + qi(m) + ' 題</p>';
+        if(s === 'none') return h + '<div class="acts"><button class="btn go big-go" data-act="c24New">出題</button></div>';
+        h += '<div class="big-host"><p class="t">' + (s === 'idle' ? '還沒開始' : s === 'cd' ? '準備' : s === 'run' ? buzzes(m).length + ' 人想到了' : '已公布') + '</p>' + digitsHtml(m.d) + '</div>';
+        if(s === 'idle') return h + '<button class="btn go big-go" data-act="c24Start">開始</button><div class="acts"><button class="btn" data-act="c24New">換一題</button></div>';
+        h += orderHtml(m);
+        if(s === 'open') h += '<div class="acts"><button class="btn go" data-act="c24New">下一題</button></div>' + solHtml(m.d);
+        else h += '<div class="acts"><button class="btn go" data-act="c24Open">公布解答</button><button class="btn sm" data-act="c24Peek">' + (peek ? '藏起解答' : '看解答') + '</button></div>' + (peek ? solHtml(m.d) : '');
         return h;
+      },
+      phone(){
+        const m = st(), s = state(m);
+        if(s === 'none' || s === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">等主持人出題。</p>';
+        if(s === 'cd') return '<p class="stp-n">' + Math.max(1, Math.ceil((m.st + CD - sNow()) / 1000)) + '</p>';
+        const me = myBuzz(m), pid = myPid();
+        let h = digitsHtml(m.d);
+        if(s === 'run') h += pid ? (me ? '<p class="turn">第 ' + (buzzes(m).findIndex(b => b.u === me.u) + 1) + ' 個想到</p>' : '<button class="btn go c24-buzz" data-act="c24Buzz">想到了</button>') : '<p class="soft">選了名字才能搶答。</p>';
+        h += orderHtml(m);
+        return h + (s === 'open' ? solHtml(m.d) : '');
       },
       tv(){ view = ''; last = null; return '<div class="fc-page c24"><p class="mm-top"></p><div class="mm-main"></div></div>'; },
       update(){
         const page = $focus.querySelector('.c24'); if(!page) return;
-        const m = st(), s = state(m), r = m.r || 1;
+        const m = st(), s = state(m), r = qi(m), l = buzzes(m);
         const top = '<span>第 ' + r + ' 題</span><span>目標 24</span>';
         const $top = page.querySelector('.mm-top'); if($top.innerHTML !== top) $top.innerHTML = top;
-        const digit = s === 'cd' ? Math.ceil((CD - (sNow() - m.st)) / 1000) : 0;
-        const k = s === 'none' ? 'none' : s === 'idle' ? 'idle:' + r : s === 'cd' ? 'cd:' + digit : s === 'run' ? 'run:' + m.d : 'end:' + m.d + ':' + !!m.ans;
-        const main = page.querySelector('.mm-main'), was = view;
+        const digit = s === 'cd' ? Math.max(1, Math.ceil((m.st + CD - sNow()) / 1000)) : 0;
+        const k = s === 'cd' ? 'cd:' + digit : s + ':' + r + ':' + m.d + ':' + l.map(b => b.p).join(',');
+        const main = page.querySelector('.mm-main');
         if(k !== view){
           view = k;
-          main.innerHTML = s === 'none' ? '<p class="mm-n">準備出題</p>'
+          if(s === 'open'){ const sol = solve(m.d), cols = sol.length > 6 ? 2 : 1; main.innerHTML = cards(m.d, false) + '<ol class="c24-all" style="--cols:' + cols + '">' + sol.map(e => '<li>' + esc(e) + '</li>').join('') + '</ol>'; }
+          else main.innerHTML = s === 'none' ? '<p class="mm-n">準備出題</p>'
             : s === 'idle' ? cards('', true) + '<p class="mm-n">準備好了嗎？</p>'
             : s === 'cd' ? '<p class="mm-big">' + digit + '</p>'
-            : s === 'run' ? '<p class="mm-time"></p>' + cards(m.d)
-            : cards(m.d) + (m.ans ? '<p class="c24-ans" style="--fit:' + fit((solve(m.d)[0] || '') + ' = 24') + '">' + esc(solve(m.d)[0] || '') + ' = 24</p>' : '<p class="mm-say">時間到！</p>');
+            : cards(m.d) + (orderHtml(m, 'tv') || '<p class="mm-n">想到了就按！</p>');
+          // 解答放不下就縮字（照實際寬高量，不靠估）
+          const all = main.querySelector('.c24-all');
+          if(all){ let size = Math.min(innerHeight * .07, innerWidth * .05); all.style.fontSize = size + 'px'; while(size > 12 && (all.scrollHeight > all.clientHeight + 1 || all.scrollWidth > all.clientWidth + 1)){ size *= .9; all.style.fontSize = size + 'px'; } }
         }
-        // 解答一行放不下就縮字：數字字型（Silkscreen）比估的寬，字型晚到或換備用字型時也照實際寬度量
-        const ans = main.querySelector('.c24-ans');
-        if(ans){ let size = parseFloat(getComputedStyle(ans).fontSize); while(size > 14 && ans.scrollWidth > main.clientWidth * .96){ size *= .9; ans.style.fontSize = size + 'px'; } }
-        const sec = s === 'run' ? Math.ceil(left(m) / 1000) : 0;
-        if(s === 'run'){ const el = main.querySelector('.mm-time'); if(el){ el.textContent = clock(left(m)); el.classList.toggle('hurry', sec <= 10); } }
         if(last){
-          if(s === 'cd' && k !== was) Sfx.play('tap');
+          if(s === 'cd' && digit !== last.digit) Sfx.play('tap');
           else if(s === 'run' && last.s === 'cd') Sfx.play('whoosh');
-          else if(s === 'run' && last.s === 'run' && sec !== last.sec && sec <= 5 && sec > 0) Sfx.play('tap', .6);
-          else if(s === 'end' && last.s === 'run') Sfx.play('bell');
-          else if(s === 'end' && m.ans && !last.ans) Sfx.play('sparkle');
+          else if(s === 'run' && last.s === 'run' && l.length > last.n) Sfx.play(last.n === 0 ? 'ding' : 'ok');
+          else if(s === 'open' && last.s !== 'open') Sfx.play('sparkle');
         }
-        last = {s, sec, ans: !!m.ans};
+        last = {s, digit, n: l.length};
       }
     };
     const ct = fn => tx('play/c24', fn);
     Object.assign(APP_ACT, {
-      c24New: () => { peek = false; return ct(m => { const s = state(m); if(s === 'cd' || s === 'run') return undefined; return {...m, d: pick(m.d), st: 0, en: null, ans: null, r: s === 'end' ? (m.r || 1) + 1 : m.r || 1}; }); },
-      c24Start: () => ct(m => state(m) === 'idle' ? {...m, st: sNow(), en: null, ans: null} : undefined),
-      c24Len: d => ct(m => ['none', 'idle', 'end'].includes(state(m)) ? {...m, len: Number(d.d)} : undefined),
-      c24Ans: () => ct(m => state(m) === 'end' ? {...m, ans: m.ans ? null : true} : undefined),
-      c24Peek: () => { peek = !peek; }
+      c24New: () => { peek = false; return ct(m => { const s = state(m); if(s === 'cd' || s === 'run') return undefined; return {d: pick(m.d), qi: s === 'open' ? qi(m) + 1 : qi(m)}; }); },
+      // qt 給規則用：伺服器時間過了 qt + 6.5 秒才收搶答，等於翻開數字那一刻（多留 0.3 秒給時鐘誤差）
+      c24Start: () => ct(m => { if(state(m) !== 'idle') return undefined; const t = sNow(); return {d: m.d, qi: qi(m), st: t, qt: t + CD - 7700}; }),
+      c24Open: () => { const m = st(); if(!['cd', 'run'].includes(state(m))) return false; return write({['play/c24/rv/' + qi(m)]: true}); },
+      c24Peek: () => { peek = !peek; },
+      c24Buzz: () => { const m = st(), pid = myPid(); if(state(m) !== 'run' || !pid || myBuzz(m)) return false; return write({['play/c24/buzz/' + qi(m) + '/' + uid]: {p: pid, at: serverTimestamp()}}); }
     });
-    sure.c24End = () => ct(m => m.st && !m.en ? {...m, en: sNow()} : undefined);
-    // 計時：投影每 0.2 秒更新；主持人那台換狀態時重畫
-    let hostSt = '';
+    // 投影每 0.2 秒更新；各台手機換階段（含倒數每一秒）時重畫
+    let seenK = '';
     setInterval(() => {
       if(!room || phase !== 'in') return;
       const it = curItem(); if(!it || it.app !== 'c24') return;
       if(!$focus.hidden && fc() && fc().p === 'game') APPS.c24.update();
-      if(role() !== 'host') return;
-      const m = st(), s = state(m), el = $('c24-host-time');
-      if(el && s === 'run') el.textContent = clock(left(m));
-      if(s !== hostSt){ hostSt = s; if(tab === 'game') refresh(); }
+      const m = st(), s = state(m), k = s + (s === 'cd' ? Math.ceil((m.st + CD - sNow()) / 1000) : '');
+      if(k !== seenK){ seenK = k; refresh(); }
     }, 200);
   }
 
