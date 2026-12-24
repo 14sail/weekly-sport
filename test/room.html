@@ -1447,7 +1447,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const CD = 3000, OVER = 8000;   // 倒數 3 秒；超過目標 8 秒就不能再按
     const VIS = {on: '一直看得到', '3': '3 秒後消失', off: '看不到'};
     const sec = ms => (ms / 1000).toFixed(2);
-    const newTarget = () => 4000 + Math.round(Math.random() * 800) * 10;   // 4.00–12.00 秒
+    // 目標秒數範圍：主持人設定（存在這台手機），預設 3–60 秒；上限 99（超過目標 8 秒才收，規則最多收 120 秒）
+    const LO = 3, HI = 60, MAX = 99;
+    if(drafts.stpLo === undefined){ const r = (store.get('stp-range') || '').split('-'); drafts.stpLo = r[1] ? r[0] : String(LO); drafts.stpHi = r[1] ? r[1] : String(HI); }
+    function range(){
+      let lo = Math.round(+drafts.stpLo), hi = Math.round(+drafts.stpHi);
+      if(!(lo >= 1)) lo = LO; if(!(hi >= 1)) hi = HI;
+      lo = Math.min(lo, MAX); hi = Math.min(hi, MAX);
+      if(lo > hi) [lo, hi] = [hi, lo];
+      return [lo, hi];
+    }
+    const newTarget = () => { const [lo, hi] = range(); return lo * 1000 + Math.round(Math.random() * (hi - lo) * 100) * 10; };
+    const inRange = tg => { const [lo, hi] = range(); return tg >= lo * 1000 && tg <= hi * 1000; };
     function stage(s){
       if(!s.st) return 'idle';
       if(s.open) return 'open';
@@ -1486,10 +1497,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const s = st(), p = stage(s);
         let h = '';
         if(p === 'idle' || p === 'open'){
-          const tg = drafts.stpTg || newTarget(); drafts.stpTg = tg;
+          const tg = drafts.stpTg && inRange(drafts.stpTg) ? drafts.stpTg : newTarget(); drafts.stpTg = tg;
           const vis = drafts.stpVis || s.vis || '3';
           if(p === 'open') h += '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>' + resultHtml(s, true);
-          h += '<p class="sub">' + (p === 'open' ? '下一局' : '這一局') + '</p><p class="stp-tg" style="margin-top:0">目標 <b>' + sec(tg) + '</b> 秒</p><div class="acts" style="justify-content:center;margin-top:var(--space-xs)"><button class="btn sm" data-act="stpReroll">換一個秒數</button></div>';
+          h += '<p class="sub">' + (p === 'open' ? '下一局' : '這一局') + '</p><p class="stp-tg" style="margin-top:0">目標 <b class="stp-next">' + sec(tg) + '</b> 秒</p><div class="acts" style="justify-content:center;margin-top:var(--space-xs)"><button class="btn sm" data-act="stpReroll">換一個秒數</button></div>';
+          const num = (k, label) => '<label class="fld"><span class="small">' + label + '</span><input data-draft="' + k + '" data-app="stop" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="' + label + '"></label>';
+          h += '<p class="sub">秒數範圍</p><div class="grid2">' + num('stpLo', '最少（秒）') + num('stpHi', '最多（秒）') + '</div>';
           h += '<p class="sub">數字</p><div class="seg">' + Object.entries(VIS).map(([k, t]) => '<button class="btn sm" data-act="stpVis" data-d="' + k + '" aria-pressed="' + (vis === k) + '">' + t + '</button>').join('') + '</div>';
           h += '<div class="acts"><button class="btn go big-go" data-act="stpStart">' + (p === 'open' ? '再一局' : '開始') + '</button></div>';
           return h;
@@ -1554,9 +1567,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     APP_ACT.stpHit = () => false;
     APP_ACT.stpReroll = () => { drafts.stpTg = newTarget(); };
+    // 改範圍：記在這台手機；目前的目標不在範圍裡就重抽，只換畫面上的數字（不整頁重畫，免得打字被打斷）
+    APP_INPUT.stop = () => {
+      const [lo, hi] = range(); store.set('stp-range', lo + '-' + hi);
+      if(!drafts.stpTg || !inRange(drafts.stpTg)){ drafts.stpTg = newTarget(); const b = document.querySelector('#app .stp-next'); if(b) b.textContent = sec(drafts.stpTg); }
+    };
     APP_ACT.stpVis = d => { drafts.stpVis = d.d; };
     APP_ACT.stpStart = () => {
-      const tg = drafts.stpTg || newTarget(); delete drafts.stpTg;
+      const tg = drafts.stpTg && inRange(drafts.stpTg) ? drafts.stpTg : newTarget(); delete drafts.stpTg;
       return write({'play/stop': {tg, vis: drafts.stpVis || st().vis || '3', st: sNow() + CD, t: sNow()}});
     };
     APP_ACT.stpOpen = () => write({'play/stop/open': true});
