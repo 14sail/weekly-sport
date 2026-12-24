@@ -326,6 +326,8 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .art .slide{ animation:art-slide 2.6s cubic-bezier(.3,.8,.4,1) infinite; }
 .art .wave{ transform-origin:var(--o); animation:art-wave 500ms ease-in-out infinite alternate; animation-delay:calc(var(--d,0) * -250ms); }
 @keyframes art-draw{ from{ stroke-dashoffset:var(--l,300); } }
+.art .lp{ stroke-dasharray:var(--l,300); animation:art-loop 5s ease-out infinite both; animation-delay:calc(var(--d,0) * 450ms); }
+@keyframes art-loop{ 0%{ stroke-dashoffset:var(--l,300); opacity:1; } 12%,78%{ stroke-dashoffset:0; opacity:1; } 90%,100%{ stroke-dashoffset:0; opacity:0; } }
 @keyframes art-bob{ to{ transform:translateY(-6px); } }
 @keyframes art-blink{ 50%{ opacity:.2; } }
 @keyframes art-spin{ to{ transform:rotate(360deg); } }
@@ -644,9 +646,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     rice: '<path d="M60 82V30M42 82h36"/><g class="tilt"><path d="M24 34h72"/><path d="M24 34l-12 20h24zM96 34l-12 20h24z"/></g><circle class="fc drop" cx="21" cy="46" r="2.2"/><circle class="fc drop" style="--d:1" cx="25" cy="46" r="2.2"/><circle class="fc drop" style="--d:2" cx="29" cy="46" r="2.2"/><circle class="f2" cx="60" cy="26" r="4"/>',
     bottle: '<path class="dot" d="M6 76h108"/><g class="slide"><rect x="50" y="40" width="20" height="34" rx="6"/><path d="M56 40V28h8v12"/><path class="a2" d="M50 56h20"/></g><path class="ac blink" d="M18 48h14M12 58h18"/><circle class="f2 blink" style="--d:3" cx="100" cy="60" r="3"/>',
     mime: '<circle cx="54" cy="24" r="10"/><path d="M54 34v26M54 60l-11 20M54 60l11 20"/><path class="wave" style="--o:54px 42px" d="M54 42l-20-10"/><path class="wave" style="--o:54px 42px;--d:1" d="M54 42l20-10"/><path class="a2 bob" d="M88 18a6 6 0 1 1 8 6v5"/><circle class="f2 blink" cx="96" cy="36" r="2.4"/><circle class="fc blink" style="--d:2" cx="20" cy="18" r="3"/>',
+    ooxx: '<path class="dot" d="M26 12v66M46 12v66M6 34h60M6 56h60"/><circle class="lp a2" style="--l:38;--d:0" cx="16" cy="23" r="6"/><path class="lp ac" style="--l:24;--d:1" d="M31.5 18.5l9 9m0-9l-9 9"/><circle class="lp a2" style="--l:38;--d:2" cx="16" cy="45" r="6"/><path class="lp ac" style="--l:24;--d:3" d="M51.5 40.5l9 9m0-9l-9 9"/><circle class="lp a2" style="--l:38;--d:4" cx="16" cy="67" r="6"/><path class="lp aa" style="--l:64;--d:5" d="M16 13v64"/><g class="bob"><circle cx="98" cy="24" r="7"/><path d="M98 31v20M98 51l-9 14M98 51l10 12M98 38l-12 5M98 38l11-6"/><circle class="a2" cx="82" cy="45" r="5"/></g><path class="blink" d="M112 10l4-4M114 18h6M108 6V0"/><path class="dot" d="M74 84h40"/>',
     phys: '<circle class="a2 bob" cx="60" cy="40" r="14"/><path class="ac" d="M54 30q6 10 0 20M66 30q-6 10 0 20"/><path class="dot" d="M38 80h44"/>' + [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + (i - 2) * .55; return '<path class="blink" style="--d:' + i + '" d="M' + (60 + 24 * Math.cos(a)).toFixed(1) + ' ' + (40 + 24 * Math.sin(a)).toFixed(1) + 'L' + (60 + 32 * Math.cos(a)).toFixed(1) + ' ' + (40 + 32 * Math.sin(a)).toFixed(1) + '"/>'; }).join('') + '<circle class="fa blink" style="--d:2" cx="20" cy="62" r="3"/><circle class="fc blink" style="--d:4" cx="100" cy="62" r="3"/>'
   };
-  const artOf = it => '<svg class="art" viewBox="0 0 120 90" aria-hidden="true">' + (ART[it && it.app] || ART.phys) + '</svg>';
+  const artKey = it => !it ? 'phys' : it.app && ART[it.app] ? it.app : /OOXX|井字|圈圈叉叉/i.test(it.name || '') ? 'ooxx' : 'phys';
+  const artOf = it => '<svg class="art" viewBox="0 0 120 90" aria-hidden="true">' + ART[artKey(it)] + '</svg>';
   const KIND = {phone: '手機', aid: '附畫面', phys: '實體'};
   const kindOf = g => g.app ? (APPS[g.app] && APPS[g.app].phone ? 'phone' : 'aid') : 'phys';
   // 程式模組。host() 主持人面板、tv() 投影骨架、update(el) 投影跟著資料更新、phone() 玩家手機上的操作（沒有就只看說明）
@@ -1386,8 +1390,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 手機遊戲 =================
   const APP_ACT = {}, APP_FORM = {}, APP_INPUT = {};
   // 遊戲真的開始（計時、開結果、抽）時，電視若還在放這個遊戲的說明，就自己切到遊戲畫面
-  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart', 'c24Start', 'dgStart'];
-  const introToGame = () => fc() && fc().p === 'intro' ? write({focus: {...fc(), p: 'game', t: Date.now()}}) : null;
+  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart', 'c24Start', 'dgStart', 'dgQ'];
+  // 按了開始：接電視時電視一律切到遊戲畫面（不管原本在計分榜、QR 或說明）；沒電視時只把說明換成遊戲
+  const introToGame = () => {
+    const f = fc();
+    if(info().tv) return f && f.p === 'game' ? null : act.fcGo({id: 'game'});
+    return f && f.p === 'intro' ? write({focus: {...f, p: 'game', t: Date.now()}}) : null;
+  };
+  // 電視有接、但沒在放遊戲畫面時，給主持人的提醒
+  const tvOffGame = () => info().tv && !(fc() && fc().p === 'game');
+  const tvOffBanner = () => tvOffGame() ? '<div class="banner" style="margin-top:var(--space-sm);display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap"><span>電視沒在放遊戲畫面</span><button class="btn sm" data-act="fcGo" data-id="game">放遊戲畫面</button></div>' : '';
   const teamName = tid => (team(tid) || {}).n || '';
 
   // ---- 米有那麼簡單：每隊一欄，題目克數、秤到的克數，公布時最接近的亮起來 ----
@@ -2041,6 +2053,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       host(){
         const s = st(), p = stage(s);
         let h = !info().tv && !hostSound ? '<p class="banner info" style="margin-top:var(--space-sm)">沒有電視，由你的手機念題：先打開右上角的聲音</p>' : '';
+        if(p !== 'idle' && p !== 'end') h += tvOffBanner();
+        else if(info().tv) h += '<p class="banner info" style="margin-top:var(--space-sm)">電視要先點「開始觀賽」才有聲音</p>';
         if(p === 'idle' || p === 'end'){
           const gap = drafts.dgGap || (GAPS[(s.gap || 0) / 1000] ? String(s.gap / 1000) : '2');
           h += '<p class="sub">每個間隔</p><div class="seg">' + Object.entries(GAPS).map(([k, t]) => '<button class="btn sm" data-act="dgGap" data-d="' + k + '" aria-pressed="' + (gap === k) + '">' + t + '</button>').join('') + '</div>';
