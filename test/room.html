@@ -793,7 +793,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const PAD = [-10, 10, 50, 100];
   function padHtml(k, id, label){
     return '<div class="pad">' + (label ? '<p class="small soft" style="grid-column:1/-1">' + esc(label) + '</p>' : '') + PAD.map(d => '<button class="btn" data-act="score" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + d + '">' + signed(d) + '</button>').join('')
-      + '<form class="inline" data-form="score" data-key="' + k + '" data-id="' + esc(id) + '"><input data-draft="pad" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="自訂，例如 -30" aria-label="自訂分數"><button class="btn">加</button></form></div>';
+      + '<form class="inline" data-form="score" data-key="' + k + '" data-id="' + esc(id) + '"><input data-draft="pad" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="自訂，例如 1000" aria-label="自訂分數"><button class="btn" name="sign" value="1">加</button><button class="btn" name="sign" value="-1">扣</button></form></div>';
   }
   // 玩家看自己這隊；小隊長可以排出場順序
   function myTeamHtml(me){
@@ -831,6 +831,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(it){
       const app = curApp(), mode = curMode();
       h += '<section class="gm"><div class="head" style="margin-bottom:var(--space-sm)"><h2>' + esc(it.name) + '</h2>' + askBtn('endGame', '結束', '確定結束', '', 'sm') + '</div>';
+      { const f = fc(); h += '<div class="acts" style="margin-top:0;margin-bottom:var(--space-sm)"><button class="btn go" data-act="fcGo" data-id="intro" aria-pressed="' + (!!f && f.p === 'intro') + '">' + ICON.play + (f && f.p === 'intro' ? '重播說明' : '播放說明') + '</button><button class="btn" data-act="fcGo" data-id="game" aria-pressed="' + (!!f && f.p === 'game') + '">放遊戲畫面</button></div>'; }
       if(it.modes.length > 1) h += '<div class="seg">' + it.modes.map(m => '<button class="btn sm" data-act="setMode" data-id="' + m + '" aria-pressed="' + (m === mode) + '">' + MODES[m] + '</button>').join('') + '</div>';
       h += app ? app.host(mode) : '';
       h += '<p class="sub">計分</p>' + quickScore(mode);
@@ -1133,7 +1134,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     invite(){ inviteOpen = false; render(); return false; },
     async fcGo(d){
       const f = fc(), x = d.id === 'text' ? (drafts.board !== undefined ? drafts.board : (f && f.x) || '') : '';
-      const pull = info().tv ? !!(f && f.pull) || d.id === 'game' && !!(curApp() && curApp().phone) : true;
+      const pull = info().tv ? !!(f && f.pull) || d.id === 'intro' || d.id === 'game' && !!(curApp() && curApp().phone) : true;
       if(d.id === 'text' && drafts.board === undefined) drafts.board = x;
       await write({focus: {p: d.id, t: Date.now(), x, pull}});
     },
@@ -1148,7 +1149,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async startGame(d){
       const it = itemOf(d.id); if(!it) return;
       openRow = '';
-      await write({'show/cur': {g: d.id, mode: it.modes[0], t: Date.now()}, focus: {p: 'intro', t: Date.now(), x: '', pull: true}});
+      // 開始只是換成這個遊戲；說明要主持人自己按「播放說明」。電視正在放上一個遊戲的說明或畫面就先退回計分榜
+      const f = fc(), w = {'show/cur': {g: d.id, mode: it.modes[0], t: Date.now()}};
+      if(f && (f.p === 'intro' || f.p === 'game')) w.focus = {p: 'board', t: Date.now(), x: '', pull: !!f.pull};
+      await write(w);
     },
     async setMode(d){ await write({'show/cur/mode': d.id}); },
     async teamCount(d){
@@ -1197,7 +1201,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async cap(el){ await write({['teams/' + el.dataset.id + '/cap']: el.value || null}); }
   };
   const form = {
-    async score(f){ const n = num(drafts.pad); if(!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999){ toast('請輸入分數，例如 30 或 -10'); return false; } delete drafts.pad; await addScore(f.dataset.key, f.dataset.id, n); },
+    async score(f, by){ let n = num(String(drafts.pad || '').normalize('NFKC').replace(/[\s,，、_]/g, '').replace(/^[−–—]/, '-')); if(by && by.value === '-1') n = -Math.abs(n); if(!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999){ toast('打 1 到 9999'); return false; } delete drafts.pad; await addScore(f.dataset.key, f.dataset.id, n); },
     async addPlayer(){
       const names = (drafts.add || '').split(/[\s,，、]+/).map(s => s.trim()).filter(Boolean);
       if(!names.length){ toast('先寫名字'); return false; }
@@ -1282,7 +1286,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(busy){ toast('還在存，等一下'); return; }
     busy = true;
     let r;
-    try{ r = await (form[k] || APP_FORM[k])(e.target); }finally{ busy = false; }
+    try{ r = await (form[k] || APP_FORM[k])(e.target, e.submitter); }finally{ busy = false; }
     if(r !== false){ if(document.activeElement && document.activeElement.tagName !== 'BODY' && !/^(f-add)$/.test(document.activeElement.id)) document.activeElement.blur(); render(); }
   });
   let boardTimer;
