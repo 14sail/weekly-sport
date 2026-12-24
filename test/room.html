@@ -263,6 +263,7 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .fb-team .score{ font-size:min(9vw,12vh); }
 .fb-list{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); grid-auto-rows:minmax(0,var(--h)); align-content:start; gap:0 3vw; text-align:left; --h:clamp(28px,calc(70vh / var(--rows)),11vh); }
 .fb-list li{ display:grid; grid-template-columns:2.2em minmax(0,1fr) auto; align-items:center; gap:.5em; border-bottom:1px solid var(--color-rule); font-size:calc(var(--h) * .5); }
+.fb-list .nm .px{ --px:1.15em; margin:0 .25em; }
 .fb-list li.lead{ color:var(--color-accent-2); }
 .fb-list .rk{ font-family:var(--font-figure); color:var(--color-muted); font-size:.8em; }
 .fb-list .nm{ display:flex; align-items:center; gap:.35em; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -479,7 +480,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const isHost = () => !!(room && room.hosts && room.hosts[uid]);
   const isTv = () => !isHost() && store.get('room-tv-' + R) === '1';
   const role = () => !room ? '' : isHost() ? 'host' : isTv() ? 'tv' : 'player';
-  const players = () => Object.entries((room && room.players) || {}).map(([id, p]) => ({id, n: p.n, o: p.o || 0, team: p.team || '', by: p.by || ''})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+  const players = () => Object.entries((room && room.players) || {}).map(([id, p]) => ({id, n: p.n, o: p.o || 0, team: p.team || '', by: p.by || '', av: p.av || ''})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
   const player = id => players().find(p => p.id === id);
   const nameOf = id => (player(id) || {}).n || '';
   // 像素形象（Ninja Adventure，CC0，game-chars/px/）；林寶是特別角色，用他自己的圖
@@ -921,7 +922,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const cols = n > 20 ? 3 : n > 8 ? 2 : 1, rows = Math.max(4, Math.ceil(n / cols));
     const top = n > 1 && list[0].s !== list[n - 1].s ? list[0].s : null;
     return (hasTeams() ? '<div class="fb-teams" style="--n:' + teams().length + '">' + rankedTeams().map(t => '<div class="fb-team tc' + t.o + (t.lead ? ' lead' : '') + '"><p class="tn">' + shape(t.o) + esc(t.n) + '</p><p class="score">' + t.s + '</p></div>').join('') + '</div>' : '<p class="fc-title">計分榜</p>')
-      + '<ol class="fb-list" style="--cols:' + cols + ';--rows:' + rows + '">' + list.map(p => { const t = team(p.team); return '<li class="' + (p.s === top ? 'lead' : '') + '"><span class="rk">' + p.rank + '</span><span class="nm">' + (t ? '<span class="tc' + t.o + '">' + shape(t.o) + '</span>' : '') + esc(p.n) + '</span><span class="sc">' + p.s + '</span></li>'; }).join('') + '</ol>';
+      + '<ol class="fb-list" style="--cols:' + cols + ';--rows:' + rows + '">' + list.map(p => { const t = team(p.team); return '<li class="' + (p.s === top ? 'lead' : '') + '"><span class="rk">' + p.rank + '</span><span class="nm">' + (t ? '<span class="tc' + t.o + '">' + shape(t.o) + '</span>' : '') + avOf(p.id) + esc(p.n) + '</span><span class="sc">' + p.s + '</span></li>'; }).join('') + '</ol>';
   }
   function giftFocus(){
     const body = $focus.querySelector('.fg-body'), g = gifts(), gs = giftShow(), names = gs.names || {};
@@ -1012,7 +1013,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     avOpen(){ avOpen = true; scrollTo(0, 0); },
     nameOpen(){ nameOpen = true; scrollTo(0, 0); },
     nameClose(){ nameOpen = false; },
-    async quitPlay(){ const w = {['hosts/' + uid + '/play']: false}, me = myPid(); if(me){ w['players/' + me + '/by'] = null; w['players/' + me + '/av'] = null; } if(await write(w)) tab = 'setup'; },
     async iam(d){
       const mine = myPid();
       const w = {['players/' + d.id + '/by']: uid};
@@ -1077,6 +1077,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   };
   const sure = {
+    async quitPlay(){ const w = {['hosts/' + uid + '/play']: false}, me = myPid(); if(me){ w['players/' + me + '/by'] = null; w['players/' + me + '/av'] = null; } if(await write(w)) tab = 'setup'; },
     async undo(){ const l = logs().slice(-1)[0]; if(l) await write({['log/' + l.id]: null}, '已復原'); },
     async release(d){ await write({['players/' + d.id + '/by']: null, ['players/' + d.id + '/av']: null}, '已放開'); },
     async dropPlayer(d){ const w = {['players/' + d.id]: null, ['gifts/' + d.id]: null}; teams().forEach(t => { if(t.cap === d.id) w['teams/' + t.id + '/cap'] = null; }); await write(w, '已刪除'); },
@@ -1130,6 +1131,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       await act.addGame({id: 'l:' + id});
     }
   };
+  // 這一局（since 之後）有沒有幫這個人／這隊加過分：加過就把按鈕換成「已加」，避免按兩次
+  const scored = (k, id, since) => { const g = cur() ? cur().g.slice(0, 40) : ''; return logs().some(l => l.k === k && l.to === id && (l.g || '') === g && l.at >= (since || 0) - 2000); };
+  const scoreBtn = (k, id, d, label, cls) => scored(k, id, scoreSince) ? '<span class="tag on">已加 ' + esc(label) + '</span>' : '<button class="btn ' + cls + '" data-act="score" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + d + '">' + esc(label) + '</button>';
+  let scoreSince = 0;
   async function addScore(k, id, d){
     const g = cur() ? cur().g : '';
     const entry = {to: id, k, d, at: Date.now()};
@@ -1480,7 +1485,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const m = moverOf(c, c.turn || 0);
           if(!c.win) h += '<p class="soft small" style="text-align:center">' + (m && player(m) && player(m).by ? '等 ' + esc(nameOf(m)) + ' 的手機下' : (m ? esc(nameOf(m)) + ' 還沒選名字，你幫忙下' : '這邊沒有人，你幫忙下')) + '</p>';
           h += '<div class="c4wrap">' + boardHtml(c, c.win ? '' : colBtns(c, true)) + '</div>';
-          if(c.win && c.win !== 'd'){ const side = sides(c)[Number(c.win)]; h += '<div class="acts"><button class="btn go" data-act="score" data-key="' + side.k + '" data-id="' + esc(side.id) + '" data-d="100">' + esc(sideName(c, Number(c.win))) + ' +100</button></div>'; }
+          if(c.win && c.win !== 'd'){ const side = sides(c)[Number(c.win)]; scoreSince = c.t; h += '<div class="acts">' + scoreBtn(side.k, side.id, 100, sideName(c, Number(c.win)) + ' +100', 'go') + '</div>'; }
           if(!c.win) h += '<div class="acts">' + askBtn('c4Stop', '這局不算', '確定不算') + '</div>';
         }
         return h;
@@ -1582,7 +1587,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(!list.length) return '<p class="soft" style="margin-top:var(--space-md)">沒有人按。</p>';
       const pts = [100, 50, 30];
       return '<ol class="stp-res">' + list.map(r => '<li class="item' + (r.p === myPid() ? ' mine' : '') + (r.rank === 1 ? ' first' : '') + '"><span class="rk">' + r.rank + '</span><span class="who"><b>' + esc(nameOf(r.p)) + '</b><span class="soft small">' + sec(r.ms) + ' 秒・差 ' + sec(r.d) + '</span></span>'
-        + (withScore && r.rank <= 3 ? '<button class="btn sm go" data-act="score" data-key="p" data-id="' + esc(r.p) + '" data-d="' + pts[r.rank - 1] + '">+' + pts[r.rank - 1] + '</button>' : '') + '</li>').join('') + '</ol>'
+        + (withScore && r.rank <= 3 ? (scoreSince = s.t, scoreBtn('p', r.p, pts[r.rank - 1], '+' + pts[r.rank - 1], 'sm go')) : '') + '</li>').join('') + '</ol>'
         + (miss.length ? '<p class="soft small" style="margin-top:var(--space-sm)">沒按：' + miss.map(p => esc(p.n)).join('、') + '</p>' : '');
     }
     APPS.stop = {
