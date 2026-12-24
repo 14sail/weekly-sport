@@ -68,7 +68,6 @@
             ".validate": "newData.isNumber()"
           },
           "used": {
-            ".write": "auth != null && !data.exists() && data.parent().exists() && newData.val() === auth.uid && data.parent().child('t').val() > now - 604800000",
             ".validate": "newData.isString()"
           },
           "$other": {
@@ -134,6 +133,10 @@
             ".write": "auth != null && root.child('rooms/' + $r + '/hosts/' + auth.uid).exists() && root.child('rooms/' + $r + '/info/open').val() === true",
             ".validate": "newData.isBoolean()"
           },
+          "theme": {
+            ".write": "auth != null && root.child('rooms/' + $r + '/hosts/' + auth.uid).exists() && root.child('rooms/' + $r + '/info/open').val() === true",
+            ".validate": "newData.isString() && newData.val().matches(/^(black|bright|amber|cyan|neon)$/)"
+          },
           "gift": {
             ".validate": "newData.isBoolean()"
           },
@@ -152,7 +155,7 @@
         },
         "hosts": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $r + '/info/open').val() === true && newData.child('token').isString() && !root.child('hostInvites/' + $r + '/' + newData.child('token').val() + '/used').exists() && newData.parent().parent().parent().parent().child('hostInvites/' + $r + '/' + newData.child('token').val() + '/used').val() === auth.uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $r + '/info/open').val() === true && newData.child('token').isString() && root.child('hostInvites/' + $r + '/' + newData.child('token').val() + '/t').val() > now - 604800000",
             ".validate": "newData.hasChildren(['token', 't'])",
             "token": {
               ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{16}$/) && (!data.exists() || data.val() === newData.val())"

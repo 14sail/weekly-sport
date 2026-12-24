@@ -209,7 +209,6 @@ button.line{ cursor:pointer; }
 .ord .btn{ min-width:44px; padding:0; }
 .gm{ margin-top:var(--space-md); padding:var(--space-md); border:var(--bar) solid var(--color-accent); border-radius:var(--radius); background:var(--color-paper-2); }
 .gm > h2{ font-size:var(--text-xl); }
-.gm .sumtxt{ margin-top:var(--space-sm); white-space:pre-line; color:var(--color-accent-2); font-weight:700; }
 .tvbtns{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-xs); }
 .tvbtns .btn{ padding-inline:4px; white-space:normal; }
 .big-host{ margin-block:var(--space-md); padding:var(--space-md); background:var(--color-paper); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); text-align:center; }
@@ -288,7 +287,6 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .gi-mode{ font-size:min(5vw,4.6vh); color:var(--color-ink-2); animation:fade 400ms ease-out .6s both; }
 .gi-lines{ margin-block:auto; display:flex; flex-direction:column; gap:1.6vh; font-size:min(7vw,6vh); line-height:1.3; }
 .gi-lines li{ animation:line 520ms cubic-bezier(.2,1.3,.4,1) calc(1.4s + var(--i) * 2s) both; }
-.gi-sum{ padding:.3em .8em; background:var(--color-accent-2); color:var(--color-accent-ink); border-radius:var(--radius); font-size:min(5vw,4.6vh); line-height:1.35; white-space:pre-line; animation:line 500ms ease-out var(--end) both; }
 @keyframes pop{ from{ opacity:0; transform:scale(3) rotate(-10deg); } 60%{ opacity:1; } to{ opacity:1; transform:none; } }
 @keyframes fade{ from{ opacity:0; } }
 @keyframes line{ from{ opacity:0; transform:translateY(40%) scale(.9); } }
@@ -362,6 +360,19 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 .fg-list .owner{ display:block; margin-top:.2em; color:var(--color-accent-2); font-size:.8em; animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
 
 /* 觀賽（電視）：整頁只剩投影，沒有按鈕 */
+/* 電視配色：主持人在遊戲分頁挑，只套在電視畫面（主持人「在我手機看」也套，方便對照）；黑帳篷用純黑底，沒光的地方就是布 */
+[data-theme]{ --color-paper:oklch(0% 0 0); --color-paper-2:oklch(13% 0 0); --color-paper-3:oklch(19% 0 0); --color-rule:oklch(34% 0 0); --color-shade:oklch(0% 0 0); --color-accent-ink:oklch(0% 0 0); }
+[data-theme=bright]{ --color-ink:oklch(100% 0 0); --color-ink-2:oklch(96% 0 0); --color-muted:oklch(84% 0 0); --color-accent:oklch(76% 0.19 50); --color-accent-2:oklch(96% 0.2 105); --color-crt-r:oklch(72% 0.23 25); --color-crt-b:oklch(80% 0.14 235); --color-crt-g:oklch(88% 0.24 145); --color-crt-c:oklch(91% 0.14 200); }
+[data-theme=amber]{ --color-ink:oklch(93% 0.11 88); --color-ink-2:oklch(88% 0.12 84); --color-muted:oklch(80% 0.12 78); --color-rule:oklch(36% 0.06 80); --color-accent:oklch(78% 0.18 55); --color-accent-2:oklch(97% 0.19 102); --color-crt-r:oklch(72% 0.22 30); --color-crt-b:oklch(80% 0.13 230); --color-crt-g:oklch(87% 0.22 140); --color-crt-c:oklch(90% 0.12 195); }
+[data-theme=cyan]{ --color-ink:oklch(95% 0.05 210); --color-ink-2:oklch(89% 0.07 210); --color-muted:oklch(81% 0.08 210); --color-rule:oklch(36% 0.06 215); --color-accent:oklch(76% 0.18 340); --color-accent-2:oklch(91% 0.15 195); --color-crt-r:oklch(73% 0.21 18); --color-crt-b:oklch(78% 0.15 260); --color-crt-g:oklch(88% 0.22 145); --color-crt-c:oklch(91% 0.13 195); }
+[data-theme=neon]{ --color-ink:oklch(100% 0 0); --color-ink-2:oklch(95% 0 0); --color-muted:oklch(84% 0.02 320); --color-accent:oklch(72% 0.29 345); --color-accent-2:oklch(89% 0.27 140); --color-crt-r:oklch(70% 0.27 15); --color-crt-b:oklch(74% 0.2 275); --color-crt-g:oklch(90% 0.16 200); --color-crt-c:oklch(90% 0.16 200); }
+.themes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-xs); }
+.th{ display:flex; flex-direction:column; align-items:stretch; gap:4px; min-height:44px; padding:6px; background:var(--color-paper-2); border:var(--bar) solid var(--color-rule); border-radius:var(--radius); cursor:pointer; font-weight:700; font-size:var(--text-sm); }
+.th[aria-pressed=true]{ border-color:var(--color-accent-2); }
+.th-sw{ display:flex; align-items:center; justify-content:space-between; gap:4px; padding:6px 8px; background:var(--color-paper); border-radius:2px; }
+.th-sw b{ font-family:var(--font-head); font-weight:900; font-size:var(--text-lg); color:var(--color-ink); line-height:1; }
+.th-sw b + b{ color:var(--color-accent-2); }
+.th-sw i{ display:flex; gap:3px; } .th-sw i s{ width:8px; height:16px; border-radius:1px; background:var(--tc); }
 body.tv{ cursor:none; }
 body.tv .mast,body.tv .tabs,body.tv main{ display:none; }
 body.tv .focus{ cursor:none; }
@@ -485,6 +496,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const P = new URLSearchParams(location.search);
   let R = (P.get('r') || store.get('room-last') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const K = P.get('k') || '', H = P.get('h') || '';
+  let hostYes = false;
   let uid = '', phase = 'boot', room = null, key = '', lib = {}, online = true, everOnline = false, offset = 0;
   let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, nameOpen = false, libOpen = null, newGame = false, preview = false;
   let leftFocus = store.get('room-left') || '';
@@ -537,6 +549,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const plays = () => (room && room.play) || {};
 
   // ================= 遊戲定義 =================
+  const THEMES = [['', '原本'], ['black', '純黑'], ['bright', '亮白'], ['amber', '暖黃'], ['cyan', '冰青'], ['neon', '霓虹']];
   const MODES = {solo: '個人各自玩', duel: '人對人', team: '隊對隊', all: '全隊一起'};
   // 三種遊戲：手機遊戲（phone: true，玩家用手機操作）、實體遊戲・附畫面（aid：主持人用的輔助畫面）、實體遊戲（遊戲庫，只有說明）
   const KIND = {phone: '手機', aid: '附畫面', phys: '實體'};
@@ -545,9 +558,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const APPS = {};
   function itemOf(k){
     if(!k) return null;
-    if(k.startsWith('a:')){ const a = APPS[k.slice(2)]; return a ? {key: k, app: k.slice(2), name: a.name, lines: a.lines, sum: a.sum || '', sizes: '', modes: a.modes} : null; }
+    if(k.startsWith('a:')){ const a = APPS[k.slice(2)]; return a ? {key: k, app: k.slice(2), name: a.name, lines: a.lines, sizes: '', modes: a.modes} : null; }
     const g = lib[k.slice(2)];
-    return g ? {key: k, app: '', name: g.name, lines: (g.lines || '').split('\n').filter(Boolean), sum: g.sum || '', sizes: g.sizes || '', modes: String(g.modes || 'all').split(',').filter(m => MODES[m])} : null;
+    return g ? {key: k, app: '', name: g.name, lines: (g.lines || '').split('\n').filter(Boolean), sizes: g.sizes || '', modes: String(g.modes || 'all').split(',').filter(m => MODES[m])} : null;
   }
   const lineup = () => Object.entries((room && room.lineup) || {}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v).filter(itemOf);
   const curItem = () => { const c = cur(); return c ? itemOf(c.g) : null; };
@@ -580,9 +593,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let ok = await canRead();
     if(H){
       const amHost = ok && (await get(ref(db, base() + '/hosts/' + uid)).catch(() => null) || {exists: () => false}).exists();
+      if(!amHost && !hostYes){ phase = 'hostask'; return render(); }   // 主持人連結大家共用：先問一句
       if(!amHost){
-        try{ await update(ref(db), {[base() + '/hosts/' + uid]: {token: H, t: serverTimestamp(), play: false}, ['hostInvites/' + R + '/' + H + '/used']: uid}); ok = true; toast('你是主持人了'); }
-        catch(e){ console.error('host claim', e); if(!ok){ phase = 'badinvite'; return render(); } toast('這個主持人連結用過了'); }
+        try{ await set(ref(db, base() + '/hosts/' + uid), {token: H, t: serverTimestamp(), play: false}); ok = true; toast('你是主持人了'); }
+        catch(e){ console.error('host claim', e); if(!ok){ phase = 'badinvite'; return render(); } }
       }
       P.delete('h'); history.replaceState(null, '', location.pathname + (P.toString() ? '?' + P : ''));   // 邀請碼不留在網址上
     }
@@ -656,7 +670,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(phase === 'noroom') return msg('還沒進房間', '請掃主持人給的 QR，或點群組裡的連結。');
     if(phase === 'nokey') return msg('進不了這個房間', '請掃主持人給的 QR，或點群組裡的連結。');
     if(phase === 'badkey') return msg('這個 QR 用不了', '可能已經換過，或這場已經結束了。跟主持人要新的。');
-    if(phase === 'badinvite') return msg('主持人連結失效了', '一個連結只能一台手機用，或已經超過 7 天。請管理者再發一個。');
+    if(phase === 'badinvite') return msg('主持人連結失效了', '可能已經作廢，或超過 7 天。請管理者再發一個。');
+    if(phase === 'hostask') return '<h2>你是主持人嗎？</h2><div class="acts"><button class="btn go" data-act="hostYes">我是主持人</button><button class="btn" data-act="hostNo">不是</button></div>';
+    if(phase === 'hostno') return msg('請用玩家的 QR 進來', '這個是主持人用的連結。跟主持人要玩家的 QR 或連結。');
     if(phase === 'lost') return msg('看不到這個房間了', isHost() ? '' : '可能主持人資格被收回，或房間被刪除了。', true);
     if(!room) return '<p class="soft">載入中</p>';
     const r = role();
@@ -751,8 +767,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const app = curApp();
     return '<h2 style="font-size:var(--text-xl)">' + esc(it.name) + '</h2><p class="soft small" style="margin-top:4px">' + MODES[curMode()] + (it.sizes ? '・' + esc(it.sizes) : '') + '</p>'
       + (app && app.phone ? app.phone() : '')
-      + (it.lines.length ? '<ol style="margin-top:var(--space-md)">' + it.lines.map(l => '<li class="item">' + esc(l) + '</li>').join('') + '</ol>' : '')
-      + (it.sum ? '<p class="mine-gift quote" style="font-size:var(--text-lg)">' + esc(it.sum) + '</p>' : '');
+      + (it.lines.length ? '<ol style="margin-top:var(--space-md)">' + it.lines.map(l => '<li class="item">' + esc(l) + '</li>').join('') + '</ol>' : '');
   }
 
   // ---------- 主持人的遊戲分頁 ----------
@@ -767,6 +782,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     h += '<div class="tvbtns">' + pages.map(([p, t]) => '<button class="btn" data-act="fcGo" data-id="' + p + '" aria-pressed="' + (!!f && f.p === p) + '">' + t + '</button>').join('') + '</div>';
     if(info().tv) h += '<label class="check" style="margin-top:var(--space-sm)"><input type="checkbox" data-act-change="pull"' + (f && f.pull ? ' checked' : '') + (f ? '' : ' disabled') + '>玩家手機也跟著看</label>';
     if(f) h += '<div class="acts"><button class="btn" data-act="watch">在我手機看</button><button class="btn warn" data-act="fcEnd">停止投影</button></div>';
+    if(info().tv){   // 電視配色：只換電視畫面，玩家手機不變
+      const th = info().theme || '';
+      h += '<p class="sub">電視配色</p><div class="themes">' + THEMES.map(([id, n]) => '<button class="th" data-act="setTheme" data-id="' + id + '" aria-pressed="' + (th === id) + '"><span class="th-sw"' + (id ? ' data-theme="' + id + '"' : '') + '><b>字</b><b>分</b><i>' + [0, 1, 2, 3].map(o => '<s class="tc' + o + '"></s>').join('') + '</i></span>' + n + '</button>').join('') + '</div>';
+    }
     if(f && f.p === 'text') h += '<label class="fld" style="margin-top:var(--space-md)"><span>白板的字</span><textarea id="f-board" data-draft="board" maxlength="300" placeholder="打的字大家馬上看到"></textarea></label>';
     h += '</section>';
 
@@ -775,7 +794,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       h += '<section class="gm"><div class="head" style="margin-bottom:var(--space-sm)"><h2>' + esc(it.name) + '</h2>' + askBtn('endGame', '結束', '確定結束', '', 'sm') + '</div>';
       if(it.modes.length > 1) h += '<div class="seg">' + it.modes.map(m => '<button class="btn sm" data-act="setMode" data-id="' + m + '" aria-pressed="' + (m === mode) + '">' + MODES[m] + '</button>').join('') + '</div>';
       else h += '<p class="soft small">' + MODES[mode] + '</p>';
-      if(it.sum) h += '<p class="sumtxt">' + esc(it.sum) + '</p>';
       h += app ? app.host(mode) : '';
       h += '<p class="sub">計分</p>' + quickScore(mode);
       h += '</section>';
@@ -800,7 +818,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const row = ([k, n, d]) => '<li class="item"><span class="who"><b>' + esc(n) + '</b><span class="soft small">' + esc(d) + '</span></span>' + (have.has(k) ? '<span class="tag">已加入</span>' : '<button class="btn sm" data-act="addGame" data-id="' + esc(k) + '">' + ICON.plus + '加入</button>') + '</li>';
     const groups = [['手機遊戲', shown(app(true))], ['實體遊戲・附畫面', shown(app(false))], ['實體遊戲', shown(phys)]].filter(([, l]) => l.length);
     let h = '<div class="card">' + (groups.length ? groups.map(([t, l]) => '<p class="sub">' + t + '</p><ul>' + l.map(row).join('') + '</ul>').join('') : '<p class="soft small">遊戲庫是空的。</p>');
-    h += newGame ? '<form data-form="newGame" style="margin-top:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-ng" data-draft="ngName" maxlength="20" autocomplete="off"></label><label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea data-draft="ngLines" maxlength="500"></textarea></label><label class="fld"><span>計分標準 <span class="soft small">可空著</span></span><input data-draft="ngSum" maxlength="200" autocomplete="off"></label>'
+    h += newGame ? '<form data-form="newGame" style="margin-top:var(--space-md)"><label class="fld"><span>名稱</span><input id="f-ng" data-draft="ngName" maxlength="20" autocomplete="off"></label><label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea data-draft="ngLines" maxlength="500"></textarea></label>'
       + '<p class="sub">對陣方式</p><div class="grid2">' + Object.entries(MODES).map(([m, t]) => '<label class="check"><input type="checkbox" data-ngmode="' + m + '"' + ((drafts.ngModes || 'all').split(',').includes(m) ? ' checked' : '') + '>' + t + '</label>').join('') + '</div>'
       + '<div class="acts"><button class="btn go">新增並加入</button><button type="button" class="btn" data-act="newGame" data-d="0">取消</button></div></form>'
       : '<div class="acts"><button class="btn" data-act="newGame" data-d="1">' + ICON.plus + '新增實體遊戲</button></div>';
@@ -888,19 +906,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '';
   }
   function focusKey(f){ const c = cur(); return f.p + ':' + f.t + ((f.p === 'intro' || f.p === 'game') && c ? ':' + c.g + ':' + c.t + ':' + curMode() : ''); }
+  // 電視整頁換色；主持人只換投影預覽那一層；玩家一律不換
+  function applyTheme(){
+    const th = room ? info().theme || '' : '', r = role();
+    const put = (el, on) => { if(on && th) el.dataset.theme = th; else delete el.dataset.theme; };
+    put(document.documentElement, r === 'tv'); put($focus, r === 'tv' || r === 'host'); put($pop, r === 'tv' || r === 'host');
+  }
   function renderFocus(){
+    applyTheme();
     const m = focusMode();
     if(!m){ if(!$focus.hidden){ $focus.hidden = true; $focus.innerHTML = ''; fcShown = ''; fcUpd = null; } return; }
-    const f = m === 'idle' ? {p: 'qr', t: 0} : fc();
+    let f = m === 'idle' ? {p: 'qr', t: 0} : fc();
+    if(peek && f.p !== 'board' && f.p !== 'draw') f = {p: 'board', t: 'peek'};   // 分隊動畫不打斷
     const k = focusKey(f) + (role() === 'tv' ? '' : ':x');
     if(k !== fcShown){
+      const back = fcShown.startsWith('board:peek');   // 從計分榜跳回來，不要再放一次開場音效
       fcShown = k; fcUpd = null; timers.forEach(clearTimeout); timers = [];
       const built = buildFocus(f);
       $focus.innerHTML = BARS + built.html + BARS + (role() === 'tv' ? '' : '<button class="btn fc-close" data-fc="close" aria-label="離開">' + ICON.x + '</button>');
       fcUpd = built.update || null;
       $focus.hidden = false;
       if(role() !== 'tv') $focus.focus({preventScroll: true});
-      if(built.sound) built.sound();
+      if(built.sound && !back) built.sound();
     }
     if(fcUpd) fcUpd();
   }
@@ -928,12 +955,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(f.p === 'intro'){
       const end = 1.4 + it.lines.length * 2 + .4;
       return {html: '<div class="fc-page gi" style="--end:' + end + 's"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2><p class="gi-mode">' + MODES[curMode()] + (it.sizes ? '・' + esc(it.sizes) : '') + '</p>'
-        + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol>' + (it.sum ? '<p class="gi-sum">' + esc(it.sum) + '</p>' : '') + '</div>',
-        sound(){ Sfx.play('whoosh'); it.lines.forEach((_, i) => later(1400 + i * 2000, () => Sfx.play('tap', .7))); if(it.sum) later(end * 1000, () => Sfx.play('ding', .8)); }};
+        + '<ol class="gi-lines">' + it.lines.map((t, i) => '<li style="--i:' + i + '">' + esc(t) + '</li>').join('') + '</ol></div>',
+        sound(){ Sfx.play('whoosh'); it.lines.forEach((_, i) => later(1400 + i * 2000, () => Sfx.play('tap', .7))); }};
     }
     const app = curApp();
     if(app) return {html: app.tv(), update: () => app.update(), sound: app.sound};
-    return {html: '<div class="fc-page"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2>' + (it.sum ? '<p class="gi-sum" style="animation:none">' + esc(it.sum) + '</p>' : '') + '<div class="fc-mini" style="width:100%"></div></div>',
+    return {html: '<div class="fc-page"><h2 class="gi-name" style="--fit:' + fit(it.name) + '">' + esc(it.name) + '</h2><div class="fc-mini" style="width:100%"></div></div>',
       update(){ const el = $focus.querySelector('.fc-mini'); if(el) el.innerHTML = hasTeams() ? '<div class="fb-teams" style="--n:' + teams().length + '">' + rankedTeams().map(t => '<div class="fb-team tc' + t.o + (t.lead ? ' lead' : '') + '"><p class="tn">' + shape(t.o) + esc(t.n) + '</p><p class="score">' + t.s + '</p></div>').join('') + '</div>' : ''; }};
   }
   function boardFocusHtml(){
@@ -1006,9 +1033,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   addEventListener('resize', () => { if(fcUpd) fcUpd(); });
 
   // ================= 加分跳出來 =================
-  let seenLogs = null, popTimer;
+  let seenLogs = null, popTimer, lastLead = '', peek = false, peekTimers = [];
+  // 現在的第一名（有分隊看隊伍，沒分隊看個人）；同分就當沒有第一名
+  function leaderKey(){
+    const l = hasTeams() ? rankedTeams().map(t => ({id: 't:' + t.id, s: t.s})) : ranked().map(p => ({id: 'p:' + p.id, s: p.s}));
+    if(l.length < 2) return '';
+    const top = Math.max(...l.map(x => x.s)), w = l.filter(x => x.s === top);
+    return w.length === 1 ? w[0].id : '';
+  }
+  function peekBoard(){
+    peekTimers.forEach(clearTimeout);
+    peekTimers = [setTimeout(() => { peek = true; renderFocus(); }, 1800), setTimeout(() => { peek = false; renderFocus(); }, 6300)];   // 先讓加分貼紙跳完，再看 4.5 秒計分榜
+  }
   function trackLogs(){
-    const ids = logs().map(l => l.id);
+    const ids = logs().map(l => l.id), lead = leaderKey(), was = lastLead;
+    lastLead = lead;
     if(seenLogs === null){ seenLogs = new Set(ids); return; }
     const fresh = logs().filter(l => !seenLogs.has(l.id));
     ids.forEach(id => seenLogs.add(id));
@@ -1019,6 +1058,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const show = role() === 'tv' || (role() === 'player' && (tab === 'score' || !$focus.hidden)) || (role() === 'host' && preview);
     Sfx.play(l.d < 0 ? 'fail' : l.d >= 100 ? 'cheer' : 'ding');
     if(!show) return;
+    if(lead && lead !== was && !$focus.hidden) peekBoard();
     const d = signed(l.d);
     $pop.innerHTML = '<div class="pop' + (l.d < 0 ? ' minus' : t ? ' team tc' + t.o : '') + '"><div class="pop-name" style="--len:' + fit(name) + '">' + (t ? '' : '') + esc(name) + '</div><div class="pop-d" style="--dlen:' + d.length + '">' + d.replace('−', '-') + '</div></div>';
     clearTimeout(popTimer); popTimer = setTimeout(() => { $pop.innerHTML = ''; }, 2200);
@@ -1027,6 +1067,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 操作 =================
   const act = {
     reload(){ location.reload(); },
+    hostYes(){ hostYes = true; phase = 'boot'; enter(); },
+    hostNo(){ phase = 'hostno'; P.delete('h'); history.replaceState(null, '', location.pathname + (P.toString() ? '?' + P : '')); },
     async setAv(d){ const me = myPid(); if(!me) return; await write({['players/' + me + '/av']: d.id}); },
     avDone(){ avOpen = false; avSkip = true; },
     avOpen(){ avOpen = true; scrollTo(0, 0); },
@@ -1054,8 +1096,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       await write({focus: {p: d.id, t: Date.now(), x, pull}});
     },
     watch(){ preview = true; renderFocus(); return false; },
+    async setTheme(d){ await write({'info/theme': d.id || null}); },
     async fcEnd(){ preview = false; await write({focus: null}); },
-    newGame(d){ newGame = d.d === '1'; if(newGame){ drafts.ngName = ''; drafts.ngLines = ''; drafts.ngSum = ''; drafts.ngModes = 'all'; setTimeout(() => { const el = $('f-ng'); if(el) el.focus(); }); } },
+    newGame(d){ newGame = d.d === '1'; if(newGame){ drafts.ngName = ''; drafts.ngLines = ''; drafts.ngModes = 'all'; setTimeout(() => { const el = $('f-ng'); if(el) el.focus(); }); } },
     async addGame(d){ const l = lineup(); if(l.includes(d.id)) return; if(libOpen === null) libOpen = true;   // 正在挑遊戲，加了第一個也不要突然收起來
     await write({lineup: Object.fromEntries(l.concat(d.id).map((k, i) => [i, k]))}); },
     async moveGame(d){ const l = lineup(), i = Number(d.id), j = i + Number(d.d); if(j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; await write({lineup: Object.fromEntries(l.map((k, n) => [n, k]))}); },
@@ -1142,7 +1185,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(!modes){ toast('至少選一種對陣方式'); return false; }
       const g = {name, kind: 'phys', modes, room: R}, lines = (drafts.ngLines || '').split('\n').map(s => s.trim()).filter(Boolean).join('\n');
       if(lines) g.lines = lines;
-      if((drafts.ngSum || '').trim()) g.sum = drafts.ngSum.trim();
       const id = 'g' + Date.now().toString(36) + rand(4, 'abcdefghijkmnpqrstuvwxyz23456789');
       const ok = await save(() => set(ref(db, 'library/' + id), g));
       if(!ok) return false;
@@ -1151,10 +1193,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       await act.addGame({id: 'l:' + id});
     }
   };
-  // 這一局（since 之後）有沒有幫這個人／這隊加過分：加過就把按鈕換成「已加」，避免按兩次
-  const scored = (k, id, since) => { const g = cur() ? cur().g.slice(0, 40) : ''; return logs().some(l => l.k === k && l.to === id && (l.g || '') === g && l.at >= (since || 0) - 2000); };
-  const scoreBtn = (k, id, d, label, cls) => scored(k, id, scoreSince) ? '<span class="tag on">已加 ' + esc(label) + '</span>' : '<button class="btn ' + cls + '" data-act="score" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + d + '">' + esc(label) + '</button>';
-  let scoreSince = 0;
   async function addScore(k, id, d){
     const g = cur() ? cur().g : '';
     const entry = {to: id, k, d, at: Date.now()};
@@ -1258,7 +1296,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const g = v => Number.isInteger(v) ? v : null;
     let shown = '';
     APPS.rice = {
-      name: '米有那麼簡單', aid: '秤重、揭曉', modes: ['team'], lines: ['幫對手出題：指定幾克', '在客廳拿任何東西都可以', '憑手感，湊到剛剛好', '上秤！看哪一隊最接近'], sum: '最接近的隊伍每人 +100',
+      name: '米有那麼簡單', aid: '秤重、揭曉', modes: ['team'], lines: ['幫對手出題：指定幾克', '在客廳拿任何東西都可以', '憑手感，湊到剛剛好', '上秤！看哪一隊最接近'],
       host(){
         const r = st(), ts = teams();
         if(ts.length < 2) return '<p class="banner info" style="margin-top:var(--space-md)">要先分隊（設定 → 隊伍）。</p>';
@@ -1309,7 +1347,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const items = () => (st().items || 'f g h j k').split(/[\s,，、]+/).filter(Boolean).slice(0, 12);
     let spun = null, who = null, spunAt = 0;
     APPS.bottle = {
-      name: '瓶步青雲', aid: '拉霸抽', modes: ['solo'], lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'], sum: '',
+      name: '瓶步青雲', aid: '拉霸抽', modes: ['solo'], lines: ['抽出你要推的東西', '在大長桌上用力一推', '停在哪一格，就拿那一格的分數', '也可能扣分，小心發力！'],
       host(){
         const b = st();
         if(drafts.items === undefined) drafts.items = items().join(' ');
@@ -1379,7 +1417,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const winText = (m, r) => { const vals = order().map(t => res(m)[r + '_' + t]), top = Math.max(...vals), w = order().filter((t, i) => vals[i] === top); return w.length > 1 ? '平手！' : esc(teamName(w[0])) + ' 贏！'; };
     let view = '', last = null;
     APPS.mime = {
-      name: '手忙腳亂', aid: '出題、計時', modes: ['team'], lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '答對多的隊伍贏這一回合'], sum: '每回合贏的隊伍每人 +100',
+      name: '手忙腳亂', aid: '出題、計時', modes: ['team'], lines: ['一個人比，隊友猜', '不能出聲，但可以比數字', '時間內，猜對越多越好', '答對多的隊伍贏這一回合'],
       host(){
         if(teams().length < 2) return '<p class="banner info" style="margin-top:var(--space-md)">要先分隊（設定 → 隊伍）。</p>';
         const m = st(), s = state(m), r = rnd(m), t = tm(m), busyNow = s === 'cd' || s === 'run';
@@ -1488,7 +1526,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const colBtns = (c, can) => '<div class="c4cols">' + Array.from({length: W}, (_, i) => '<button class="btn" data-act="c4Drop" data-d="' + i + '" aria-label="第 ' + (i + 1) + ' 行"' + (can && (c.b || '')[i] === '0' ? '' : ' disabled') + '>' + ICON.down + '</button>').join('') + '</div>';
     let lastSeen = null;
     APPS.c4 = {
-      name: '四子棋', phone: true, modes: ['duel', 'team'], lines: ['輪流把棋子丟進一行', '棋子會掉到最下面', '橫、直、斜連成四顆就贏', '輪到誰，誰的手機才能下'], sum: '贏的那一方 +100',
+      name: '四子棋', phone: true, modes: ['duel', 'team'], lines: ['輪流把棋子丟進一行', '棋子會掉到最下面', '橫、直、斜連成四顆就贏', '輪到誰，誰的手機才能下'],
       host(mode){
         const c = st(), s0 = drafts.c4a, s1 = drafts.c4b, isTeam = mode === 'team';
         let h = '';
@@ -1505,7 +1543,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const m = moverOf(c, c.turn || 0);
           if(!c.win) h += '<p class="soft small" style="text-align:center">' + (m && player(m) && player(m).by ? '等 ' + esc(nameOf(m)) + ' 的手機下' : (m ? esc(nameOf(m)) + ' 還沒選名字，你幫忙下' : '這邊沒有人，你幫忙下')) + '</p>';
           h += '<div class="c4wrap">' + boardHtml(c, c.win ? '' : colBtns(c, true)) + '</div>';
-          if(c.win && c.win !== 'd'){ const side = sides(c)[Number(c.win)]; scoreSince = c.t; h += '<div class="acts">' + scoreBtn(side.k, side.id, 100, sideName(c, Number(c.win)) + ' +100', 'go') + '</div>'; }
           if(!c.win) h += '<div class="acts">' + askBtn('c4Stop', '這局不算', '確定不算') + '</div>';
         }
         return h;
@@ -1602,23 +1639,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return {list, miss};
     }
     const myHit = s => Object.values(s.hit || {}).find(h => h.p === myPid());
-    function resultHtml(s, withScore){
+    function resultHtml(s){
       const {list, miss} = results(s);
       if(!list.length) return '<p class="soft" style="margin-top:var(--space-md)">沒有人按。</p>';
-      const pts = [100, 50, 30];
-      return '<ol class="stp-res">' + list.map(r => '<li class="item' + (r.p === myPid() ? ' mine' : '') + (r.rank === 1 ? ' first' : '') + '"><span class="rk">' + r.rank + '</span><span class="who"><b>' + esc(nameOf(r.p)) + '</b><span class="soft small">' + sec(r.ms) + ' 秒・差 ' + sec(r.d) + '</span></span>'
-        + (withScore && r.rank <= 3 ? (scoreSince = s.t, scoreBtn('p', r.p, pts[r.rank - 1], '+' + pts[r.rank - 1], 'sm go')) : '') + '</li>').join('') + '</ol>'
+      return '<ol class="stp-res">' + list.map(r => '<li class="item' + (r.p === myPid() ? ' mine' : '') + (r.rank === 1 ? ' first' : '') + '"><span class="rk">' + r.rank + '</span><span class="who"><b>' + esc(nameOf(r.p)) + '</b><span class="soft small">' + sec(r.ms) + ' 秒・差 ' + sec(r.d) + '</span></span></li>').join('') + '</ol>'
         + (miss.length ? '<p class="soft small" style="margin-top:var(--space-sm)">沒按：' + miss.map(p => esc(p.n)).join('、') + '</p>' : '');
     }
     APPS.stop = {
-      name: '按停！', phone: true, modes: ['solo'], lines: ['系統隨機出一個秒數', '數字從 0 開始往上跳', '覺得到了就按「停！」', '最接近的人贏'], sum: '第一 +100、第二 +50、第三 +30',
+      name: '按停！', phone: true, modes: ['solo'], lines: ['系統隨機出一個秒數', '數字從 0 開始往上跳', '覺得到了就按「停！」', '最接近的人贏'],
       host(){
         const s = st(), p = stage(s);
         let h = '';
         if(p === 'idle' || p === 'open'){
           const tg = drafts.stpTg && inRange(drafts.stpTg) ? drafts.stpTg : newTarget(); drafts.stpTg = tg;
           const vis = drafts.stpVis || s.vis || '3';
-          if(p === 'open') h += '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>' + resultHtml(s, true);
+          if(p === 'open') h += '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>' + resultHtml(s);
           h += '<p class="sub">' + (p === 'open' ? '下一局' : '這一局') + '</p><p class="stp-tg" style="margin-top:0">目標 <b class="stp-next">' + sec(tg) + '</b> 秒</p><div class="acts" style="justify-content:center;margin-top:var(--space-xs)"><button class="btn sm" data-act="stpReroll">換一個秒數</button></div>';
           const num = (k, label) => '<label class="fld"><span class="small">' + label + '</span><input data-draft="' + k + '" data-app="stop" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="' + label + '"></label>';
           h += '<p class="sub">秒數範圍</p><div class="grid2">' + num('stpLo', '最少（秒）') + num('stpHi', '最多（秒）') + '</div>';
@@ -1637,7 +1672,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const s = st(), p = stage(s), mine = myHit(s);
         if(p === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">等主持人開始。</p>';
         let h = '<p class="stp-tg">目標 <b>' + sec(s.tg) + '</b> 秒</p>';
-        if(p === 'open') return h + resultHtml(s, false);
+        if(p === 'open') return h + resultHtml(s);
         if(mine) return h + '<p class="stp-n">' + sec(mine.ms) + '</p><p class="turn" style="margin-top:0">按了！等揭曉</p>';
         h += '<p class="stp-n stp-live">' + bigNum(s) + '</p>';
         if(p === 'late') return h + '<p class="turn" style="margin-top:0">時間過了</p>';
@@ -1651,7 +1686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         page.querySelector('.stp-n').textContent = p === 'open' ? '' : p === 'idle' ? '' : num;
         page.querySelector('.stp-sub').textContent = p === 'idle' ? '等主持人開始' : p === 'open' ? '' : p === 'late' ? '時間到' : p === 'cd' ? '準備' : n + ' / ' + joinedCount() + ' 人按了';
         const k = p === 'open' ? 'open' + JSON.stringify(s.hit || {}) : '';
-        const box = page.querySelector('.stp-box'); if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = p === 'open' ? resultHtml(s, false) : ''; }
+        const box = page.querySelector('.stp-box'); if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = p === 'open' ? resultHtml(s) : ''; }
         // 聲音：倒數每秒一聲、開始鈴聲、看得到數字時每秒一聲、有人按、揭曉
         const sk = p + '|' + num + '|' + n;
         if(seen && sk !== seen){

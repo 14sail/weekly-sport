@@ -311,7 +311,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function roomView(code){
     const r = rooms[code], info = r.info || {}, c = roomCounts(r), now = Date.now();
-    const inv = Object.entries(invites[code] || {}).filter(([, v]) => !v.used && v.t > now - INVITE_DAYS * 864e5).sort((a, b) => b[1].t - a[1].t);
+    const inv = Object.entries(invites[code] || {}).filter(([, v]) => v.t > now - INVITE_DAYS * 864e5).sort((a, b) => b[1].t - a[1].t);
     const hosts = Object.entries(r.hosts || {}).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
     const nameBy = uid => { const p = Object.values(r.players || {}).find(p => p.by === uid); return p ? p.n : ''; };
     let h = '<button class="link back" data-act="pick" data-id="">' + ICON.back + '房間列表</button>';
@@ -324,9 +324,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else h += '<p class="soft">讀不到入場碼。</p><div class="acts"><button class="btn" data-act="rekey">補一組入場碼</button></div>';
     h += '</section>';
 
-    h += '<section><div class="head"><h2>主持人</h2>' + (info.open ? '<button class="btn sm" data-act="invite">' + ICON.plus + '發主持人連結</button>' : '') + '</div>';
-    h += '<p class="soft small" style="margin-bottom:var(--space-sm)">一個連結給一台手機，用過就失效，' + INVITE_DAYS + ' 天內有效。</p>';
-    h += inv.map(([tok, v]) => '<div class="card"><p class="small" style="margin-bottom:var(--space-sm)"><b>還沒用的連結</b><span class="soft">・' + when(v.t) + ' 發出</span></p>' + qrBlock(hostLink(code, tok)) + '<div class="acts">' + askBtn('dropInvite', '作廢', '確定作廢', tok) + '</div></div>').join('');
+    h += '<section><div class="head"><h2>主持人</h2>' + (info.open && !inv.length ? '<button class="btn sm" data-act="invite">' + ICON.plus + '發主持人連結</button>' : '') + '</div>';
+    h += '<p class="soft small" style="margin-bottom:var(--space-sm)">同一個連結大家共用，' + INVITE_DAYS + ' 天內有效。要踢人：先作廢連結，再收回。</p>';
+    h += inv.map(([tok, v]) => '<div class="card"><p class="small" style="margin-bottom:var(--space-sm)"><b>主持人連結</b><span class="soft">・' + when(v.t) + ' 發出</span></p>' + qrBlock(hostLink(code, tok)) + '<div class="acts">' + askBtn('dropInvite', '作廢', '確定作廢', tok) + '</div></div>').join('');
     h += hosts.length ? '<ul style="margin-top:var(--space-md)">' + hosts.map(([uid, v], i) => '<li class="item"><span class="who"><b>主持人 ' + (i + 1) + (nameBy(uid) ? '・' + esc(nameBy(uid)) : '') + '</b><span class="soft small">' + when(v.t) + ' 加入' + (v.play ? '・也下場玩' : '') + '</span></span>' + askBtn('revoke', '收回', '確定收回', uid) + '</li>').join('') + '</ul>'
       : (inv.length ? '' : '<p class="soft">還沒有主持人。</p>');
     h += '</section>';
@@ -353,8 +353,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const AIDS = [['米有那麼簡單', '隊對隊・畫面：秤重、揭曉', 'rice'], ['瓶步青雲', '個人・畫面：拉霸抽', 'bottle'], ['手忙腳亂', '隊對隊・畫面：出題、計時', 'mime']];   // 第三格是 room.html 的 APPS 代號
   const PHONES = [['四子棋', '人對人／隊對隊・手機輪流下', 'c4'], ['按停！', '個人・猜秒數，按停最接近的贏', 'stop']];
   const SAMPLES = [
-    {name: 'OOXX', kind: 'phys', modes: 'team', lines: '兩隊各拿三個圈或叉\n擊掌之後，換下一個人出動\n放上去，或移動自己隊的\n先連成一條線的隊伍獲勝！', sum: '連線的隊伍每人 +100\n連線的那一位再 +50'},
-    {name: '球球你不要過來', kind: 'phys', modes: 'all', lines: '每隊派出 2 到 3 人\n圍著圈圈坐在椅子上\n把球踢進別人的椅子底下！\n被進洞的人要扣分', sum: '被進洞的人 −10\n其他人每人 +50', sizes: '每隊 2–3 人'}
+    {name: 'OOXX', kind: 'phys', modes: 'team', lines: '兩隊各拿三個圈或叉\n擊掌之後，換下一個人出動\n放上去，或移動自己隊的\n先連成一條線的隊伍獲勝！'},
+    {name: '球球你不要過來', kind: 'phys', modes: 'all', lines: '每隊派出 2 到 3 人\n圍著圈圈坐在椅子上\n把球踢進別人的椅子底下！\n被進洞的人要扣分', sizes: '每隊 2–3 人'},
+    {name: '我畫我猜', kind: 'phys', modes: 'solo', lines: '主持人念出題目\n大家照著題目畫\n畫完，主持人開始問問題\n搶答！答對的人加分\n其他人喝一杯'}
   ];
   const modeText = s => String(s || '').split(',').map(k => (MODES.find(m => m[0] === k) || ['', ''])[1]).filter(Boolean).join('・');
 
@@ -373,7 +374,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '<form class="card" data-form="saveGame" style="margin-bottom:var(--space-md)">'
       + '<label class="fld"><span>名稱</span><input id="f-gname" data-draft="gname" maxlength="20" autocomplete="off"></label>'
       + '<label class="fld"><span>說明 <span class="soft small">一行一句，可空著</span></span><textarea id="f-glines" data-draft="glines" maxlength="500"></textarea></label>'
-      + '<label class="fld"><span>計分標準 <span class="soft small">可空著</span></span><textarea id="f-gsum" data-draft="gsum" maxlength="200" style="min-height:80px"></textarea></label>'
       + '<label class="fld"><span>人數 <span class="soft small">可空著</span></span><input id="f-gsizes" data-draft="gsizes" maxlength="20" placeholder="例如：每隊 2–3 人" autocomplete="off"></label>'
       + '<fieldset class="fld" style="border:0;padding:0;margin:var(--space-md) 0 0"><span style="display:block;font-weight:700;margin-bottom:var(--space-xs)">對陣方式</span><div class="checks">' + MODES.map(([k, t]) => '<label class="check"><input type="checkbox" data-mode="' + k + '"' + (modes.includes(k) ? ' checked' : '') + '>' + t + '</label>').join('') + '</div></fieldset>'
       + '<div class="acts"><button class="btn go">存</button><button type="button" class="btn" data-act="cancelGame">取消</button>' + (editing !== 'new' ? askBtn('dropGame', '刪除', '確定刪除') : '') + '</div></form>';
@@ -394,7 +394,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async openRoom(){ await write({['rooms/' + sel + '/info/open']: true}, '已重新開放'); },
     editGame(d){
       editing = d.id; const g = lib[d.id] || {};
-      Object.assign(drafts, {gname: g.name || '', glines: g.lines || '', gsum: g.sum || '', gsizes: g.sizes || ''}); delete drafts.gmodes;
+      Object.assign(drafts, {gname: g.name || '', glines: g.lines || '', gsizes: g.sizes || ''}); delete drafts.gmodes;
       setTimeout(() => { const el = document.getElementById('f-gname'); if(el) el.focus(); });
     },
     cancelGame(){ editing = ''; },
@@ -438,7 +438,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const lines = (drafts.glines || '').split('\n').map(s => s.trim()).filter(Boolean).join('\n');
       const old = lib[editing] || {}, g = {name, kind: 'phys', modes};
       if(lines) g.lines = lines;
-      if((drafts.gsum || '').trim()) g.sum = drafts.gsum.trim();
       if((drafts.gsizes || '').trim()) g.sizes = drafts.gsizes.trim();
       if(old.room) g.room = old.room;
       const id = editing === 'new' ? 'g' + Date.now().toString(36) + rand(4, 'abcdefghijkmnpqrstuvwxyz23456789') : editing;
