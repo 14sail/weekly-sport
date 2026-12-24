@@ -791,9 +791,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return h;
   }
   const PAD = [-100, 100, 250, 500];
+  let padNeg = '';   // 自訂分數選了「扣」的那一格（k:id）；送出後回到「加」
   function padHtml(k, id, label){
     return '<div class="pad">' + (label ? '<p class="small soft" style="grid-column:1/-1">' + esc(label) + '</p>' : '') + PAD.map(d => '<button class="btn" data-act="score" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + d + '">' + signed(d) + '</button>').join('')
-      + '<form class="inline" data-form="score" data-key="' + k + '" data-id="' + esc(id) + '"><input data-draft="pad" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="自訂，例如 1000" aria-label="自訂分數"><button class="btn" name="sign" value="1">加</button><button class="btn" name="sign" value="-1">扣</button></form></div>';
+      + '<form class="inline" data-form="score" data-key="' + k + '" data-id="' + esc(id) + '">' + [['1', '加'], ['-1', '扣']].map(([v, t]) => '<button type="button" class="btn" data-act="padSign" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + v + '" aria-pressed="' + ((padNeg === k + ':' + id) === (v === '-1')) + '">' + t + '</button>').join('') + '<input data-draft="pad" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="自訂" aria-label="自訂分數"><button class="btn go">送出</button></form></div>';
   }
   // 玩家看自己這隊；小隊長可以排出場順序
   function myTeamHtml(me){
@@ -1129,6 +1130,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     beTv(){ store.set('room-tv-' + R, '1'); tvGate(); render(); renderFocus(); },
     row(d){ openRow = openRow === d.id ? '' : d.id; delete drafts.pad; },
     async score(d){ await addScore(d.key, d.id, Number(d.d)); return false; },
+    padSign(d){ padNeg = d.d === '-1' ? d.key + ':' + d.id : ''; },
     copy(){ copyText(playerUrl()); return false; },
     share(){ navigator.share({title: info().name || '遊戲房間', url: playerUrl()}).catch(() => {}); return false; },
     invite(){ inviteOpen = false; render(); return false; },
@@ -1201,7 +1203,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async cap(el){ await write({['teams/' + el.dataset.id + '/cap']: el.value || null}); }
   };
   const form = {
-    async score(f, by){ let n = num(String(drafts.pad || '').normalize('NFKC').replace(/[\s,，、_]/g, '').replace(/^[−–—]/, '-')); if(by && by.value === '-1') n = -Math.abs(n); if(!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999){ toast('打 1 到 9999'); return false; } delete drafts.pad; await addScore(f.dataset.key, f.dataset.id, n); },
+    async score(f){ let n = num(String(drafts.pad || '').normalize('NFKC').replace(/[\s,，、_]/g, '').replace(/^[−–—]/, '-')); if(!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999){ toast('打 1 到 9999'); return false; } n = padNeg === f.dataset.key + ':' + f.dataset.id ? -Math.abs(n) : Math.abs(n); delete drafts.pad; padNeg = ''; await addScore(f.dataset.key, f.dataset.id, n); },
     async addPlayer(){
       const names = (drafts.add || '').split(/[\s,，、]+/).map(s => s.trim()).filter(Boolean);
       if(!names.length){ toast('先寫名字'); return false; }
