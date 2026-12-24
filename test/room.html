@@ -790,7 +790,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!host && me) h += '<div class="acts" style="justify-content:center;margin-top:var(--space-xl)"><button class="btn sm" data-act="avOpen">' + (avOf(me) || '') + ((player(me) || {}).av ? '換形象' : '選形象') + '</button><button class="link" data-act="notMe">我不是' + esc(nameOf(me)) + '</button></div>';
     return h;
   }
-  const PAD = [-10, 10, 50, 100];
+  const PAD = [-100, 100, 250, 500];
   function padHtml(k, id, label){
     return '<div class="pad">' + (label ? '<p class="small soft" style="grid-column:1/-1">' + esc(label) + '</p>' : '') + PAD.map(d => '<button class="btn" data-act="score" data-key="' + k + '" data-id="' + esc(id) + '" data-d="' + d + '">' + signed(d) + '</button>').join('')
       + '<form class="inline" data-form="score" data-key="' + k + '" data-id="' + esc(id) + '"><input data-draft="pad" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="自訂，例如 1000" aria-label="自訂分數"><button class="btn" name="sign" value="1">加</button><button class="btn" name="sign" value="-1">扣</button></form></div>';
