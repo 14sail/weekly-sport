@@ -135,6 +135,9 @@ img.px.lin{ object-fit:cover; image-rendering:auto; border-radius:4px; box-shado
 .avs .btn.special .px{ --px:64px; }
 .mast .me .px{ --px:20px; margin-right:4px; }
 .name .px{ --px:30px; }
+.me-card{ display:flex; align-items:center; gap:var(--space-md); }
+.me-card .px{ --px:64px; }
+.me-card b{ display:block; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); overflow-wrap:anywhere; }
 
 /* 按停！ */
 .stp-tg{ margin-top:var(--space-md); text-align:center; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); }
@@ -468,7 +471,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let R = (P.get('r') || store.get('room-last') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const K = P.get('k') || '', H = P.get('h') || '';
   let uid = '', phase = 'boot', room = null, key = '', lib = {}, online = true, everOnline = false, offset = 0;
-  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, newGame = false, preview = false;
+  let tab = '', drafts = {}, busy = false, asking = '', askedAt = 0, openRow = '', avOpen = false, avSkip = false, nameOpen = false, newGame = false, preview = false;
   let leftFocus = store.get('room-left') || '';
   const sNow = () => Date.now() + offset;
 
@@ -604,9 +607,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const askBtn = (act, label, sure, id, cls) => { const k = act + (id || ''); return '<button class="btn ' + (cls || '') + (asking === k ? ' warn' : '') + '" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + (asking === k ? sure : label) + '</button>'; };
   const keyOf = el => el.id || ['act', 'id', 'd', 'key', 'tab'].map(k => el.dataset[k] || '').join('|');
 
+  const hostPlays = () => !!(((room && room.hosts) || {})[uid] || {}).play;
   function tabsFor(){
     const r = role();
-    if(r === 'host') return [['score', '計分榜'], ['game', '遊戲'], ['setup', '設定']].concat(info().gift ? [['gift', '禮物']] : []);
+    if(r === 'host') return [['score', '計分榜'], ['game', '遊戲'], ['setup', '設定']].concat(info().gift ? [['gift', '禮物']] : [], hostPlays() ? [['me', '我', !!(curApp() && curApp().phone)]] : []);
     if(r === 'player' && myPid()) return [['score', '計分榜'], ['game', '遊戲', !!curItem()]].concat(info().gift ? [['gift', '禮物']] : []);
     return [];
   }
@@ -621,7 +625,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $title.textContent = info().name || '遊戲房間';
     document.title = (info().name || '遊戲房間');
     const me = myPid();
-    $me.innerHTML = role() === 'host' ? '主持人' + (me ? '・' + esc(nameOf(me)) : '') : role() === 'player' && me ? avOf(me) + esc(nameOf(me)) + (teamOf(me) ? '・' + esc(team(teamOf(me)).n) : '') : '';
+    $me.innerHTML = role() === 'host' ? '主持人' + (me ? '・' + avOf(me) + esc(nameOf(me)) : '') : role() === 'player' && me ? avOf(me) + esc(nameOf(me)) + (teamOf(me) ? '・' + esc(team(teamOf(me)).n) : '') : '';
     $invite.hidden = role() !== 'host'; $invite.setAttribute('aria-expanded', inviteOpen);
     $sound.hidden = !(role() === 'host' && !info().tv);
     $sound.classList.toggle('off', !hostSound); $sound.setAttribute('aria-pressed', hostSound);
@@ -643,7 +647,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const r = role();
     if(r === 'tv') return '';
     if(r === 'player' && !myPid()) return pickView();
-    if(myPid() && (avOpen || (r === 'player' && !(player(myPid()) || {}).av && !avSkip))) return avView();
+    if(r === 'player' && myPid() && (avOpen || (!(player(myPid()) || {}).av && !avSkip))) return avView();
+    if(tab === 'me' && r === 'host') return hostMeView();
     if(tab === 'game') return r === 'host' ? hostGameView() : playerGameView();
     if(tab === 'setup' && r === 'host') return setupView();
     if(tab === 'gift') return giftView();
@@ -656,8 +661,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const list = players();
     let h = '<h2>你是誰？</h2>';
     if(!list.length) h += '<p class="soft" style="margin-top:var(--space-sm)">等主持人加名單。</p>';
-    else h += '<div class="names">' + list.map(p => { const taken = p.by && p.by !== uid; return '<button class="btn" data-act="iam" data-id="' + esc(p.id) + '"' + (taken ? ' disabled' : '') + '>' + '<span>' + esc(p.n) + (taken ? '<small>已有人選</small>' : '') + '</span></button>'; }).join('') + '</div>';
+    else h += namesHtml();
     if(info().tv) h += '<section><div class="head"><h2>這台要接電視？</h2></div><button class="btn full" data-act="beTv">' + ICON.tv + '觀賽（只看不玩）</button></section>';
+    return h;
+  }
+
+  const namesHtml = () => '<div class="names">' + players().map(p => { const taken = p.by && p.by !== uid, mine = p.by === uid; return '<button class="btn" data-act="iam" data-id="' + esc(p.id) + '"' + (taken ? ' disabled' : '') + (mine ? ' aria-pressed="true"' : '') + '>' + '<span>' + esc(p.n) + (taken ? '<small>已有人選</small>' : mine ? '<small>現在的</small>' : '') + '</span></button>'; }).join('') + '</div>';
+
+  // ---------- 主持人自己下場：選名字 → 選形象 → 自己的卡片和手機遊戲 ----------
+  function hostMeView(){
+    const me = myPid();
+    if(!me || nameOpen) return '<h2>你是誰？</h2>' + (players().length ? namesHtml() : '<p class="soft" style="margin-top:var(--space-sm)">先到設定加名單。</p>') + (me ? '<div class="acts"><button class="btn" data-act="nameClose">取消</button></div>' : '');
+    if(avOpen || (!(player(me) || {}).av && !avSkip)) return avView();
+    const t = team(teamOf(me)), app = curApp();
+    let h = '<section><div class="card me-card">' + (avOf(me) || '') + '<div style="min-width:0"><b>' + esc(nameOf(me)) + '</b>' + (t ? '<span class="soft small">' + esc(t.n) + '</span>' : '') + '</div></div>'
+      + '<div class="acts"><button class="btn sm" data-act="avOpen">' + ((player(me) || {}).av ? '換形象' : '選形象') + '</button><button class="btn sm" data-act="nameOpen">換名字</button>' + askBtn('quitPlay', '不玩了', '確定不玩', '', 'sm') + '</div></section>';
+    if(hasTeams() && t) h += myTeamHtml(me);
+    if(app && app.phone) h += '<section>' + playerGameView() + '</section>';
     return h;
   }
 
@@ -693,7 +713,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if(last) h += '<div class="undo"><span class="soft small">上一筆：' + esc(last.k === 't' ? (team(last.to) || {}).n || '' : nameOf(last.to)) + ' ' + signed(last.d) + '</span>' + askBtn('undo', '復原', '確定復原') + '</div>';
     }
     if(!host && me && hasTeams() && teamOf(me)) h += myTeamHtml(me);
-    if(me) h += '<div class="acts" style="justify-content:center;margin-top:var(--space-xl)"><button class="btn sm" data-act="avOpen">' + (avOf(me) || '') + ((player(me) || {}).av ? '換形象' : '選形象') + '</button>' + (host ? '' : '<button class="link" data-act="notMe">我不是' + esc(nameOf(me)) + '</button>') + '</div>';
+    if(!host && me) h += '<div class="acts" style="justify-content:center;margin-top:var(--space-xl)"><button class="btn sm" data-act="avOpen">' + (avOf(me) || '') + ((player(me) || {}).av ? '換形象' : '選形象') + '</button><button class="link" data-act="notMe">我不是' + esc(nameOf(me)) + '</button></div>';
     return h;
   }
   const PAD = [-10, 10, 50, 100];
@@ -789,7 +809,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<label class="check"><input type="checkbox" data-act-change="tv"' + (i.tv ? ' checked' : '') + '>有電視（觀賽畫面）</label>'
       + '<label class="check"><input type="checkbox" data-act-change="gift"' + (i.gift ? ' checked' : '') + '>交換禮物</label>'
       + '<label class="check"><input type="checkbox" data-act-change="play"' + (host.play ? ' checked' : '') + '>我也下場玩</label>';
-    if(host.play) h += '<div class="inline"><select data-act-change="myName" aria-label="我是誰"><option value="">選我的名字</option>' + list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === me ? ' selected' : '') + (p.by && p.by !== uid ? ' disabled' : '') + '>' + esc(p.n) + '</option>').join('') + '</select></div>';
     h += '<div style="margin-top:var(--space-md)">' + inviteCard(false) + '</div>';
     h += '</section>';
 
@@ -991,12 +1010,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async setAv(d){ const me = myPid(); if(!me) return; await write({['players/' + me + '/av']: d.id}); },
     avDone(){ avOpen = false; avSkip = true; },
     avOpen(){ avOpen = true; scrollTo(0, 0); },
+    nameOpen(){ nameOpen = true; scrollTo(0, 0); },
+    nameClose(){ nameOpen = false; },
+    async quitPlay(){ const w = {['hosts/' + uid + '/play']: false}, me = myPid(); if(me){ w['players/' + me + '/by'] = null; w['players/' + me + '/av'] = null; } if(await write(w)) tab = 'setup'; },
     async iam(d){
       const mine = myPid();
       const w = {['players/' + d.id + '/by']: uid};
       if(mine && mine !== d.id){ w['players/' + mine + '/by'] = null; w['players/' + mine + '/av'] = null; }
       const ok = await write(w);
-      if(ok){ tab = 'score'; scrollTo(0, 0); }
+      if(ok){ tab = role() === 'host' ? 'me' : 'score'; nameOpen = false; if(mine !== d.id) avSkip = false; scrollTo(0, 0); }
     },
     async notMe(){ const mine = myPid(); if(mine) await write({['players/' + mine + '/by']: null, ['players/' + mine + '/av']: null}); avSkip = false; },   // 形象跟著人走，放開名字就清掉
     beTv(){ store.set('room-tv-' + R, '1'); tvGate(); render(); renderFocus(); },
@@ -1065,8 +1087,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async pull(el){ const f = fc(); if(f) await write({'focus/pull': el.checked}); },
     async tv(el){ await write({'info/tv': el.checked}); },
     async gift(el){ await write({'info/gift': el.checked}); },
-    async play(el){ const w = {['hosts/' + uid + '/play']: el.checked}; if(!el.checked && myPid()) w['players/' + myPid() + '/by'] = null; await write(w); },
-    async myName(el){ const w = {}, mine = myPid(); if(mine) w['players/' + mine + '/by'] = null; if(el.value) w['players/' + el.value + '/by'] = uid; await write(w); },
+    async play(el){ const w = {['hosts/' + uid + '/play']: el.checked}, me = myPid(); if(!el.checked && me){ w['players/' + me + '/by'] = null; w['players/' + me + '/av'] = null; } if(await write(w) && el.checked){ tab = 'me'; nameOpen = false; avSkip = false; scrollTo(0, 0); } },
     async cap(el){ await write({['teams/' + el.dataset.id + '/cap']: el.value || null}); }
   };
   const form = {
