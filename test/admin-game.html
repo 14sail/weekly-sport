@@ -344,7 +344,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<p class="sub">實體遊戲</p>' + (phys.length ? phys.map(([id, g]) => opt('l:' + id, g.name)).join('') : '<p class="soft small">遊戲庫是空的。</p>') + '</div></section>';
 
     h += '<section><div class="head"><h2>房間</h2></div><form class="card" data-form="renameRoom"><label class="fld"><span>名稱</span><input id="f-ename" data-draft="ename" maxlength="30" autocomplete="off"></label><div class="acts"><button class="btn">存</button></div></form>'
-      + '<div class="acts">' + (info.open ? askBtn('closeRoom', '關閉房間', '確定關閉？大家只能看') : '<button class="btn" data-act="openRoom">重新開放</button>') + askBtn('dropRoom', '刪除房間', '確定刪除？分數也會不見') + '</div></section>';
+      + '<div class="acts">' + (info.open ? askBtn('closeRoom', '關閉房間', '確定關閉？大家只能看') : '<button class="btn" data-act="openRoom">重新開放</button>') + askBtn('resetRoom', '重置房間', '確定重置？分數歸零') + askBtn('dropRoom', '刪除房間', '確定刪除？分數也會不見') + '</div><p class="soft small" style="margin-top:var(--space-xs)">重置：分數、遊戲進度、投影、交換禮物清空；名單、隊伍、這場的遊戲、主持人不變。</p></section>';
     return h;
   }
 
@@ -405,6 +405,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async revoke(d){ await write({['rooms/' + sel + '/hosts/' + d.id]: null}, '已收回'); },
     async closeRoom(){ await write({['rooms/' + sel + '/info/open']: false}, '已關閉'); },
     async rekey(){ return act.rekey(); },
+    async resetRoom(){ const b = 'rooms/' + sel + '/'; await write({[b + 'log']: null, [b + 'play']: null, [b + 'show']: null, [b + 'focus']: null, [b + 'gifts']: null}, '已重置'); },
     async dropRoom(){ const c = sel; if(await write({['rooms/' + c]: null, ['roomKeys/' + c]: null, ['hostInvites/' + c]: null}, '已刪除')) sel = ''; },
     async dropGame(){ if(await write({['library/' + editing]: null}, '已刪除')) editing = ''; }
   };

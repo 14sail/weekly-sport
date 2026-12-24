@@ -381,10 +381,10 @@ body.casting::after{ content:''; position:fixed; inset:0; z-index:calc(var(--z-t
 /* 就你最會算 */
 .c24{ justify-content:space-between; }
 .c24-cards{ display:flex; justify-content:center; gap:min(3vw,4vh); }
-.c24-cards b{ display:grid; place-items:center; width:min(19vw,28vh); aspect-ratio:3/4; font-family:var(--font-figure); font-weight:700; font-size:min(15vw,22vh); line-height:1; color:var(--color-accent-2); background:var(--color-paper-2); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 120ms); }
+.c24-cards b{ display:grid; place-items:center; width:min(19vw,28vh); aspect-ratio:3/4; font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(15vw,22vh); line-height:1; color:var(--color-accent-2); background:var(--color-paper-2); border:var(--bar) solid var(--color-accent-2); border-radius:var(--radius); animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * 120ms); }
 .c24-cards.back b{ color:var(--color-muted); border-color:var(--color-rule); animation:none; }
-.c24-ans{ font-family:var(--font-figure); font-weight:700; font-size:min(calc(90vw / max(var(--fit),6)),12vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
-.c24-host{ display:flex; justify-content:center; gap:var(--space-sm); font-family:var(--font-figure); font-weight:700; font-size:min(12vw,3rem); color:var(--color-accent-2); }
+.c24-ans{ font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(calc(90vw / max(var(--fit),6)),12vh); white-space:nowrap; line-height:1.1; color:var(--color-accent-2); animation:pop 420ms cubic-bezier(.2,1.4,.4,1) both; }
+.c24-host{ display:flex; justify-content:center; gap:var(--space-sm); font-family:var(--font-head); font-weight:900; font-variant-numeric:tabular-nums; font-size:min(12vw,3rem); color:var(--color-accent-2); }
 .c24-sol{ display:grid; gap:4px; margin-top:var(--space-sm); font-family:var(--font-figure); font-weight:700; font-size:var(--text-lg); }
 .mm-host-table{ margin-top:var(--space-md); }
 /* 四子棋投影 */
@@ -1915,7 +1915,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '足球,籃球,棒球,球拍,啞鈴,獎盃,王冠|皇冠,愛心|心,骷髏|骷髏頭,鬼|幽靈,外星人,機器人,天使,聖誕樹,南瓜,營火|火堆,睡袋,望遠鏡,地圖,船錨|錨,魚竿|釣竿')
       .split(',').map(s => s.split('|'));
     const N = BANK.length, COUNT = 24, QN = 5, CD = 5000, QREAD = 4000, QCD = 3000;
-    const GAPS = {5: '5 秒', 8: '8 秒', 12: '12 秒'};
+    const GAPS = {1: '1 秒', 2: '2 秒', 3: '3 秒'};
     const cn = n => { const d = '零一二三四五六七八九'; return n < 10 ? d[n] : n === 10 ? '十' : n < 20 ? '十' + d[n - 10] : d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); };
     const seq = s => String(s.seq || '').split(',').filter(Boolean).map(v => (Number(v) - (s.o || 0) + N * 10) % N);
     const nameAt = (s, k) => { const b = BANK[seq(s)[k]]; return b ? b[0] : '?'; };
@@ -1983,7 +1983,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const s = st(), p = stage(s);
         let h = '';
         if(p === 'idle' || p === 'end'){
-          const gap = drafts.dgGap || String((s.gap || 8000) / 1000);
+          const gap = drafts.dgGap || (GAPS[(s.gap || 0) / 1000] ? String(s.gap / 1000) : '2');
           h += '<p class="sub">每個間隔</p><div class="seg">' + Object.entries(GAPS).map(([k, t]) => '<button class="btn sm" data-act="dgGap" data-d="' + k + '" aria-pressed="' + (gap === k) + '">' + t + '</button>').join('') + '</div>';
           h += '<div class="acts"><button class="btn go big-go" data-act="dgStart">' + (p === 'end' ? '再一局' : '開始念題') + '</button></div>';
           return h;
@@ -2054,19 +2054,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let seen = '', lastSk = '', said = '';
     // 語音：只有出聲的那台念（電視；沒電視時主持人手機）
     let voice = null;
-    const pickVoice = () => { const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; voice = v.find(x => /zh[-_]TW/i.test(x.lang)) || v.find(x => /zh[-_](HK|Hant)/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; };
+    const pickVoice = () => { const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [], v = all.filter(x => x.localService).concat(all.filter(x => !x.localService)); voice = v.find(x => /zh[-_]TW/i.test(x.lang)) || v.find(x => /zh[-_](HK|Hant)/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; };
     if(window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); }
     function say(t){
       if(!window.speechSynthesis || !soundOn()) return;
-      const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'zh-TW'; if(voice) u.voice = voice; u.rate = .9;
+      const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'zh-TW'; if(voice) u.voice = voice; u.rate = 1.15; u.pitch = 1.4;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     }
     function speakTick(s){
       const p = stage(s); let key = '', text = '';
-      if(p === 'read'){ const k = curK(s); if(sNow() - (s.st + k * s.gap) < 2500){ key = s.t + ':i' + k; text = '第' + cn(k + 1) + '個，' + nameAt(s, k); } }
-      else if(p === 'drawn' && sNow() - (s.st + COUNT * s.gap) < 3000){ key = s.t + ':drawn'; text = '畫完了'; }
-      else if(p === 'ask' && sNow() - s.qt < 2500){ key = s.t + ':q' + s.qi + ':' + s.qt; text = '第' + cn(s.qi + 1) + '題。' + qText(s, qs(s)[s.qi]).replace(/[「」]/g, '').replace(/ (\d+) /, (_, n) => cn(Number(n))); }
-      else if(p === 'buzz' && sNow() - (s.qt + QREAD + QCD) < 1500){ key = s.t + ':go' + s.qi + ':' + s.qt; text = '搶答'; }
+      if(p === 'read'){ const k = curK(s); if(sNow() - (s.st + k * s.gap) < Math.min(2500, s.gap)){ key = s.t + ':i' + k; text = s.gap >= 3000 ? '第' + cn(k + 1) + '個！' + nameAt(s, k) + '！' : nameAt(s, k) + '！'; } }
+      else if(p === 'drawn' && sNow() - (s.st + COUNT * s.gap) < 3000){ key = s.t + ':drawn'; text = '畫完了！'; }
+      else if(p === 'ask' && sNow() - s.qt < 2500){ key = s.t + ':q' + s.qi + ':' + s.qt; text = '第' + cn(s.qi + 1) + '題！' + qText(s, qs(s)[s.qi]).replace(/[「」]/g, '').replace(/ (\d+) /, (_, n) => cn(Number(n))); }
+      else if(p === 'buzz' && sNow() - (s.qt + QREAD + QCD) < 1500){ key = s.t + ':go' + s.qi + ':' + s.qt; text = '搶答！'; }
       if(key && key !== said){ said = key; say(text); }
     }
     setInterval(() => {
@@ -2084,7 +2084,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const pick = []; while(pick.length < COUNT){ const i = Math.floor(Math.random() * N); if(!pick.includes(i)) pick.push(i); }
       const o = Math.floor(Math.random() * N), pos = []; while(pos.length < QN){ const k = Math.floor(Math.random() * COUNT); if(!pos.includes(k)) pos.push(k); }
       const ty = ['w', 'w', 'w', 'n', 'n'].sort(() => Math.random() - .5);
-      const gap = Number(drafts.dgGap || (st().gap || 8000) / 1000) * 1000;
+      const gap = Number(drafts.dgGap || (GAPS[(st().gap || 0) / 1000] ? st().gap / 1000 : 2)) * 1000;
       return write({'play/dg': {seq: pick.map(i => (i + o) % N).join(','), o, q: pos.map((k, i) => ty[i] + k).join(','), gap, st: sNow() + CD, t: sNow()}});
     };
     APP_ACT.dgQ = () => { const s = st(), i = s.qi === undefined || s.qi === null ? 0 : s.qi + 1; if(i >= QN) return false; return write({'play/dg/qi': i, 'play/dg/qt': sNow()}); };
