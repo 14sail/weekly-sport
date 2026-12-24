@@ -265,6 +265,22 @@
                 ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $r + '/info/open').val() === true && (root.child('rooms/' + $r + '/joined/' + auth.uid).exists() || root.child('rooms/' + $r + '/hosts/' + auth.uid).exists()) && data.parent().parent().child('st').exists() && !data.parent().parent().child('open').exists() && !data.exists() && newData.exists()",
                 ".validate": "newData.hasChildren(['p', 'ms']) && newData.child('p').isString() && root.child('rooms/' + $r + '/players/' + newData.child('p').val() + '/by').val() === auth.uid && newData.child('ms').isNumber() && newData.child('ms').val() >= 0 && newData.child('ms').val() <= 120000"
               }
+            },
+            "buzz": {
+              "$q": {
+                "$uid": {
+                  ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $r + '/info/open').val() === true && (root.child('rooms/' + $r + '/joined/' + auth.uid).exists() || root.child('rooms/' + $r + '/hosts/' + auth.uid).exists()) && !data.exists() && newData.exists() && data.parent().parent().parent().child('qi').val() + '' === $q && now >= data.parent().parent().parent().child('qt').val() + 6500 && !data.parent().parent().parent().child('rv/' + $q).exists()",
+                  ".validate": "newData.hasChildren(['p', 'at']) && newData.child('p').isString() && root.child('rooms/' + $r + '/players/' + newData.child('p').val() + '/by').val() === auth.uid && newData.child('at').val() === now"
+                }
+              }
+            },
+            "ans": {
+              "$q": {
+                "$uid": {
+                  ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $r + '/info/open').val() === true && !data.exists() && newData.exists() && data.parent().parent().parent().child('buzz/' + $q + '/' + $uid).exists() && !data.parent().parent().parent().child('rv/' + $q).exists()",
+                  ".validate": "newData.hasChildren(['p', 'a']) && newData.child('p').isString() && root.child('rooms/' + $r + '/players/' + newData.child('p').val() + '/by').val() === auth.uid && newData.child('a').isString() && newData.child('a').val().length > 0 && newData.child('a').val().length <= 20"
+                }
+              }
             }
           }
         },

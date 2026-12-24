@@ -174,6 +174,33 @@ img.px.lin{ object-fit:cover; image-rendering:auto; border-radius:4px; box-shado
 .fc-stp .stp-res .who{ text-align:left; }
 .fc-stp .stp-res .who b{ font-size:1.15em; }
 .fc-stp .stp-res .soft.small{ font-size:.75em; }
+/* 我畫我猜 */
+.dg-dots{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; width:min(100%,420px); margin:var(--space-md) auto 0; }
+.dg-dots i{ aspect-ratio:1; border:var(--bar) solid var(--color-rule); border-radius:2px; }
+.dg-dots i.on{ background:var(--color-paper-3); border-color:var(--color-muted); }
+.dg-dots i.now{ background:var(--color-accent-2); border-color:var(--color-accent-2); animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
+.dg-q{ margin-top:var(--space-sm); text-align:center; font-family:var(--font-head); font-weight:900; font-size:var(--text-xl); color:var(--color-accent-2); }
+.dg-form{ margin-top:var(--space-md); }
+.dg-form input{ font-size:var(--text-xl); }
+.dg-res{ margin-top:var(--space-md); }
+.dg-res .item.ok .tag{ background:var(--color-crt-g); color:var(--color-accent-ink); border-color:var(--color-crt-g); }
+.dg-ans{ margin-top:var(--space-sm); text-align:center; font-weight:700; font-size:var(--text-lg); }
+.dg-ans b{ color:var(--color-accent-2); }
+.dg-all{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px var(--space-sm); margin-top:var(--space-sm); }
+.dg-all li{ display:flex; gap:.5em; align-items:center; }
+.dg-all b{ flex:none; display:grid; place-items:center; min-width:1.8em; font-family:var(--font-figure); color:var(--color-accent-2); }
+.fc-dg{ gap:2.4vh; }
+.fc-dg .dg-top{ font-size:min(6vw,7vh); color:var(--color-accent-2); }
+.fc-dg .dg-mid{ font-size:min(calc(88vw / max(var(--fit),2)),16vh); line-height:1.15; overflow-wrap:anywhere; animation:pop 360ms cubic-bezier(.2,1.4,.4,1) both; }
+.fc-dg .dg-mid.num{ font-family:var(--font-figure); font-size:min(34vw,40vh); line-height:1; }
+.fc-dg .dg-mid:empty,.fc-dg .stp-sub:empty{ display:none; }
+.fc-dg .stp-sub{ font-size:min(5vw,6vh); font-weight:900; color:var(--color-ink-2); }
+.fc-dg .dg-box{ width:min(92vw,1000px); font-size:min(3.4vw,4.2vh); }
+.fc-dg .dg-dots{ width:min(70vw,90vh); gap:1vh; margin:0 auto; }
+.fc-dg .dg-res .item{ padding:.4em .6em; } .fc-dg .dg-res .who{ text-align:left; } .fc-dg .dg-res .soft.small{ font-size:.8em; }
+.fc-dg .dg-ans{ font-size:1.4em; }
+.fc-dg .dg-all{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.4vh 2vw; text-align:left; font-size:1.5em; }
+.fc-dg .dg-res .tag{ font-size:.85em; padding:.15em .7em; }
 /* 記分板 */
 .teams{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:var(--space-sm); margin-bottom:var(--space-lg); }
 .tcard{ display:flex; flex-direction:column; gap:4px; padding:var(--space-sm) var(--space-md); border-radius:var(--radius); background:color-mix(in oklab,var(--tc) 30%,var(--color-paper)); border:var(--bar) solid transparent; text-align:left; }
@@ -1301,7 +1328,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // ================= 手機遊戲 =================
   const APP_ACT = {}, APP_FORM = {}, APP_INPUT = {};
   // 遊戲真的開始（計時、開結果、抽）時，電視若還在放這個遊戲的說明，就自己切到遊戲畫面
-  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart', 'c24Start'];
+  const GO_ACTS = ['mmStart', 'rcOpen', 'btSpin', 'stpStart', 'c24Start', 'dgStart'];
   const introToGame = () => fc() && fc().p === 'intro' ? write({focus: {...fc(), p: 'game', t: Date.now()}}) : null;
   const teamName = tid => (team(tid) || {}).n || '';
 
@@ -1865,6 +1892,213 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     APP_ACT.stpOpen = () => write({'play/stop/open': true});
     sure.stpStop = () => write({'play/stop': null}, '已取消');
+  }
+
+  // ---- 我畫我猜：系統念 24 個要畫的東西（電視只顯示第幾個），念完出 5 題「第幾個畫什麼／○○是第幾個」，
+  //      倒數後手機搶答、輸入答案，系統判對錯；主持人畫面上看不到答案（題目在資料庫裡是打亂過的編號） ----
+  {
+    const st = () => plays().dg || {};
+    // 好畫的東西；後面是也算對的說法
+    const BANK = ('蘋果|苹果,香蕉,西瓜,葡萄,草莓,鳳梨|菠蘿|旺來,櫻桃,檸檬,蛋糕,冰淇淋|冰激凌|霜淇淋,甜甜圈,漢堡,披薩|比薩,熱狗,薯條,飯糰,便當,壽司,雞腿,荷包蛋|煎蛋|蛋,珍珠奶茶|珍奶|奶茶,咖啡,茶壺,杯子|馬克杯,湯匙,叉子,筷子,碗,鍋子|鍋,'
+      + '貓|貓咪,狗|狗狗,兔子,豬,牛,羊,馬,雞,鴨子|鴨,魚,鯨魚,章魚,螃蟹,烏龜,蛇,青蛙,蝴蝶,蜜蜂,蝸牛,企鵝,長頸鹿,大象,猴子,老鼠,獅子,熊,鳥|小鳥,恐龍,'
+      + '太陽,月亮,星星,雲|雲朵,彩虹,閃電,雨傘|傘,雪人,樹,花|花朵,仙人掌,蘑菇|香菇,葉子,山,火山,房子|房屋,城堡,帳篷,燈塔,橋,'
+      + '汽車|車子|車,公車,火車,飛機,船,腳踏車|自行車|單車,火箭,熱氣球,機車|摩托車,'
+      + '眼鏡,帽子,襪子,鞋子|鞋,手套,裙子,褲子,衣服|上衣,領帶,戒指,手錶,包包|背包,鑰匙,鎖|鎖頭,剪刀,鉛筆|筆,書|書本,信封|信,禮物|禮物盒,氣球,風箏,'
+      + '電視,電話|手機,電腦,相機|照相機,時鐘|鐘,燈泡,蠟燭,吉他,鋼琴,喇叭|音響,麥克風,'
+      + '椅子,桌子,床,門,窗戶|窗,馬桶,牙刷,梳子,鏡子,垃圾桶,掃把|掃帚,水桶,'
+      + '足球,籃球,棒球,球拍,啞鈴,獎盃,王冠|皇冠,愛心|心,骷髏|骷髏頭,鬼|幽靈,外星人,機器人,天使,聖誕樹,南瓜,營火|火堆,睡袋,望遠鏡,地圖,船錨|錨,魚竿|釣竿')
+      .split(',').map(s => s.split('|'));
+    const N = BANK.length, COUNT = 24, QN = 5, CD = 5000, QREAD = 4000, QCD = 3000;
+    const GAPS = {5: '5 秒', 8: '8 秒', 12: '12 秒'};
+    const cn = n => { const d = '零一二三四五六七八九'; return n < 10 ? d[n] : n === 10 ? '十' : n < 20 ? '十' + d[n - 10] : d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); };
+    const seq = s => String(s.seq || '').split(',').filter(Boolean).map(v => (Number(v) - (s.o || 0) + N * 10) % N);
+    const nameAt = (s, k) => { const b = BANK[seq(s)[k]]; return b ? b[0] : '?'; };
+    const qs = s => String(s.q || '').split(',').filter(Boolean).map(x => ({ty: x[0], k: Number(x.slice(1))}));
+    const qText = (s, q) => q.ty === 'n' ? '「' + nameAt(s, q.k) + '」是第幾個？' : '第 ' + (q.k + 1) + ' 個畫的是什麼？';
+    const qAns = (s, q) => q.ty === 'n' ? '第 ' + (q.k + 1) + ' 個' : nameAt(s, q.k);
+    const norm = t => String(t || '').toLowerCase().replace(/[\s，。、！？!?,.「」『』"'（）()~～\-]/g, '');
+    function toNum(t){
+      t = norm(t).replace(/^第/, '').replace(/[個个號号]$/, '').replace(/兩/g, '二');
+      if(/^\d+$/.test(t)) return Number(t);
+      const d = '零一二三四五六七八九'; let m;
+      if(/^[一二三四五六七八九]$/.test(t)) return d.indexOf(t);
+      if((m = t.match(/^([二三四五六七八九]?)十([一二三四五六七八九]?)$/))) return (m[1] ? d.indexOf(m[1]) : 1) * 10 + (m[2] ? d.indexOf(m[2]) : 0);
+      return NaN;
+    }
+    function right(s, q, a){
+      if(q.ty === 'n') return toNum(a) === q.k + 1;
+      const x = norm(a); if(!x) return false;
+      return (BANK[seq(s)[q.k]] || []).some(w => { w = norm(w); return x.includes(w) || (w.includes(x) && x.length >= Math.max(1, w.length - 1)); });
+    }
+    // 這一題現在輪到誰：照搶答先後，答錯的跳過；有人答對就結束
+    function judge(s, i){
+      const q = qs(s)[i]; if(!q) return {q: null, list: []};
+      const buzz = (s.buzz || {})[i] || {}, ans = (s.ans || {})[i] || {};
+      const list = Object.entries(buzz).filter(([, b]) => player(b.p)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0)).map(([u, b]) => ({u, p: b.p, a: ans[u] ? ans[u].a : null}));
+      let now = null, win = null;
+      for(const r of list){ if(r.a === null){ now = r; break; } r.ok = right(s, q, r.a); if(r.ok){ win = r; break; } }
+      return {q, list, now: win ? null : now, win, done: !!win || !!(s.rv || {})[i]};
+    }
+    function stage(s){
+      if(!s.st) return 'idle';
+      if(s.end) return 'end';
+      const t = sNow();
+      if(t < s.st) return 'cd';
+      if(t < s.st + COUNT * s.gap) return 'read';
+      if(s.qi === undefined || s.qi === null) return 'drawn';
+      if(judge(s, s.qi).done) return 'done';
+      if(t < s.qt + QREAD) return 'ask';
+      if(t < s.qt + QREAD + QCD) return 'qcd';
+      return 'buzz';
+    }
+    const curK = s => Math.min(COUNT - 1, Math.floor((sNow() - s.st) / s.gap));
+    const big = s => { const p = stage(s); if(p === 'cd') return String(Math.ceil((s.st - sNow()) / 1000)); if(p === 'qcd') return String(Math.ceil((s.qt + QREAD + QCD - sNow()) / 1000)); return ''; };
+    const qHead = s => '第 ' + (s.qi + 1) + ' / ' + QN + ' 題';
+    const dots = s => { const k = stage(s) === 'read' ? curK(s) : COUNT; return '<div class="dg-dots" aria-hidden="true">' + Array.from({length: COUNT}, (_, i) => '<i class="' + (i < k ? 'on' : i === k ? 'now' : '') + '"></i>').join('') + '</div>'; };
+    // 搶答之後的結果列（主持人、手機、電視共用）：答案只在答對或公布之後才出現
+    function resultHtml(s, i){
+      const j = judge(s, i); if(!j.q) return '';
+      let h = '<ol class="dg-res">' + j.list.map(r => '<li class="item' + (r.ok ? ' ok' : r.a !== null ? ' no' : '') + '"><span class="who"><b>' + esc(nameOf(r.p)) + '</b><span class="soft small">' + (r.a === null ? (j.now && j.now.u === r.u ? '作答中' : '排隊中') : '答「' + esc(r.a) + '」') + '</span></span>' + (r.a === null ? '' : '<span class="tag' + (r.ok ? ' on' : '') + '">' + (r.ok ? '答對' : '答錯') + '</span>') + '</li>').join('') + '</ol>';
+      if(j.done) h += '<p class="dg-ans">答案：<b>' + esc(qAns(s, j.q)) + '</b></p>';
+      return h;
+    }
+    const mineBuzz = s => ((s.buzz || {})[s.qi] || {})[uid];
+    function buzzArea(s){   // 手機：搶答鈕或作答框
+      const p = stage(s), j = judge(s, s.qi), me = myPid();
+      if(!me) return '<p class="soft" style="margin-top:var(--space-md)">先選名字才能搶答。</p>';
+      if(p === 'buzz' && j.now && j.now.u === uid) return '<form data-form="dgAns" class="dg-form"><label class="fld"><span>你搶到了！答案是？</span><input id="f-dg" data-draft="dgAns" maxlength="20" autocomplete="off" enterkeyhint="send"></label><div class="acts"><button class="btn go">送出</button></div></form>';
+      if(p === 'buzz' && !mineBuzz(s)) return '<button class="btn go stp-btn" data-act="dgBuzz">搶答！</button>';
+      if(p === 'qcd' || p === 'ask') return '<button class="btn go stp-btn" data-act="dgBuzz" disabled>' + (big(s) || '準備') + '</button>';
+      return '';
+    }
+    APPS.dg = {
+      name: '我畫我猜', phone: true, modes: ['solo'], lines: ['準備紙筆，畫 24 格', '系統念一個，大家畫一個', '念完出 5 題，倒數後搶答', '搶到的人輸入答案，系統判對錯'],
+      host(){
+        const s = st(), p = stage(s);
+        let h = '';
+        if(p === 'idle' || p === 'end'){
+          const gap = drafts.dgGap || String((s.gap || 8000) / 1000);
+          h += '<p class="sub">每個間隔</p><div class="seg">' + Object.entries(GAPS).map(([k, t]) => '<button class="btn sm" data-act="dgGap" data-d="' + k + '" aria-pressed="' + (gap === k) + '">' + t + '</button>').join('') + '</div>';
+          h += '<div class="acts"><button class="btn go big-go" data-act="dgStart">' + (p === 'end' ? '再一局' : '開始念題') + '</button></div>';
+          return h;
+        }
+        if(p === 'cd' || p === 'read'){
+          h += '<p class="stp-tg">' + (p === 'cd' ? '準備' : '念到第 <b class="dg-k">' + (curK(s) + 1) + '</b> / ' + COUNT + ' 個') + '</p>' + dots(s);
+          return h + '<div class="acts">' + askBtn('dgStop', '這局不算', '確定不算') + '</div>';
+        }
+        const next = s.qi === undefined || s.qi === null ? 0 : s.qi + 1;
+        if(s.qi !== undefined && s.qi !== null){
+          h += '<p class="stp-tg">' + qHead(s) + '</p><p class="dg-q">' + esc(qText(s, qs(s)[s.qi])) + '</p>';
+          if(p === 'ask' || p === 'qcd') h += '<p class="turn">' + (p === 'ask' ? '念題中' : '倒數 ' + big(s)) + '</p>';
+          if(p === 'buzz' && !judge(s, s.qi).list.length) h += '<p class="turn">等人搶答</p>';
+          if(hostPlays() && myPid()) h += buzzArea(s);
+          h += resultHtml(s, s.qi);
+          if(p !== 'done') h += '<div class="acts"><button class="btn" data-act="dgReveal">公布答案</button></div>';
+        } else h += '<p class="stp-tg">畫完了</p>';
+        h += '<div class="acts">' + (next < QN ? (p === 'done' || p === 'drawn' ? '<button class="btn go big-go" data-act="dgQ">出第 ' + (next + 1) + ' 題</button>' : '') : p === 'done' ? '<button class="btn go" data-act="dgEnd">公布全部答案</button>' : '') + '</div>';
+        return h + '<div class="acts">' + askBtn('dgStop', '這局不算', '確定不算') + '</div>';
+      },
+      phone(){
+        const s = st(), p = stage(s);
+        if(p === 'idle') return '<p class="soft" style="margin-top:var(--space-md)">準備紙筆，在紙上畫 24 格，等主持人開始。</p>';
+        if(p === 'cd') return '<p class="stp-tg">準備紙筆</p><p class="stp-n dg-live">' + big(s) + '</p>';
+        if(p === 'read') return '<p class="stp-tg">畫第 <b class="dg-k">' + (curK(s) + 1) + '</b> 個</p>' + dots(s) + '<p class="soft" style="text-align:center;margin-top:var(--space-sm)">聽電視念，畫在紙上</p>';
+        if(p === 'drawn') return '<p class="stp-tg">畫完了！</p><p class="soft" style="text-align:center">等主持人出題</p>';
+        if(p === 'end') return '<p class="stp-tg">全部答案</p>' + allList(s);
+        return '<p class="stp-tg">' + qHead(s) + '</p><p class="dg-q">' + esc(qText(s, qs(s)[s.qi])) + '</p>' + buzzArea(s) + resultHtml(s, s.qi);
+      },
+      tv(){ seen = ''; return '<div class="fc-page fc-dg"><p class="dg-top"></p><p class="dg-mid"></p><p class="stp-sub"></p><div class="dg-box"></div></div>'; },
+      update(){
+        const page = $focus.querySelector('.fc-dg'); if(!page) return;
+        const s = st(), p = stage(s), j = s.qi !== undefined && s.qi !== null ? judge(s, s.qi) : null;
+        const top = p === 'idle' ? '我畫我猜' : p === 'cd' ? '準備紙筆，畫 24 格' : p === 'read' ? '第 ' + (curK(s) + 1) + ' / ' + COUNT + ' 個' : p === 'drawn' ? '畫完了！' : p === 'end' ? '全部答案' : qHead(s);
+        let mid = '', midCls = '', sub = '';
+        if(p === 'idle') sub = '等主持人開始';
+        else if(p === 'cd') { mid = big(s); midCls = 'num'; }
+        else if(p === 'read') { mid = String(curK(s) + 1); midCls = 'num'; }
+        else if(p === 'drawn') sub = '等主持人出題';
+        else if(p !== 'end'){
+          mid = qText(s, j.q);
+          if(p === 'qcd') sub = '倒數 ' + big(s);
+          else if(p === 'buzz') sub = j.now ? nameOf(j.now.p) + ' 搶到了！作答中' : '搶答！';
+        }
+        page.querySelector('.dg-top').textContent = top;
+        const m = page.querySelector('.dg-mid'); if(m.textContent !== mid) m.textContent = mid; m.className = 'dg-mid ' + midCls; m.style.setProperty('--fit', fit(mid));
+        page.querySelector('.stp-sub').textContent = sub;
+        const k = p === 'read' || p === 'cd' ? 'dots' + (p === 'read' ? curK(s) : '') : p === 'end' ? 'end' : j ? 'q' + s.qi + JSON.stringify([j.list, j.done]) : '';
+        const box = page.querySelector('.dg-box');
+        if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = p === 'read' || p === 'cd' ? dots(s) : p === 'end' ? allList(s) : j ? resultHtml(s, s.qi) : ''; }
+        // 聲音：倒數、念到下一個、開始搶答、有人搶到、答對答錯
+        const win = j && j.win ? j.win.u : '', wrong = j ? j.list.filter(r => r.ok === false).length : 0;
+        const sk = [p, big(s), p === 'read' ? curK(s) : '', j ? j.list.length : 0, win, wrong].join('|');
+        if(seen && sk !== seen){
+          const [pp, pb, , pn, pw, pr] = seen.split('|');
+          if((p === 'cd' || p === 'qcd') && big(s) !== pb) Sfx.play('tap');
+          if(p === 'buzz' && pp !== 'buzz') Sfx.play('bell');
+          if(j && j.list.length > Number(pn) && pp === p) Sfx.play('ding', .7);
+          if(win && win !== pw) Sfx.play('fanfare');
+          else if(wrong > Number(pr) && pp === p) Sfx.play('fail');
+          if(p === 'end' && pp !== 'end') Sfx.play('sparkle');
+        }
+        seen = sk;
+      },
+      sound(){}
+    };
+    const allList = s => '<ol class="dg-all">' + seq(s).map((_, k) => '<li><b>' + (k + 1) + '</b>' + esc(nameAt(s, k)) + '</li>').join('') + '</ol>';
+    let seen = '', lastSk = '', said = '';
+    // 語音：只有出聲的那台念（電視；沒電視時主持人手機）
+    let voice = null;
+    const pickVoice = () => { const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; voice = v.find(x => /zh[-_]TW/i.test(x.lang)) || v.find(x => /zh[-_](HK|Hant)/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; };
+    if(window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+    function say(t){
+      if(!window.speechSynthesis || !soundOn()) return;
+      const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'zh-TW'; if(voice) u.voice = voice; u.rate = .9;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    function speakTick(s){
+      const p = stage(s); let key = '', text = '';
+      if(p === 'read'){ const k = curK(s); if(sNow() - (s.st + k * s.gap) < 2500){ key = s.t + ':i' + k; text = '第' + cn(k + 1) + '個，' + nameAt(s, k); } }
+      else if(p === 'drawn' && sNow() - (s.st + COUNT * s.gap) < 3000){ key = s.t + ':drawn'; text = '畫完了'; }
+      else if(p === 'ask' && sNow() - s.qt < 2500){ key = s.t + ':q' + s.qi + ':' + s.qt; text = '第' + cn(s.qi + 1) + '題。' + qText(s, qs(s)[s.qi]).replace(/[「」]/g, '').replace(/ (\d+) /, (_, n) => cn(Number(n))); }
+      else if(p === 'buzz' && sNow() - (s.qt + QREAD + QCD) < 1500){ key = s.t + ':go' + s.qi + ':' + s.qt; text = '搶答'; }
+      if(key && key !== said){ said = key; say(text); }
+    }
+    setInterval(() => {
+      if(!room || phase !== 'in') return;
+      const it = curItem(); if(!it || it.app !== 'dg') return;
+      const s = st(), p = stage(s);
+      speakTick(s);
+      if(!$focus.hidden && fc() && fc().p === 'game') APPS.dg.update();
+      document.querySelectorAll('#app .dg-live').forEach(el => { const v = big(s); if(el.textContent !== v) el.textContent = v; });
+      const sk = p + (p === 'read' ? curK(s) : '') + (p === 'qcd' || p === 'cd' ? big(s) : '');
+      if(sk !== lastSk){ lastSk = sk; if(tab === 'game' || tab === 'me') refresh(); }
+    }, 150);
+    APP_ACT.dgGap = d => { drafts.dgGap = d.d; };
+    APP_ACT.dgStart = () => {
+      const pick = []; while(pick.length < COUNT){ const i = Math.floor(Math.random() * N); if(!pick.includes(i)) pick.push(i); }
+      const o = Math.floor(Math.random() * N), pos = []; while(pos.length < QN){ const k = Math.floor(Math.random() * COUNT); if(!pos.includes(k)) pos.push(k); }
+      const ty = ['w', 'w', 'w', 'n', 'n'].sort(() => Math.random() - .5);
+      const gap = Number(drafts.dgGap || (st().gap || 8000) / 1000) * 1000;
+      return write({'play/dg': {seq: pick.map(i => (i + o) % N).join(','), o, q: pos.map((k, i) => ty[i] + k).join(','), gap, st: sNow() + CD, t: sNow()}});
+    };
+    APP_ACT.dgQ = () => { const s = st(), i = s.qi === undefined || s.qi === null ? 0 : s.qi + 1; if(i >= QN) return false; return write({'play/dg/qi': i, 'play/dg/qt': sNow()}); };
+    APP_ACT.dgReveal = () => { const s = st(); return write({['play/dg/rv/' + s.qi]: true}); };
+    APP_ACT.dgEnd = () => write({'play/dg/end': true});
+    APP_ACT.dgBuzz = () => false;
+    sure.dgStop = () => write({'play/dg': null}, '已取消');
+    // 按下去那一刻就算（用伺服器時間排先後）
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-act=dgBuzz]'); if(!b || b.disabled) return;
+      const s = st(), pid = myPid();
+      if(stage(s) !== 'buzz' || !pid || mineBuzz(s)) return;
+      e.preventDefault(); b.disabled = true; b.textContent = '搶了！';
+      write({['play/dg/buzz/' + s.qi + '/' + uid]: {p: pid, at: serverTimestamp()}});
+    });
+    APP_FORM.dgAns = async () => {
+      const s = st(), a = (drafts.dgAns || '').trim().slice(0, 20), pid = myPid();
+      if(!a){ toast('先打答案'); return false; }
+      if(await write({['play/dg/ans/' + s.qi + '/' + uid]: {p: pid, a}})) drafts.dgAns = '';
+    };
   }
 
   // ================= 資料來了 =================
