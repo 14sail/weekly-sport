@@ -561,20 +561,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const DIR = /\/test\//.test(location.pathname) ? '../game-sfx/' : 'game-sfx/';
     const NAMES = ['opening', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'];
     let ctx = null, started = false, spoke = false; const bufs = {};
+    // iOS：語音一開口，網頁的音效通道會被系統打斷（state 變 interrupted／suspended），念完也不一定自己接回來。
+    // 所以：播之前發現沒在跑就先 resume 再播；語音念完也主動 resume；通道狀態一變就試著接回去。
+    const kick = () => { try{ if(ctx && ctx.state !== 'running' && ctx.state !== 'closed') return ctx.resume().catch(() => {}); }catch(e){} return Promise.resolve(); };
     async function unlock(){
-      // iOS：語音要在點一下的當下真的念出一句（空字會被略過、不算數），之後計時器叫它念才會出聲；要在任何 await 之前做
-      try{ if(!spoke && window.speechSynthesis){ spoke = true; const u = new SpeechSynthesisUtterance(role() === 'tv' ? '開始觀賽' : '聲音開了'); u.lang = 'zh-TW'; u.rate = 1.15; u.pitch = 1.4; unlock.u = u; speechSynthesis.speak(u); } }catch(e){}
       try{
-        if(!ctx){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){} ctx = new AC(); }
+        if(!ctx){
+          const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+          try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+          ctx = new AC();
+          ctx.onstatechange = () => { if(ctx.state !== 'running' && ctx.state !== 'closed') setTimeout(kick, 300); };
+        }
+        kick();   // 在點一下的當下先接上音效通道（不等它），再處理語音
         if(!started){ started = true; NAMES.forEach(n => fetch(DIR + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {})); }
-        if(ctx.state !== 'running') await Promise.race([ctx.resume(), sleep(400)]);
       }catch(e){}
+      // iOS：語音也要在點一下的當下真的念出一句（空字會被略過、不算數），之後計時器叫它念才會出聲；要在任何 await 之前做
+      try{ if(!spoke && window.speechSynthesis){ spoke = true; const u = new SpeechSynthesisUtterance(role() === 'tv' ? '開始觀賽' : '聲音開了'); u.lang = 'zh-TW'; u.rate = 1.15; u.pitch = 1.4; u.onend = u.onerror = kick; unlock.u = u; speechSynthesis.speak(u); } }catch(e){}
+      try{ if(ctx && ctx.state !== 'running') await Promise.race([kick(), sleep(400)]); }catch(e){}
     }
-    function play(n, vol){
-      if(!soundOn() || !ctx || !bufs[n] || ctx.state !== 'running') return;
+    function start(n, vol){
       const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = vol || 1; s.buffer = bufs[n]; s.connect(g); g.connect(ctx.destination); s.start();
     }
-    return {unlock, play};
+    function play(n, vol){
+      if(!soundOn() || !ctx || !bufs[n]) return;
+      if(ctx.state === 'running'){ start(n, vol); return; }
+      const at = Date.now();   // 被打斷了：先接回去再播；接回來太晚（超過 0.8 秒）就不補播，免得音效跟畫面對不上
+      kick().then(() => { if(ctx.state === 'running' && Date.now() - at < 800) start(n, vol); });
+    }
+    return {unlock, play, kick};
   })();
   let hostSound = store.get('room-sound') === '1';
   const soundOn = () => role() === 'tv' || (role() === 'host' && !info().tv && hostSound);
@@ -2160,6 +2174,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // iOS 上先 cancel 再馬上 speak 常常被吞掉：只有還在念的時候才 cancel；留住 u 免得被回收而中斷
       if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       try{ speechSynthesis.resume(); }catch(e){}
+      u.onend = u.onerror = () => Sfx.kick();   // 念完把音效通道接回來
       say.u = u; speechSynthesis.speak(u);
     }
     function speakTick(s){
