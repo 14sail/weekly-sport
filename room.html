@@ -560,8 +560,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const Sfx = (() => {
     const DIR = /\/test\//.test(location.pathname) ? '../game-sfx/' : 'game-sfx/';
     const NAMES = ['opening', 'ding', 'fail', 'tap', 'roll', 'boom', 'bell', 'cheer', 'fanfare', 'ok', 'whoosh', 'jump', 'clap', 'sparkle', 'march'];
-    let ctx = null, started = false; const bufs = {};
+    let ctx = null, started = false, spoke = false; const bufs = {};
     async function unlock(){
+      // iOS：語音也要在點一下的當下先念過一次（念一個空字），之後計時器叫它念才會出聲；要在任何 await 之前做
+      try{ if(!spoke && window.speechSynthesis){ spoke = true; const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
       try{
         if(!ctx){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){} ctx = new AC(); }
         if(!started){ started = true; NAMES.forEach(n => fetch(DIR + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).then(d => { bufs[n] = d; }).catch(() => {})); }
@@ -2155,7 +2157,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function say(t){
       if(!window.speechSynthesis || !soundOn()) return;
       const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : 'zh-TW'; if(voice) u.voice = voice; u.rate = 1.15; u.pitch = 1.4;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      // iOS 上先 cancel 再馬上 speak 常常被吞掉：只有還在念的時候才 cancel；留住 u 免得被回收而中斷
+      if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      try{ speechSynthesis.resume(); }catch(e){}
+      say.u = u; speechSynthesis.speak(u);
     }
     function speakTick(s){
       const p = stage(s); let key = '', text = '';
